@@ -12,8 +12,9 @@ Aiutare chi segue il corso a recuperare rapidamente una definizione, una formula
 ### Home: prerequisiti per la lezione
 
 - A ogni apertura l’app parte in modalità guidata e mostra la lezione che il docente ha indicato come «prossima» nella checklist.
-- La home elenca solo i prerequisiti **diretti e già trattati** degli argomenti previsti, senza duplicati. Non elenca i nuovi argomenti e non aggiunge automaticamente i prerequisiti più a monte.
-- Se non è indicata una prossima lezione, la home mostra i prerequisiti dell’ultima lezione svolta.
+- Per impostazione predefinita la home elenca solo i prerequisiti **diretti e già trattati** degli argomenti previsti, senza duplicati. Non elenca i nuovi argomenti e non aggiunge automaticamente i prerequisiti più a monte.
+- Se il docente indica una lista di **Richiami per la lezione**, questa sostituisce la lista automatica. Si vedono solo le schede già trattate, nell’ordine indicato. I richiami non cambiano le dipendenze delle schede o del grafo.
+- Se non è indicata una prossima lezione, la home applica la stessa regola all’ultima lezione svolta.
 
 ### Schede: una nozione al volo
 
@@ -23,7 +24,7 @@ Ogni scheda contiene una spiegazione breve, la formula quando serve e, in fondo,
 
 - **Guidata:** il **Grafo degli argomenti trattati** è cumulativo e mostra tutti gli argomenti già trattati, anche quelli non necessari alla lezione corrente, e le dipendenze tra di essi. Gli argomenti «prossimi» compaiono solo quando vengono segnati come trattati.
 - **Sbloccata:** l’intero programma è consultabile sia tramite il grafo sia tramite il **Glossario**, che elenca tutte le schede. Alla riapertura l’app riparte sempre in modalità guidata.
-- **In entrambe le modalità**, toccare un nodo del grafo apre subito la scheda dell’argomento, senza un passaggio intermedio.
+- **In entrambe le modalità**, toccare un nodo del grafo apre subito la scheda dell’argomento, senza un passaggio intermedio. I nodi possono condividere colore ed etichetta di gruppo, senza essere accorpati. Il gruppo è solo visivo: non crea dipendenze né modifica la home.
 
 ### Spoiler e ritorno alla modalità guidata
 
@@ -33,9 +34,9 @@ Ogni scheda contiene una spiegazione breve, la formula quando serve e, in fondo,
 
 ## 3. Contenuti e lavoro del docente
 
-La **checklist** è raggruppata per lezione e tiene separato lo stato dai titoli. Per ogni lezione, l’elenco dei titoli si può copiare in Esse3 senza ripulirlo da formule o prerequisiti. Dopo ogni lezione il docente aggiorna su GitHub gli argomenti svolti e indica quelli previsti per la prossima.
+La **checklist** è raggruppata per lezione e tiene separato lo stato dai titoli. Per ogni lezione, l’elenco dei titoli si può copiare in Esse3 senza ripulirlo da formule o prerequisiti. Gli eventuali richiami manuali stanno in una sezione separata dagli argomenti svolti. Dopo ogni lezione il docente aggiorna su GitHub gli argomenti svolti e indica quelli previsti per la prossima.
 
-Le **schede** contengono i testi e i riferimenti stabili ai propri prerequisiti diretti. Ogni dipendenza si dichiara una volta sola: lo stesso dato alimenta la home, i link e il grafo. Ritoccare il titolo di una scheda non deve rompere i collegamenti.
+Le **schede** contengono i testi e i riferimenti stabili ai propri prerequisiti diretti. Ogni dipendenza si dichiara una volta sola: lo stesso dato alimenta i prerequisiti automatici della home, i link e il grafo. Ritoccare il titolo di una scheda non deve rompere i collegamenti.
 
 Per le prime prove si useranno pochi argomenti di esempio di probabilità e statistica, sufficienti a mostrare una lezione, una formula e una catena di prerequisiti. Gli esempi serviranno anche da modello per i contenuti effettivi del corso. Il formato testuale esatto dei file sarà definito al momento dell’implementazione.
 
@@ -55,4 +56,4 @@ Per le prime prove si useranno pochi argomenti di esempio di probabilità e stat
 | **3. Consultazione completa** | Conferma spoiler, elenco delle schede, grafo completo e ritorno alla modalità guidata. | Annullo la conferma e resto dove sono; poi scelgo «Mostra tutto»: dalla home arrivo al glossario, dal grafo resto nel grafo. Apro una scheda futura sia dal glossario sia dal grafo. Tornando alla modalità guidata, resto nel grafo o in una scheda già trattata, mentre dal glossario o da una scheda futura torno alla home. Alla riapertura l’app parte in modalità guidata. |
 | **4. Blocco esami** | Calendario giornaliero, intervento manuale a scadenza e avviso, da verificare prima della diffusione agli studenti. | Verifico che una data in calendario mostri l’avviso. Forzo l’apertura in un giorno d’esame e la chiusura fuori calendario. Dal giorno successivo torna a valere il calendario. |
 
-Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. La PWA e un’interfaccia docente dedicata si valutano dopo le prove: non sono condizioni per iniziare.
+Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. La PWA e un’interfaccia docente dedicata si valutano dopo le prove: non sono condizioni per iniziare. Per l’interfaccia docente si prevede un comando **Copia per Esse3** che copia in testo semplice i titoli degli argomenti svolti della lezione, uno per riga, senza link o richiami.

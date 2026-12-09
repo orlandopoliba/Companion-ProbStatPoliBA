@@ -1,9 +1,14 @@
-# Media calcolata sui dati
+# Media calcolata sui dati di un campione
 
-La media aritmetica si ottiene sommando tutti i valori osservati e dividendo la somma per il numero n di osservazioni.
+La media riassume i dati di una *variabile quantitativa* con un valore centrale. Si sommano tutti i dati osservati $x_i$ e si divide per $n$, l’ampiezza del campione. Ogni osservazione ha peso $1/n$.
 
 ## Formula
 
 $$
-\bar{x} = \frac{x_1 + \cdots + x_n}{n}
+\overline{x}_n := \frac{1}{n}\sum_{i=1}^{n} x_i.
 $$
+
+## Prerequisiti
+
+- [Dati di un campione](dati-campione.md)
+- [Variabili qualitative e quantitative](variabili.md)

@@ -1,5 +1,5 @@
 import {
-  leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
+  leggiLezioni, leggiScheda, leggiGruppiGrafo, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs';
@@ -13,6 +13,7 @@ const menu = new Map(['home', 'grafo', 'schede'].map(vista => [`#${vista}`, docu
 const base = new URL('../contenuti/', import.meta.url);
 const schede = new Map();
 let corso;
+let gruppiGrafo;
 let calendario;
 let bloccoMostrato;
 let sbloccata = false;
@@ -64,12 +65,15 @@ async function home() {
   if (!corrente) return [titolo, elemento('p', 'Non c’è ancora una lezione pubblicata.')];
 
   const contesto = corrente.stato === 'prossima' ? 'Prossima lezione' : 'Ultima lezione svolta';
-  const prerequisiti = await prerequisitiLezione(corso, caricaScheda);
+  const manuali = Boolean(corrente.richiami?.length);
+  const lista = await prerequisitiLezione(corso, caricaScheda);
   return [
     elemento('p', `${contesto} · ${corrente.titolo}`, 'context'),
     titolo,
-    elemento('h2', 'Prerequisiti diretti'),
-    prerequisiti.length ? elenco(prerequisiti) : elemento('p', 'Nessun prerequisito già trattato da ripassare.'),
+    elemento('h2', manuali ? 'Richiami per la lezione' : 'Prerequisiti diretti'),
+    lista.length ? elenco(lista) : elemento('p', manuali
+      ? 'Nessuno dei richiami indicati è già stato trattato.'
+      : 'Nessun prerequisito già trattato da ripassare.'),
   ];
 }
 
@@ -86,13 +90,19 @@ function paginaElenco(argomenti) {
 
 async function paginaGrafo(argomenti, mostraTutto) {
   const titolo = elemento('h1', mostraTutto ? 'Grafo completo degli argomenti' : 'Grafo degli argomenti trattati');
-  const grafo = await caricaGrafo(argomenti, caricaScheda);
-  if (!grafo.nodi.length) {
+  if (!argomenti.size) {
     return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora argomenti pubblicati.' : 'Non c’è ancora nessun argomento trattato.')];
   }
-
+  const [grafo, gruppi] = await Promise.all([
+    caricaGrafo(argomenti, caricaScheda),
+    gruppiGrafo ??= leggiFile('gruppi-grafo.md').then(leggiGruppiGrafo).catch(errore => {
+      gruppiGrafo = undefined;
+      console.warn('Grafo mostrato senza gruppi:', errore);
+      return new Map();
+    }),
+  ]);
   const { posizioni, tracciati, larghezza, altezza } = disponiGrafo(grafo);
-  const istruzioni = elemento('p', 'Le frecce vanno dal prerequisito all’argomento che ne dipende. Tocca un nodo per aprire la scheda. Se il grafo è più largo dello schermo, scorri di lato.');
+  const istruzioni = elemento('p', 'Le frecce vanno dal prerequisito all’argomento che ne dipende. Colori ed etichette indicano i gruppi. Tocca un nodo per aprire la scheda. Se il grafo è più largo dello schermo, scorri di lato.');
   istruzioni.id = 'istruzioni-grafo';
   const riquadro = elemento('div', undefined, 'graph-scroll');
   riquadro.tabIndex = 0;
@@ -132,6 +142,11 @@ async function paginaGrafo(argomenti, mostraTutto) {
     const voce = elemento('li');
     Object.assign(voce.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     const nodo = link(nome, `#scheda/${id}`);
+    const gruppo = gruppi.get(id);
+    if (gruppo) {
+      nodo.dataset.coloreGruppo = gruppo.colore;
+      nodo.replaceChildren(elemento('span', nome), elemento('span', gruppo.nome, 'graph-group'));
+    }
     if (prerequisiti.length) {
       const nomi = prerequisiti.map(ref => argomenti.get(ref).titolo);
       const descrizione = elemento('span', `Prerequisiti diretti: ${nomi.join(', ')}.`, 'visually-hidden');
@@ -166,8 +181,13 @@ async function formulaLaTeX(sorgente) {
 async function paginaScheda(id, argomenti, mostraTutto) {
   const indietro = mostraTutto ? link('← Glossario', '#schede', 'back') : link('← Ripasso per la lezione', '#home', 'back');
   const scheda = await caricaScheda(id);
-  const contenuto = [indietro, elemento('h1', scheda.titolo),
-    ...scheda.paragrafi.map(testo => elemento('p', testo))];
+  const { impaginaInline } = await import('./markdown.mjs');
+  const paragrafi = scheda.paragrafi.map(testo => {
+    const paragrafo = elemento('p', undefined, 'scheda-testo');
+    paragrafo.innerHTML = impaginaInline(testo);
+    return paragrafo;
+  });
+  const contenuto = [indietro, elemento('h1', scheda.titolo), ...paragrafi];
   if (scheda.formula) {
     contenuto.push(elemento('h2', 'Formula'), await formulaLaTeX(scheda.formula));
   }

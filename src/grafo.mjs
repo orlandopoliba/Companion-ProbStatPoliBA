@@ -30,7 +30,7 @@ export function disponiGrafo({ nodi, archi }) {
   const righe = new Map();
   const posizioni = new Map();
   const nodoW = 156;
-  const nodoH = 104;
+  const nodoH = 120;
   const gapX = 20;
   const gapY = 46;
   const margine = 10;

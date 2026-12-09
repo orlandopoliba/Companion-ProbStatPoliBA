@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import katex from '../vendor/katex/katex.mjs';
+import { caricaGrafo, disponiGrafo } from '../src/grafo.mjs';
 import {
   leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from '../src/contenuti.mjs';
@@ -66,11 +67,39 @@ test('una checklist senza lezioni svolte o prossime non richiede schede', async 
   assert.deepEqual(await prerequisitiLezione(corso, () => assert.fail('Lettura inattesa')), []);
 });
 
+test('i richiami manuali sostituiscono i prerequisiti automatici, senza mostrare schede future', async () => {
+  const corso = riepilogoCorso(leggiLezioni(`${checklist}
+### Richiami per la lezione
+- [La media](schede/media-dati.md)
+- [Deviazione standard](schede/deviazione-standard.md)`));
+  assert.deepEqual(ids(corso.corrente.argomenti), ['deviazione-standard', 'dati-standardizzati']);
+  assert.deepEqual(await prerequisitiLezione(corso, () => assert.fail('Lettura inattesa')), [
+    { id: 'media-dati', titolo: 'La media' },
+  ]);
+});
+
+test('la scelta manuale conserva l’ordine ed elimina i duplicati', async () => {
+  const corso = riepilogoCorso(leggiLezioni(`${checklist}
+### Richiami per la lezione
+- [Media](schede/media-dati.md)
+- [Varianza](schede/varianza-dati.md)
+- [Media](schede/media-dati.md)
+## Lezione 4 | prevista
+- [Altro argomento](schede/altro.md)`));
+  assert.deepEqual(ids(await prerequisitiLezione(corso, schedaDiProva)), ['media-dati', 'varianza-dati']);
+  assert.ok(corso.programma.has('altro'));
+});
+
+test('una sezione manuale senza link lascia attivi i prerequisiti automatici', async () => {
+  const corso = riepilogoCorso(leggiLezioni(`${checklist}\n### Richiami per la lezione\n`));
+  assert.deepEqual(ids(await prerequisitiLezione(corso, schedaDiProva)), ['varianza-dati', 'media-dati']);
+});
+
 test('una checklist con due lezioni prossime non è accettata', () => {
   assert.throws(() => leggiLezioni(checklist + '\n## Lezione 4 | prossima\n'), /una sola lezione/);
 });
 
-test('KaTeX impagina tutte le formule di esempio come HTML e MathML', async () => {
+test('KaTeX impagina tutte le formule del corso come HTML e MathML', async () => {
   for (const lezione of leggiLezioni(checklistDelCorso)) {
     for (const { id } of lezione.argomenti) {
       const { formula } = await scheda(id);
@@ -83,11 +112,18 @@ test('KaTeX impagina tutte le formule di esempio come HTML e MathML', async () =
   }
 });
 
-test('tutti i riferimenti dei contenuti di esempio puntano a schede in checklist', async () => {
-  const argomenti = new Set(leggiLezioni(checklistDelCorso).flatMap(lezione => ids(lezione.argomenti)));
+test('le dipendenze dei contenuti del corso puntano a schede in checklist e non formano cicli', async () => {
+  const lezioni = leggiLezioni(checklistDelCorso);
+  const argomenti = new Set(lezioni.flatMap(lezione => ids(lezione.argomenti)));
+  for (const lezione of lezioni) {
+    for (const { id } of lezione.richiami ?? []) assert.ok(argomenti.has(id), `${lezione.titolo} → ${id}`);
+  }
   for (const id of argomenti) {
     for (const prerequisito of (await scheda(id)).prerequisiti) {
       assert.ok(argomenti.has(prerequisito), `${id} → ${prerequisito}`);
     }
   }
+  const { programma } = riepilogoCorso(lezioni);
+  const grafo = await caricaGrafo(programma, scheda);
+  assert.equal(disponiGrafo(grafo).posizioni.size, argomenti.size);
 });

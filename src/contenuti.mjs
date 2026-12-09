@@ -6,6 +6,7 @@ export function leggiLezioni(markdown) {
   const lezioni = [];
   const ids = new Set();
   let lezione;
+  let richiami = false;
 
   for (const raw of markdown.split(/\r?\n/)) {
     const line = raw.trim();
@@ -14,11 +15,20 @@ export function leggiLezioni(markdown) {
     if (heading) {
       lezione = { titolo: heading[1], stato: heading[2], argomenti: [] };
       lezioni.push(lezione);
+      richiami = false;
+      continue;
+    }
+    if (lezione && (line === '### Argomenti' || line === '### Richiami per la lezione')) {
+      richiami = line === '### Richiami per la lezione';
       continue;
     }
     const topic = line.match(topicPattern);
     if (!lezione || !topic) throw new Error(`Riga non valida nella checklist: ${line}`);
     const [, titolo, id] = topic;
+    if (richiami) {
+      (lezione.richiami ??= []).push({ id, titolo });
+      continue;
+    }
     if (ids.has(id)) throw new Error(`Argomento ripetuto nella checklist: ${id}`);
     ids.add(id);
     lezione.argomenti.push({ id, titolo });
@@ -28,6 +38,26 @@ export function leggiLezioni(markdown) {
     throw new Error('La checklist può avere una sola lezione prossima.');
   }
   return lezioni;
+}
+
+export function leggiGruppiGrafo(markdown) {
+  const gruppi = new Map();
+  let gruppo;
+  for (const raw of markdown.split(/\r?\n/)) {
+    const riga = raw.trim();
+    if (!riga || riga.startsWith('# ')) continue;
+    const intestazione = riga.match(/^## (.+?)\s*\|\s*(verde|blu|ocra|viola)$/);
+    if (intestazione) {
+      gruppo = { nome: intestazione[1], colore: intestazione[2] };
+      continue;
+    }
+    const scheda = riga.match(topicPattern);
+    if (!gruppo || !scheda) throw new Error(`Riga non valida nei gruppi del grafo: ${riga}`);
+    const id = scheda[2];
+    if (gruppi.has(id)) throw new Error(`Scheda assegnata a più gruppi del grafo: ${id}`);
+    gruppi.set(id, gruppo);
+  }
+  return gruppi;
 }
 
 export function leggiScheda(markdown) {
@@ -76,6 +106,10 @@ export function prerequisitiVisibili(ids, trattati) {
 
 export async function prerequisitiLezione({ corrente, trattati }, caricaScheda) {
   if (!corrente) return [];
+  if (corrente.richiami?.length) {
+    const visibili = new Map(corrente.richiami.filter(({ id }) => trattati.has(id)).map(richiamo => [richiamo.id, richiamo]));
+    return [...visibili.values()];
+  }
   const schede = await Promise.all(corrente.argomenti.map(({ id }) => caricaScheda(id)));
   return prerequisitiVisibili(schede.flatMap(scheda => scheda.prerequisiti), trattati);
 }

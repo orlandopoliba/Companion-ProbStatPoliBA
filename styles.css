@@ -63,6 +63,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   overflow-wrap: anywhere;
 }
 .topic-list a:hover { background: #eaf3ea; }
+.scheda-testo { overflow-wrap: anywhere; }
 .formula {
   margin: 0;
   padding: 0.8rem 1rem;
@@ -89,19 +90,25 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .graph-nodes a {
   display: grid;
   align-content: safe center;
+  gap: 0.25rem;
   width: 100%;
   height: 100%;
   overflow: auto;
   padding: 0.5rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--nodo-bordo, var(--border));
   border-radius: 0.55rem;
-  background: #edf5ed;
+  background: var(--nodo-sfondo, #f3f5f3);
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
   overflow-wrap: anywhere;
 }
-.graph-nodes a:hover { background: #dceee0; }
+.graph-nodes a:hover { background: var(--nodo-hover, #e6ebe7); }
+.graph-nodes a[data-colore-gruppo='verde'] { --nodo-bordo: #568061; --nodo-sfondo: #e4f3e7; --nodo-hover: #d4ead9; }
+.graph-nodes a[data-colore-gruppo='blu'] { --nodo-bordo: #567d9d; --nodo-sfondo: #e4effa; --nodo-hover: #d7e7f7; }
+.graph-nodes a[data-colore-gruppo='ocra'] { --nodo-bordo: #8d712d; --nodo-sfondo: #faf0d3; --nodo-hover: #f2e5ba; }
+.graph-nodes a[data-colore-gruppo='viola'] { --nodo-bordo: #856997; --nodo-sfondo: #f1e8f7; --nodo-hover: #eaddf3; }
+.graph-group { color: var(--muted); font-size: 0.75rem; }
 .visually-hidden {
   position: absolute;
   width: 1px;

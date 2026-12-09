@@ -1,6 +1,6 @@
 # Companion di Probabilità e Statistica
 
-Questa versione implementa le quattro tappe del [PRD](PRD.md): **ripasso in aula**, **grafo guidato**, **consultazione completa** e **blocco esami**. I contenuti sono esempi, non materiale definitivo del corso.
+Questa versione implementa le quattro tappe del [PRD](PRD.md): **ripasso in aula**, **grafo guidato**, **consultazione completa** e **blocco esami**. I contenuti del pilota sono ricavati dagli appunti del corso. La divisione in lezioni è provvisoria e all’inizio nessuna lezione risulta svolta.
 
 ## Prova in locale
 
@@ -10,14 +10,16 @@ Dalla cartella del progetto, avvia `python3 -m http.server 8000 --bind 127.0.0.1
 
 Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deploy from a branch**, il branch che contiene i file e la cartella **/ (root)**. Apri sul telefono l’URL indicato da Pages dopo il deploy. Dopo una modifica, aspetta che il nuovo deploy sia completato e ricarica la pagina.
 
-1. Per partire dallo scenario di prova, imposta la Lezione 3 come `prossima` in `contenuti/lezioni.md` e lascia Lezione 1 e Lezione 2 come `svolta`. La home deve indicare «Lezione 3» e mostrare varianza e media, non deviazione standard.
-2. Apri «Varianza calcolata sui dati»: verifica la formula e segui il link a «Media calcolata sui dati».
-3. Apri **Grafo**: devono esserci solo media e varianza, collegate da una freccia. Tocca varianza per aprire direttamente la scheda.
-4. Segna la Lezione 3 come `svolta`. Dopo il deploy e la ricarica, il grafo deve includere anche deviazione standard e dati standardizzati con le loro frecce. Se invece segni la Lezione 3 come `prevista`, la home deve tornare all’ultima lezione svolta (Lezione 2) e mostrare solo la media.
+### Prova con le lezioni pilota
+
+1. Parti da [`contenuti/lezioni.md`](contenuti/lezioni.md) con la Lezione 1 `prossima` e le Lezioni 2 e 3 `prevista`. La home indica «Concetti di base» e non mostra prerequisiti; il grafo guidato è vuoto. Se compare «Consultazione sospesa», controlla che oggi non sia ancora incluso nel calendario usato per la prova del blocco esami.
+2. Per simulare la fine della prima lezione, imposta Lezione 1 come `svolta` e Lezione 2 come `prossima`. Dopo la ricarica (e il deploy, se usi GitHub Pages), la home mostra «Dati di un campione». Apri la scheda e segui il link a «Campione». Nel grafo trovi tutti gli argomenti della prima lezione e nessuno della seconda.
+3. Segna Lezione 2 come `svolta` e Lezione 3 come `prossima`. La home mostra solo «Frequenza assoluta» e «Frequenza relativa», i richiami manuali della Lezione 3. Apri una delle due schede per verificare la formula LaTeX. Se rimuovi la sezione `### Richiami per la lezione`, tornano visibili i prerequisiti automatici. Nel grafo sono visibili anche le frequenze, ma non ancora moda e media.
+4. Finita la simulazione, ripristina gli stati del punto 1.
 
 ### Prova della modalità sbloccata
 
-Con la Lezione 3 ancora `prossima`, dalla home tocca **Sblocca il programma**. Scegli **Resta in modalità guidata** per verificare che la schermata non cambi, poi apri di nuovo l’avviso e scegli **Mostra tutto**: deve aprirsi il **Glossario**. Ripeti lo sblocco partendo dal **Grafo degli argomenti trattati**: devi restare nel grafo, che ora mostra tutto il programma. Cerca «Deviazione standard» sia nel glossario sia nel grafo completo.
+Finché la Lezione 3 non è `svolta`, dalla home tocca **Sblocca il programma**. Scegli **Resta in modalità guidata** per verificare che la schermata non cambi, poi apri di nuovo l’avviso e scegli **Mostra tutto**: deve aprirsi il **Glossario**. Ripeti lo sblocco partendo dal **Grafo degli argomenti trattati**: devi restare nel grafo, che ora mostra tutti i contenuti del pilota. Apri «Media calcolata sui dati di un campione» sia dal glossario sia dal grafo completo.
 
 Prova **Torna alla modalità guidata** da grafo, scheda trattata, scheda futura ed elenco: nei primi due casi rimani nella schermata, negli altri due torni alla home. Ricaricando l’app, riparti sempre dalla home in modalità guidata, anche se prima eri in una scheda futura.
 
@@ -45,5 +47,16 @@ Il controllo usa l’orologio del dispositivo e riguarda solo l’interfaccia: i
 ## Aggiornare i contenuti
 
 - **[`contenuti/lezioni.md`](contenuti/lezioni.md):** ogni lezione ha un titolo seguito da `| svolta`, `| prossima` oppure `| prevista`. L’ordine nel file è cronologico e può esserci al massimo una lezione `prossima`. Gli argomenti sono link alle schede: dalla vista Markdown di GitHub puoi copiare in Esse3 la sola lista dei titoli. A fine lezione, assicurati che nella lista restino solo gli argomenti effettivamente svolti prima di segnare la lezione come `svolta`; sposta quelli rinviati nella lezione a cui appartengono.
+- **Richiami manuali:** per una lezione puoi separare `### Argomenti` (la lista da copiare in Esse3) e `### Richiami per la lezione` (i link da mostrare nella home). La [Lezione 3](contenuti/lezioni.md) è un esempio. La lista manuale sostituisce quella automatica e conserva l’ordine e i titoli scelti; le schede non ancora trattate restano nascoste. Senza link manuali, l’app usa i prerequisiti automatici.
 - **[`contenuti/schede/`](contenuti/schede/):** una scheda per argomento, con titolo `#`, spiegazione in testo semplice e sezioni facoltative `## Formula` e `## Prerequisiti`. Elenca solo i prerequisiti diretti come link relativi ai file delle altre schede. Il nome del file è il riferimento stabile: tienilo invariato se cambi il titolo. Se cambi anche il titolo in checklist, sarà quello nuovo ad apparire negli elenchi e nel testo da copiare in Esse3.
-- Usa la struttura degli esempi: questa prima versione legge solo quel sottoinsieme di Markdown. Sotto `## Formula` inserisci un blocco LaTeX delimitato da `$$`, come nella [scheda della varianza](contenuti/schede/varianza-dati.md). L’app lo impagina con KaTeX 0.19.1, incluso in `vendor/katex/` con la sua licenza MIT: non servono CDN o richieste a servizi esterni. Le spiegazioni restano testo semplice.
+- Usa la struttura degli esempi: l’app legge solo quel sottoinsieme di Markdown. Sotto `## Formula` inserisci un blocco LaTeX delimitato da `$$`, come nella [scheda della frequenza assoluta](contenuti/schede/frequenza-assoluta.md). L’app lo impagina con KaTeX 0.19.1, incluso in `vendor/katex/` con la sua licenza MIT: non servono CDN o richieste a servizi esterni. Nelle spiegazioni puoi usare Markdown inline (`**grassetto**`, `*corsivo*`, codice tra backtick e link) e LaTeX nel testo con `$...$`, per esempio `La **frequenza assoluta** $f_j$ conta le occorrenze di $v_j$.` Il Markdown inline è impaginato da markdown-it 15.0.3, incluso in `vendor/markdown-it/` con la licenza MIT. Non incollare comandi da preambolo, figure o ambienti dell’intero documento LaTeX.
+
+- **[`contenuti/gruppi-grafo.md`](contenuti/gruppi-grafo.md):** per ogni gruppo usa un titolo come `## Frequenze | blu`, seguito dai link alle schede. I colori disponibili sono `verde`, `blu`, `ocra` e `viola`. Ogni scheda può stare in un solo gruppo; quelle non elencate restano neutre. Colori ed etichette non cambiano la home, le frecce o quali nodi compaiono nel grafo guidato.
+
+### Esempio: dalla scaletta alla scheda
+
+«Frequenza assoluta» e «la somma delle frequenze assolute è uguale all’ampiezza del campione» sono due voci della scaletta, ma formano un’unica nozione da consultare: nella checklist diventano un solo titolo e nella scheda si trovano insieme definizione e proprietà. Invece «Frequenza relativa» ha un proprio file e rimanda alla frequenza assoluta con un link in `## Prerequisiti`. Dati di un campione è raggiungibile passando dalla scheda della frequenza assoluta, senza duplicare il link nella relativa.
+
+Per aggiungere una nozione: crea la scheda con un nome stabile (per esempio `frequenza-assoluta.md`), inseriscila come `- [Titolo per Esse3](schede/frequenza-assoluta.md)` sotto la lezione pertinente e aggiungi nella scheda solo i link ai prerequisiti diretti. Una lezione contiene i titoli da copiare nel registro, non formule, dipendenze o spunte sui singoli argomenti. La presentazione del corso e gli esercizi non richiedono schede nel pilota; le classi modali e le altre estensioni della media restano fuori per ora.
+
+Le fonti in `raw/` restano locali e non vengono incluse nel repository di pubblicazione: si pubblicano solo i contenuti selezionati in `contenuti/`.
