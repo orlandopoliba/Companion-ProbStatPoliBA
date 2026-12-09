@@ -3,14 +3,18 @@ import {
 } from './contenuti.mjs';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs';
+import { appBloccata, leggiCalendarioEsami } from './esami.mjs';
 
 const app = document.querySelector('#app');
+const sezioni = document.querySelector('#sezioni');
 const pulsanteModalita = document.querySelector('#cambia-modalita');
 const spoiler = document.querySelector('#avviso-spoiler');
 const menu = new Map(['home', 'grafo', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
 const base = new URL('../contenuti/', import.meta.url);
 const schede = new Map();
 let corso;
+let calendario;
+let bloccoMostrato;
 let sbloccata = false;
 let navigazione = 0;
 
@@ -172,8 +176,32 @@ async function paginaScheda(id, argomenti, mostraTutto) {
   return contenuto;
 }
 
+function mostraContenuto(contenuto, focalizza) {
+  app.replaceChildren(...contenuto);
+  app.setAttribute('aria-busy', 'false');
+  const titolo = app.querySelector('h1');
+  document.title = `${titolo.textContent} · Probabilità e Statistica`;
+  if (focalizza) {
+    window.scrollTo(0, 0);
+    titolo.tabIndex = -1;
+    titolo.focus({ preventScroll: true });
+  }
+}
+
 async function mostra(focalizza = false) {
+  if (!calendario) return;
   const richiesta = ++navigazione;
+  bloccoMostrato = appBloccata(calendario);
+  sezioni.hidden = bloccoMostrato;
+  pulsanteModalita.hidden = bloccoMostrato;
+  if (bloccoMostrato) {
+    if (spoiler.open) spoiler.close('annulla');
+    mostraContenuto([
+      elemento('h1', 'Consultazione sospesa'),
+      elemento('p', 'Oggi non è possibile consultare le schede, il grafo o il glossario dall’app.'),
+    ], focalizza);
+    return;
+  }
   app.setAttribute('aria-busy', 'true');
   const hash = location.hash || '#home';
   const mostraTutto = sbloccata;
@@ -194,24 +222,18 @@ async function mostra(focalizza = false) {
     contenuto = [elemento('h1', 'Non è stato possibile caricare i contenuti'), avviso];
   }
   if (richiesta !== navigazione) return;
+  if (appBloccata(calendario)) return mostra(focalizza);
 
   if (vista !== hash) history.replaceState(null, '', vista);
   for (const [destinazione, voce] of menu) {
     if (destinazione === vista) voce.setAttribute('aria-current', 'page');
     else voce.removeAttribute('aria-current');
   }
-  app.replaceChildren(...contenuto);
-  app.setAttribute('aria-busy', 'false');
-  const titolo = app.querySelector('h1');
-  document.title = `${titolo.textContent} · Probabilità e Statistica`;
-  if (focalizza) {
-    window.scrollTo(0, 0);
-    titolo.tabIndex = -1;
-    titolo.focus({ preventScroll: true });
-  }
+  mostraContenuto(contenuto, focalizza);
 }
 
 function cambiaModalita(sblocca) {
+  if (!calendario || appBloccata(calendario)) return mostra(true);
   sbloccata = sblocca;
   menu.get('#schede').hidden = !sblocca;
   pulsanteModalita.textContent = sblocca ? 'Torna alla modalità guidata' : 'Sblocca il programma';
@@ -228,6 +250,7 @@ function cambiaModalita(sblocca) {
 }
 
 pulsanteModalita.addEventListener('click', () => {
+  if (!calendario || appBloccata(calendario)) return mostra(true);
   if (sbloccata) cambiaModalita(false);
   else {
     spoiler.returnValue = '';
@@ -238,7 +261,41 @@ spoiler.addEventListener('close', () => {
   if (spoiler.returnValue === 'mostra-tutto') cambiaModalita(true);
 });
 
+function verificaCambioGiorno() {
+  if (appBloccata(calendario) !== bloccoMostrato) mostra(!document.hidden);
+}
+
+function mostraErroreCalendario(errore, dettaglio) {
+  console.error(errore);
+  mostraContenuto([
+    elemento('h1', 'Impossibile verificare il blocco esami'),
+    elemento('p', dettaglio),
+    elemento('p', 'Ricarica la pagina dopo aver verificato il file.'),
+  ], false);
+}
+
+async function avvia() {
+  let sorgente;
+  try {
+    sorgente = await leggiFile('esami.json');
+  } catch (errore) {
+    mostraErroreCalendario(errore, 'Non riesco a caricare contenuti/esami.json. Verifica che il file sia presente nella versione pubblicata.');
+    return;
+  }
+  try {
+    calendario = leggiCalendarioEsami(sorgente);
+  } catch (errore) {
+    mostraErroreCalendario(errore, `Nel file contenuti/esami.json: ${errore.message}`);
+    return;
+  }
+  setInterval(verificaCambioGiorno, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) verificaCambioGiorno();
+  });
+  mostra();
+}
+
 // La modalità vale solo per questa apertura, anche se il browser ripristina un URL interno.
 if (location.hash) history.replaceState(null, '', '#home');
 window.addEventListener('hashchange', () => mostra(true));
-mostra();
+avvia();

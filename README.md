@@ -1,6 +1,6 @@
 # Companion di Probabilità e Statistica
 
-Questa versione implementa le prime tre tappe del [PRD](PRD.md): **ripasso in aula**, **grafo guidato** e **consultazione completa**. Non include ancora il blocco esami. I contenuti sono esempi, non materiale definitivo del corso.
+Questa versione implementa le quattro tappe del [PRD](PRD.md): **ripasso in aula**, **grafo guidato**, **consultazione completa** e **blocco esami**. I contenuti sono esempi, non materiale definitivo del corso.
 
 ## Prova in locale
 
@@ -20,6 +20,27 @@ Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deplo
 Con la Lezione 3 ancora `prossima`, dalla home tocca **Sblocca il programma**. Scegli **Resta in modalità guidata** per verificare che la schermata non cambi, poi apri di nuovo l’avviso e scegli **Mostra tutto**: deve aprirsi il **Glossario**. Ripeti lo sblocco partendo dal **Grafo degli argomenti trattati**: devi restare nel grafo, che ora mostra tutto il programma. Cerca «Deviazione standard» sia nel glossario sia nel grafo completo.
 
 Prova **Torna alla modalità guidata** da grafo, scheda trattata, scheda futura ed elenco: nei primi due casi rimani nella schermata, negli altri due torni alla home. Ricaricando l’app, riparti sempre dalla home in modalità guidata, anche se prima eri in una scheda futura.
+
+## Programmare e provare il blocco esami
+
+Apri [`contenuti/esami.json`](contenuti/esami.json) su GitHub e tocca la matita per modificarlo. Il file parte con un calendario vuoto. Inserisci le date degli appelli in `dateEsami` nel formato `AAAA-MM-GG`; ad esempio:
+
+```json
+{
+  "dateEsami": ["2027-01-18", "2027-02-08"],
+  "intervento": null
+}
+```
+
+- **Automatico:** `"intervento": null`. Le date in calendario sono bloccate per l’intera giornata secondo l’ora di Roma.
+- **Chiudi per un giorno:** sostituisci `null` con `{"data": "2027-01-18", "azione": "blocca"}`, usando la data che vuoi bloccare.
+- **Apri per un giorno:** usa `{"data": "2027-01-18", "azione": "apri"}` per ignorare un blocco di calendario quel giorno.
+
+L’intervento prevale solo nella data indicata. A mezzanotte torna a valere il calendario, senza dover modificare il file. Se vuoi annullare prima l’intervento, rimetti `null`. Salva con un commit su GitHub, aspetta il deploy e ricarica l’app. Una scheda già aperta rileva il cambio di giorno (al ritorno in primo piano o al controllo periodico, ogni 30 secondi), ma **non** rileva una nuova configurazione pubblicata finché non viene ricaricata.
+
+**Prova sul telefono**, in un deploy di prova: aggiungi la data di oggi al calendario e verifica l’avviso con `intervento` a `null`. Imposta poi `apri` per oggi e verifica che la home torni disponibile. Infine rimuovi oggi dal calendario e imposta `blocca` per oggi: l’avviso deve ricomparire. Ripristina la configurazione reale dopo la prova.
+
+Il controllo usa l’orologio del dispositivo e riguarda solo l’interfaccia: i file pubblici e le copie già salvate restano accessibili fuori dall’app. Se il file non si carica o non è valido, l’app non mostra i contenuti e invita a ricaricare.
 
 ## Aggiornare i contenuti
 
