@@ -1,6 +1,6 @@
 # Companion di Probabilità e Statistica
 
-Questa versione implementa le prime due tappe del [PRD](PRD.md): **ripasso in aula** e **grafo guidato**. Non include ancora modalità sbloccata o blocco esami. I contenuti sono esempi, non materiale definitivo del corso.
+Questa versione implementa le prime tre tappe del [PRD](PRD.md): **ripasso in aula**, **grafo guidato** e **consultazione completa**. Non include ancora il blocco esami. I contenuti sono esempi, non materiale definitivo del corso.
 
 ## Prova in locale
 
@@ -14,6 +14,12 @@ Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deplo
 2. Apri «Varianza calcolata sui dati»: verifica la formula e segui il link a «Media calcolata sui dati».
 3. Apri **Grafo**: devono esserci solo media e varianza, collegate da una freccia. Tocca varianza per aprire direttamente la scheda.
 4. Segna la Lezione 3 come `svolta`. Dopo il deploy e la ricarica, il grafo deve includere anche deviazione standard e dati standardizzati con le loro frecce. Se invece segni la Lezione 3 come `prevista`, la home deve tornare all’ultima lezione svolta (Lezione 2) e mostrare solo la media.
+
+### Prova della modalità sbloccata
+
+Con la Lezione 3 ancora `prossima`, dalla home tocca **Sblocca il programma**. Scegli **Resta in modalità guidata** per verificare che la schermata non cambi, poi apri di nuovo l’avviso e scegli **Mostra tutto**: deve aprirsi il **Glossario**. Ripeti lo sblocco partendo dal **Grafo degli argomenti trattati**: devi restare nel grafo, che ora mostra tutto il programma. Cerca «Deviazione standard» sia nel glossario sia nel grafo completo.
+
+Prova **Torna alla modalità guidata** da grafo, scheda trattata, scheda futura ed elenco: nei primi due casi rimani nella schermata, negli altri due torni alla home. Ricaricando l’app, riparti sempre dalla home in modalità guidata, anche se prima eri in una scheda futura.
 
 ## Aggiornare i contenuti
 

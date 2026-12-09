@@ -66,6 +66,7 @@ export function riepilogoCorso(lezioni) {
   return {
     corrente: lezioni.find(({ stato }) => stato === 'prossima') ?? svolte.at(-1),
     trattati: new Map(svolte.flatMap(({ argomenti }) => argomenti.map(topic => [topic.id, topic]))),
+    programma: new Map(lezioni.flatMap(({ argomenti }) => argomenti.map(topic => [topic.id, topic]))),
   };
 }
 

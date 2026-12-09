@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leggiLezioni, riepilogoCorso } from '../src/contenuti.mjs';
-import { caricaGrafoGuidato, disponiGrafo } from '../src/grafo.mjs';
+import { caricaGrafo, disponiGrafo } from '../src/grafo.mjs';
 
 const checklist = `## Lezione 1 | svolta
 - [Media](schede/media.md)
@@ -20,7 +20,7 @@ async function scheda(id) {
 
 async function grafoDallaChecklist(markdown, carica = scheda) {
   const { trattati } = riepilogoCorso(leggiLezioni(markdown));
-  return caricaGrafoGuidato(trattati, carica);
+  return caricaGrafo(trattati, carica);
 }
 
 test('il grafo è cumulativo e non carica gli argomenti prossimi', async () => {
@@ -60,7 +60,7 @@ test('due nodi indipendenti sono affiancati e restano entrambi consultabili', ()
 });
 
 test('il grafo vuoto non richiede schede', async () => {
-  const grafo = await caricaGrafoGuidato(new Map(), () => assert.fail('Lettura inattesa'));
+  const grafo = await caricaGrafo(new Map(), () => assert.fail('Lettura inattesa'));
   assert.deepEqual(grafo, { nodi: [], archi: [] });
 });
 

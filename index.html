@@ -16,12 +16,22 @@
     <nav aria-label="Sezioni dell’app">
       <a href="#home" id="nav-home" aria-current="page">Ripasso</a>
       <a href="#grafo" id="nav-grafo">Grafo</a>
+      <a href="#schede" id="nav-schede" hidden>Glossario</a>
     </nav>
+    <button class="mode-button" id="cambia-modalita" type="button" aria-haspopup="dialog">Sblocca il programma</button>
   </header>
   <main class="shell" id="app" aria-busy="true">
     <h1>Ripasso per la lezione</h1>
     <p role="status">Caricamento dei contenuti…</p>
   </main>
+  <dialog id="avviso-spoiler" aria-labelledby="titolo-spoiler" aria-describedby="testo-spoiler">
+    <h2 id="titolo-spoiler">Spoiler sul programma</h2>
+    <p id="testo-spoiler">Il grafo e le schede includeranno anche gli argomenti delle prossime lezioni. Vuoi continuare?</p>
+    <form method="dialog" class="spoiler-actions">
+      <button value="annulla" autofocus>Resta in modalità guidata</button>
+      <button value="mostra-tutto">Mostra tutto</button>
+    </form>
+  </dialog>
   <noscript><p class="shell">Attiva JavaScript per consultare le schede.</p></noscript>
 </body>
 </html>

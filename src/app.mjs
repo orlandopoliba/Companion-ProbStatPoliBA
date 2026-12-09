@@ -1,12 +1,17 @@
 import {
   leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs';
-import { caricaGrafoGuidato, disponiGrafo } from './grafo.mjs';
+import { caricaGrafo, disponiGrafo } from './grafo.mjs';
+import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs';
 
 const app = document.querySelector('#app');
+const pulsanteModalita = document.querySelector('#cambia-modalita');
+const spoiler = document.querySelector('#avviso-spoiler');
+const menu = new Map(['home', 'grafo', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
 const base = new URL('../contenuti/', import.meta.url);
 const schede = new Map();
 let corso;
+let sbloccata = false;
 let navigazione = 0;
 
 function elemento(tag, testo, classe) {
@@ -70,10 +75,17 @@ function elementoSvg(tag, attributi) {
   return nodo;
 }
 
-async function paginaGrafo() {
-  const titolo = elemento('h1', 'Grafo degli argomenti');
-  const grafo = await caricaGrafoGuidato(corso.trattati, caricaScheda);
-  if (!grafo.nodi.length) return [titolo, elemento('p', 'Non c’è ancora nessun argomento trattato.')];
+function paginaElenco(argomenti) {
+  const titolo = elemento('h1', 'Glossario');
+  return [titolo, argomenti.size ? elenco(argomenti.values()) : elemento('p', 'Non ci sono ancora schede pubblicate.')];
+}
+
+async function paginaGrafo(argomenti, mostraTutto) {
+  const titolo = elemento('h1', mostraTutto ? 'Grafo completo degli argomenti' : 'Grafo degli argomenti trattati');
+  const grafo = await caricaGrafo(argomenti, caricaScheda);
+  if (!grafo.nodi.length) {
+    return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora argomenti pubblicati.' : 'Non c’è ancora nessun argomento trattato.')];
+  }
 
   const { posizioni, tracciati, larghezza, altezza } = disponiGrafo(grafo);
   const istruzioni = elemento('p', 'Le frecce vanno dal prerequisito all’argomento che ne dipende. Tocca un nodo per aprire la scheda. Se il grafo è più largo dello schermo, scorri di lato.');
@@ -117,7 +129,7 @@ async function paginaGrafo() {
     Object.assign(voce.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     const nodo = link(nome, `#scheda/${id}`);
     if (prerequisiti.length) {
-      const nomi = prerequisiti.map(ref => corso.trattati.get(ref).titolo);
+      const nomi = prerequisiti.map(ref => argomenti.get(ref).titolo);
       const descrizione = elemento('span', `Prerequisiti diretti: ${nomi.join(', ')}.`, 'visually-hidden');
       descrizione.id = `dipendenze-${id}`;
       nodo.setAttribute('aria-describedby', descrizione.id);
@@ -147,20 +159,15 @@ async function formulaLaTeX(sorgente) {
   return contenitore;
 }
 
-async function paginaScheda(id) {
-  const indietro = link('← Ripasso per la lezione', '#home', 'back');
-  if (!corso.trattati.has(id)) {
-    return [indietro, elemento('h1', 'Scheda non disponibile'),
-      elemento('p', 'In modalità guidata sono consultabili solo gli argomenti già trattati.')];
-  }
-
+async function paginaScheda(id, argomenti, mostraTutto) {
+  const indietro = mostraTutto ? link('← Glossario', '#schede', 'back') : link('← Ripasso per la lezione', '#home', 'back');
   const scheda = await caricaScheda(id);
   const contenuto = [indietro, elemento('h1', scheda.titolo),
     ...scheda.paragrafi.map(testo => elemento('p', testo))];
   if (scheda.formula) {
     contenuto.push(elemento('h2', 'Formula'), await formulaLaTeX(scheda.formula));
   }
-  const prerequisiti = prerequisitiVisibili(scheda.prerequisiti, corso.trattati);
+  const prerequisiti = prerequisitiVisibili(scheda.prerequisiti, argomenti);
   if (prerequisiti.length) contenuto.push(elemento('h2', 'Prerequisiti diretti'), elenco(prerequisiti));
   return contenuto;
 }
@@ -168,12 +175,17 @@ async function paginaScheda(id) {
 async function mostra(focalizza = false) {
   const richiesta = ++navigazione;
   app.setAttribute('aria-busy', 'true');
-  const { hash } = location;
+  const hash = location.hash || '#home';
+  const mostraTutto = sbloccata;
+  let vista = hash;
   let contenuto;
   try {
     corso ??= riepilogoCorso(leggiLezioni(await leggiFile('lezioni.md')));
-    if (hash === '#grafo') contenuto = await paginaGrafo();
-    else if (hash.startsWith('#scheda/')) contenuto = await paginaScheda(hash.slice(8));
+    vista = schermataConsultabile(hash, corso, mostraTutto);
+    const argomenti = argomentiConsultabili(corso, mostraTutto);
+    if (vista === '#grafo') contenuto = await paginaGrafo(argomenti, mostraTutto);
+    else if (vista === '#schede') contenuto = paginaElenco(argomenti);
+    else if (vista.startsWith('#scheda/')) contenuto = await paginaScheda(vista.slice(8), argomenti, mostraTutto);
     else contenuto = await home();
   } catch (errore) {
     console.error(errore);
@@ -183,12 +195,11 @@ async function mostra(focalizza = false) {
   }
   if (richiesta !== navigazione) return;
 
-  const navHome = document.querySelector('#nav-home');
-  const navGrafo = document.querySelector('#nav-grafo');
-  navHome.removeAttribute('aria-current');
-  navGrafo.removeAttribute('aria-current');
-  if (hash === '#grafo') navGrafo.setAttribute('aria-current', 'page');
-  else if (!hash.startsWith('#scheda/')) navHome.setAttribute('aria-current', 'page');
+  if (vista !== hash) history.replaceState(null, '', vista);
+  for (const [destinazione, voce] of menu) {
+    if (destinazione === vista) voce.setAttribute('aria-current', 'page');
+    else voce.removeAttribute('aria-current');
+  }
   app.replaceChildren(...contenuto);
   app.setAttribute('aria-busy', 'false');
   const titolo = app.querySelector('h1');
@@ -200,5 +211,34 @@ async function mostra(focalizza = false) {
   }
 }
 
+function cambiaModalita(sblocca) {
+  sbloccata = sblocca;
+  menu.get('#schede').hidden = !sblocca;
+  pulsanteModalita.textContent = sblocca ? 'Torna alla modalità guidata' : 'Sblocca il programma';
+  if (sblocca) {
+    pulsanteModalita.removeAttribute('aria-haspopup');
+    const destinazione = schermataDopoSblocco(location.hash);
+    if (destinazione !== location.hash) history.pushState(null, '', destinazione);
+  } else {
+    pulsanteModalita.setAttribute('aria-haspopup', 'dialog');
+    // Non lasciare in vista contenuti futuri mentre si prepara la pagina guidata.
+    app.replaceChildren(elemento('p', 'Caricamento dei contenuti…'));
+  }
+  mostra(true);
+}
+
+pulsanteModalita.addEventListener('click', () => {
+  if (sbloccata) cambiaModalita(false);
+  else {
+    spoiler.returnValue = '';
+    spoiler.showModal();
+  }
+});
+spoiler.addEventListener('close', () => {
+  if (spoiler.returnValue === 'mostra-tutto') cambiaModalita(true);
+});
+
+// La modalità vale solo per questa apertura, anche se il browser ripristina un URL interno.
+if (location.hash) history.replaceState(null, '', '#home');
 window.addEventListener('hashchange', () => mostra(true));
 mostra();

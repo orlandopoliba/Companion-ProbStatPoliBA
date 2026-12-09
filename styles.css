@@ -16,9 +16,34 @@ body { margin: 0; }
 .site-header a, .back { display: inline-flex; align-items: center; min-height: 44px; }
 .site-header a { font-weight: 700; }
 .site-header span { display: block; font-size: 0.875rem; color: var(--muted); }
-.site-header nav { display: flex; gap: 0.55rem; margin-top: 0.5rem; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.55rem; margin-top: 0.5rem; }
+.site-header [hidden] { display: none; }
 .site-header nav a { padding-inline: 0.75rem; border-radius: 0.45rem; }
 .site-header nav a[aria-current] { background: #e0eee2; text-decoration: none; }
+button {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.45rem;
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mode-button { margin-top: 0.4rem; }
+#avviso-spoiler {
+  width: min(100% - 2rem, 26rem);
+  padding: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  color: inherit;
+  background: #fff;
+}
+#avviso-spoiler::backdrop { background: rgb(23 41 32 / 55%); }
+#avviso-spoiler h2 { margin-top: 0; }
+.spoiler-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+.spoiler-actions button[value='mostra-tutto'] { background: var(--accent); color: #fff; }
 main { padding-block: 1.5rem 3rem; }
 h1, h2 { line-height: 1.2; }
 h1 { margin: 0 0 1rem; font-size: clamp(1.7rem, 6vw, 2.4rem); }

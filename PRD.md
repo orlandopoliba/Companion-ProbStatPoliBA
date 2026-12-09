@@ -21,9 +21,15 @@ Ogni scheda contiene una spiegazione breve, la formula quando serve e, in fondo,
 
 ### Grafo e modalità di consultazione
 
-- **Guidata:** il grafo è cumulativo e mostra tutti gli argomenti già trattati, anche quelli non necessari alla lezione corrente, e le dipendenze tra di essi. Gli argomenti «prossimi» compaiono solo quando vengono segnati come trattati.
-- **Sbloccata:** l’intero programma è consultabile sia tramite il grafo sia tramite un elenco di tutte le schede. Alla riapertura l’app riparte sempre in modalità guidata.
+- **Guidata:** il **Grafo degli argomenti trattati** è cumulativo e mostra tutti gli argomenti già trattati, anche quelli non necessari alla lezione corrente, e le dipendenze tra di essi. Gli argomenti «prossimi» compaiono solo quando vengono segnati come trattati.
+- **Sbloccata:** l’intero programma è consultabile sia tramite il grafo sia tramite il **Glossario**, che elenca tutte le schede. Alla riapertura l’app riparte sempre in modalità guidata.
 - **In entrambe le modalità**, toccare un nodo del grafo apre subito la scheda dell’argomento, senza un passaggio intermedio.
+
+### Spoiler e ritorno alla modalità guidata
+
+- Prima di sbloccare il programma, l’app mostra una conferma intitolata **Spoiler sul programma**: «Il grafo e le schede includeranno anche gli argomenti delle prossime lezioni. Vuoi continuare?» Sono sufficienti due pulsanti, senza quiz né caselle da spuntare.
+- **Resta in modalità guidata** chiude l’avviso e lascia lo studente nella schermata di partenza. **Mostra tutto** attiva la modalità sbloccata: chi è nel grafo rimane nel grafo e vede tutto il programma; dalle altre schermate si apre il **Glossario**.
+- Il comando **Torna alla modalità guidata** è disponibile anche dentro le schede e non chiede conferma. Dal grafo completo si rimane nel grafo, che torna a mostrare solo gli argomenti trattati. Da una scheda già trattata si rimane nella stessa scheda. Dal glossario o da una scheda futura si torna alla home normale: prossima lezione se indicata, altrimenti ultima svolta.
 
 ## 3. Contenuti e lavoro del docente
 
@@ -46,7 +52,7 @@ Per le prime prove si useranno pochi argomenti di esempio di probabilità e stat
 |---|---|---|
 | **1. Ripasso in aula** | Home sulla lezione corrente, poche schede di esempio e link ai prerequisiti. | Apro l’app, trovo la varianza e passo alla media. La home non mostra argomenti futuri e, se non c’è una prossima lezione, torna all’ultima svolta. |
 | **2. Grafo guidato** | Grafo cumulativo dei soli argomenti trattati, con accesso diretto alle schede. | Segno una lezione come svolta e verifico che, dopo la pubblicazione, i suoi argomenti compaiano nel grafo. Tocco un nodo e si apre subito la scheda. |
-| **3. Consultazione completa** | Modalità sbloccata con grafo completo ed elenco delle schede. | Accedo a un argomento futuro sia dall’elenco sia toccando il nodo nel grafo. Riapro l’app e ritrovo la modalità guidata. |
+| **3. Consultazione completa** | Conferma spoiler, elenco delle schede, grafo completo e ritorno alla modalità guidata. | Annullo la conferma e resto dove sono; poi scelgo «Mostra tutto»: dalla home arrivo al glossario, dal grafo resto nel grafo. Apro una scheda futura sia dal glossario sia dal grafo. Tornando alla modalità guidata, resto nel grafo o in una scheda già trattata, mentre dal glossario o da una scheda futura torno alla home. Alla riapertura l’app parte in modalità guidata. |
 | **4. Blocco esami** | Calendario, configurazione manuale e avviso, da verificare prima della diffusione agli studenti. | Provo una finestra di blocco e verifico che l’intervento manuale possa sia attivarlo sia disattivarlo. |
 
 Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. La PWA e un’interfaccia docente dedicata si valutano dopo le prove: non sono condizioni per iniziare.

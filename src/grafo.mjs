@@ -1,7 +1,7 @@
-export async function caricaGrafoGuidato(trattati, caricaScheda) {
-  const nodi = await Promise.all([...trattati.values()].map(async ({ id, titolo }) => {
+export async function caricaGrafo(argomenti, caricaScheda) {
+  const nodi = await Promise.all([...argomenti.values()].map(async ({ id, titolo }) => {
     const { prerequisiti } = await caricaScheda(id);
-    return { id, titolo, prerequisiti: [...new Set(prerequisiti)].filter(ref => trattati.has(ref)) };
+    return { id, titolo, prerequisiti: [...new Set(prerequisiti)].filter(ref => argomenti.has(ref)) };
   }));
   return {
     nodi,
