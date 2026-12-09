@@ -1,6 +1,6 @@
 # Companion di Probabilità e Statistica
 
-Questa versione implementa solo la **tappa 1: ripasso in aula** del [PRD](PRD.md). Non include ancora grafo, modalità sbloccata o blocco esami. I contenuti sono esempi, non materiale definitivo del corso.
+Questa versione implementa le prime due tappe del [PRD](PRD.md): **ripasso in aula** e **grafo guidato**. Non include ancora modalità sbloccata o blocco esami. I contenuti sono esempi, non materiale definitivo del corso.
 
 ## Prova in locale
 
@@ -10,9 +10,10 @@ Dalla cartella del progetto, avvia `python3 -m http.server 8000 --bind 127.0.0.1
 
 Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deploy from a branch**, il branch che contiene i file e la cartella **/ (root)**. Apri sul telefono l’URL indicato da Pages dopo il deploy. Dopo una modifica, aspetta che il nuovo deploy sia completato e ricarica la pagina.
 
-1. Apri la home: deve indicare «Lezione 3» e mostrare varianza e media, non deviazione standard.
+1. Per partire dallo scenario di prova, imposta la Lezione 3 come `prossima` in `contenuti/lezioni.md` e lascia Lezione 1 e Lezione 2 come `svolta`. La home deve indicare «Lezione 3» e mostrare varianza e media, non deviazione standard.
 2. Apri «Varianza calcolata sui dati»: verifica la formula e segui il link a «Media calcolata sui dati».
-3. Modifica `contenuti/lezioni.md` da GitHub: cambia lo stato della Lezione 3 da `prossima` a `prevista`. Dopo il deploy, la home deve indicare «Ultima lezione svolta · Lezione 2» e mostrare solo la media. Rimetti `prossima` per ripristinare l’esempio.
+3. Apri **Grafo**: devono esserci solo media e varianza, collegate da una freccia. Tocca varianza per aprire direttamente la scheda.
+4. Segna la Lezione 3 come `svolta`. Dopo il deploy e la ricarica, il grafo deve includere anche deviazione standard e dati standardizzati con le loro frecce. Se invece segni la Lezione 3 come `prevista`, la home deve tornare all’ultima lezione svolta (Lezione 2) e mostrare solo la media.
 
 ## Aggiornare i contenuti
 

@@ -1,6 +1,7 @@
 import {
   leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs';
+import { caricaGrafoGuidato, disponiGrafo } from './grafo.mjs';
 
 const app = document.querySelector('#app');
 const base = new URL('../contenuti/', import.meta.url);
@@ -63,6 +64,74 @@ async function home() {
   ];
 }
 
+function elementoSvg(tag, attributi) {
+  const nodo = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [nome, valore] of Object.entries(attributi)) nodo.setAttribute(nome, valore);
+  return nodo;
+}
+
+async function paginaGrafo() {
+  const titolo = elemento('h1', 'Grafo degli argomenti');
+  const grafo = await caricaGrafoGuidato(corso.trattati, caricaScheda);
+  if (!grafo.nodi.length) return [titolo, elemento('p', 'Non c’è ancora nessun argomento trattato.')];
+
+  const { posizioni, tracciati, larghezza, altezza } = disponiGrafo(grafo);
+  const istruzioni = elemento('p', 'Le frecce vanno dal prerequisito all’argomento che ne dipende. Tocca un nodo per aprire la scheda. Se il grafo è più largo dello schermo, scorri di lato.');
+  istruzioni.id = 'istruzioni-grafo';
+  const riquadro = elemento('div', undefined, 'graph-scroll');
+  riquadro.tabIndex = 0;
+  riquadro.setAttribute('role', 'region');
+  riquadro.setAttribute('aria-label', 'Diagramma delle dipendenze');
+  riquadro.setAttribute('aria-describedby', istruzioni.id);
+  const superficie = elemento('div', undefined, 'graph-surface');
+  superficie.style.width = `${larghezza}px`;
+  superficie.style.height = `${altezza}px`;
+
+  const frecce = elementoSvg('svg', { width: larghezza, height: altezza, 'aria-hidden': 'true' });
+  const defs = elementoSvg('defs', {});
+  const marker = elementoSvg('marker', {
+    id: 'freccia-prerequisito', markerWidth: 9, markerHeight: 8, refX: 9, refY: 4,
+    markerUnits: 'userSpaceOnUse', orient: 'auto',
+  });
+  marker.append(elementoSvg('path', { d: 'M 0 0 L 9 4 L 0 8 Z', fill: 'currentColor' }));
+  defs.append(marker);
+  frecce.append(defs);
+  for (const d of tracciati) {
+    frecce.append(elementoSvg('path', {
+      d, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'marker-end': 'url(#freccia-prerequisito)',
+    }));
+  }
+  superficie.append(frecce);
+
+  const lista = elemento('ul', undefined, 'graph-nodes');
+  lista.setAttribute('role', 'list');
+  // L’ordine di tastiera segue quello visivo, anche se la checklist ha un ordine diverso.
+  const ordinati = [...grafo.nodi].sort((a, b) => {
+    const p = posizioni.get(a.id);
+    const q = posizioni.get(b.id);
+    return p.y - q.y || p.x - q.x;
+  });
+  for (const { id, titolo: nome, prerequisiti } of ordinati) {
+    const { x, y, w, h } = posizioni.get(id);
+    const voce = elemento('li');
+    Object.assign(voce.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    const nodo = link(nome, `#scheda/${id}`);
+    if (prerequisiti.length) {
+      const nomi = prerequisiti.map(ref => corso.trattati.get(ref).titolo);
+      const descrizione = elemento('span', `Prerequisiti diretti: ${nomi.join(', ')}.`, 'visually-hidden');
+      descrizione.id = `dipendenze-${id}`;
+      nodo.setAttribute('aria-describedby', descrizione.id);
+      voce.append(nodo, descrizione);
+    } else {
+      voce.append(nodo);
+    }
+    lista.append(voce);
+  }
+  superficie.append(lista);
+  riquadro.append(superficie);
+  return [titolo, istruzioni, riquadro];
+}
+
 async function formulaLaTeX(sorgente) {
   const contenitore = elemento('div', undefined, 'formula');
   try {
@@ -99,11 +168,13 @@ async function paginaScheda(id) {
 async function mostra(focalizza = false) {
   const richiesta = ++navigazione;
   app.setAttribute('aria-busy', 'true');
+  const { hash } = location;
   let contenuto;
   try {
     corso ??= riepilogoCorso(leggiLezioni(await leggiFile('lezioni.md')));
-    const { hash } = location;
-    contenuto = hash.startsWith('#scheda/') ? await paginaScheda(hash.slice(8)) : await home();
+    if (hash === '#grafo') contenuto = await paginaGrafo();
+    else if (hash.startsWith('#scheda/')) contenuto = await paginaScheda(hash.slice(8));
+    else contenuto = await home();
   } catch (errore) {
     console.error(errore);
     const avviso = elemento('p', 'Ricarica la pagina per riprovare.');
@@ -112,6 +183,12 @@ async function mostra(focalizza = false) {
   }
   if (richiesta !== navigazione) return;
 
+  const navHome = document.querySelector('#nav-home');
+  const navGrafo = document.querySelector('#nav-grafo');
+  navHome.removeAttribute('aria-current');
+  navGrafo.removeAttribute('aria-current');
+  if (hash === '#grafo') navGrafo.setAttribute('aria-current', 'page');
+  else if (!hash.startsWith('#scheda/')) navHome.setAttribute('aria-current', 'page');
   app.replaceChildren(...contenuto);
   app.setAttribute('aria-busy', 'false');
   const titolo = app.querySelector('h1');
