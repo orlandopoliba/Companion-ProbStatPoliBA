@@ -51,3 +51,16 @@
 - [Media calcolata sui dati di un campione](schede/media-dati.md)
 - [Varianza calcolata sui dati di un campione](schede/varianza-dati.md)
 - [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
+
+## Lezione 6 — Varianza nulla, quartili e mediana | prevista | 2026-12-10
+
+### Argomenti
+- [Significato di varianza nulla](schede/varianza-nulla.md)
+- [Quartili esclusivi ed inclusivi](schede/quartili.md)
+- [Differenza tra media e mediana](schede/media-e-mediana.md)
+
+## Lezione 7 — Percentili e quantili | prevista | 2026-12-10
+
+### Argomenti
+- [Percentili](schede/percentili.md)
+- [Quantili](schede/quantili.md)

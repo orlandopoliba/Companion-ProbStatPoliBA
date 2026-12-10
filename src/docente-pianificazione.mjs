@@ -1,10 +1,11 @@
 import { prossimaLezione } from './contenuti.mjs?v=5';
 import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo, scriviLezioni } from './pianificazione.mjs?v=5';
+import { montaChiusura } from './docente-chiusura.mjs';
 
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
 
-export function montaPianificazione({ lezioni, programma, titoloChecklist }) {
+export function montaPianificazione({ lezioni, programma, titoloChecklist }, dopoChiusura) {
   const scelta = $('scelta-piano');
   const titolo = $('titolo-lezione');
   const data = $('data-lezione');
@@ -15,8 +16,10 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }) {
   const copia = $('copia-piano');
   const esitoMarkdown = $('esito-markdown');
   let attiva = prossimaLezione(lezioni);
+  let bozzaModificata = false;
 
   function aggiornaMarkdown() {
+    bozzaModificata = true;
     esporta.hidden = false;
     try {
       markdown.value = scriviLezioni(lezioni, titoloChecklist);
@@ -115,12 +118,27 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }) {
     renderChecklist();
   }
 
+  const aggiornaChiusura = montaChiusura({ lezioni, programma }, {
+    cambiaVista(aperta) {
+      $('nuova-lezione').hidden = aperta;
+      $('editor-lezione').hidden = aperta || !attiva;
+      esporta.hidden = aperta || !bozzaModificata;
+    },
+    conclusa(lezione) {
+      if (attiva === lezione) attiva = prossimaLezione(lezioni);
+      mostraLezione();
+      aggiornaMarkdown();
+      dopoChiusura(lezione);
+    },
+  });
+
   $('nuova-lezione').addEventListener('click', () => {
     attiva = nuovaLezione(lezioni);
     lezioni.push(attiva);
     filtro.value = '';
     mostraLezione();
     aggiornaMarkdown();
+    aggiornaChiusura();
     titolo.focus();
   });
   scelta.addEventListener('change', () => {

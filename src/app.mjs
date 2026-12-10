@@ -1,6 +1,6 @@
 import {
   leggiCorso, leggiScheda, leggiGruppiGrafo, prerequisitiLezione, prerequisitiVisibili,
-} from './contenuti.mjs?v=5';
+} from './contenuti.mjs?v=6';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=5';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';

@@ -85,7 +85,7 @@ export function leggiGruppiGrafo(markdown) {
   for (const raw of markdown.split(/\r?\n/)) {
     const riga = raw.trim();
     if (!riga || riga.startsWith('# ')) continue;
-    const intestazione = riga.match(/^## (.+?)\s*\|\s*(verde|blu|ocra|viola|rosa)$/);
+    const intestazione = riga.match(/^## (.+?)\s*\|\s*(verde|blu|ocra|viola|rosa|turchese)$/);
     if (intestazione) {
       gruppo = { nome: intestazione[1], colore: intestazione[2] };
       continue;

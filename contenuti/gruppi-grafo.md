@@ -29,3 +29,10 @@
 - [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
 - [Varianza con frequenze relative](schede/varianza-frequenze.md)
 - [Varianza e deviazione standard dopo una trasformazione affine](schede/varianza-trasformazione-affine.md)
+- [Significato di varianza nulla](schede/varianza-nulla.md)
+
+## Quartili, percentili e quantili | turchese
+- [Quartili esclusivi e inclusivi](schede/quartili.md)
+- [Differenza tra media e mediana](schede/media-e-mediana.md)
+- [Percentili](schede/percentili.md)
+- [Quantili](schede/quantili.md)

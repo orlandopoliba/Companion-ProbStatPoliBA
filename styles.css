@@ -77,6 +77,7 @@ button {
 }
 .piano-argomento input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .piano-argomento small { display: block; color: var(--muted); }
+.azioni-docente { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #avviso-spoiler {
   width: min(100% - 2rem, 26rem);
   padding: 1.2rem;
@@ -154,6 +155,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .graph-nodes a[data-colore-gruppo='ocra'] { --nodo-bordo: #8d712d; --nodo-sfondo: #faf0d3; --nodo-hover: #f2e5ba; }
 .graph-nodes a[data-colore-gruppo='viola'] { --nodo-bordo: #856997; --nodo-sfondo: #f1e8f7; --nodo-hover: #eaddf3; }
 .graph-nodes a[data-colore-gruppo='rosa'] { --nodo-bordo: #97697b; --nodo-sfondo: #faeaf0; --nodo-hover: #f4dce6; }
+.graph-nodes a[data-colore-gruppo='turchese'] { --nodo-bordo: #508280; --nodo-sfondo: #def2f0; --nodo-hover: #cde9e6; }
 .graph-group { color: var(--muted); font-size: 0.75rem; }
 .visually-hidden {
   position: absolute;

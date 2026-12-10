@@ -34,9 +34,15 @@ Apri la pagina `/docente/` direttamente: in locale è <http://127.0.0.1:8000/doc
 
 1. Scegli una lezione `svolta` (l’ultima è preselezionata). Il campo mostra solo i titoli degli argomenti, senza link, richiami o spunte.
 2. Tocca **Copia per Esse3** e incolla nel registro. Se il browser nega l’accesso agli appunti, puoi copiare il testo selezionato dal campo.
-3. In **Pianifica una lezione**, scegli una lezione prevista o crea la prossima voce in coda con **Nuova lezione**. Cambia la data se necessario, spunta gli argomenti e, se vuoi, scegli i richiami manuali. Se un argomento è già previsto altrove, conferma lo spostamento. Gli argomenti già svolti sono selezionabili solo come richiami.
+3. In **Gestisci le lezioni**, scegli una lezione prevista o crea la prossima voce in coda con **Nuova lezione**. Cambia la data se necessario, spunta gli argomenti e, se vuoi, scegli i richiami manuali. Se un argomento è già previsto altrove, conferma lo spostamento. Gli argomenti già svolti sono selezionabili solo come richiami.
 4. Apri **Markdown da pubblicare**, tocca **Copia il Markdown** e sostituisci tutto `contenuti/lezioni.md` nell’editor di GitHub. Prima di iniziare una bozza, ricarica la pagina per partire dall’ultima versione pubblicata. La bozza si perde alla ricarica; dopo il commit attendi il deploy per vedere il piano nell’app studenti.
-5. In questa tappa chiusura e correzione di una lezione svolta restano da fare direttamente nel Markdown. Anche il calendario degli esami si modifica nell’editor di GitHub.
+5. Le correzioni a una lezione già chiusa e le modifiche al calendario degli esami si fanno direttamente nell’editor di GitHub.
+
+### Prova la chiusura di una lezione
+
+1. Apri **Chiudi la prossima lezione** sulla Lezione 5. Gli argomenti previsti sono preselezionati. Togli la spunta a «Comportamento della varianza e della deviazione standard rispetto a trasformazioni affini» e aggiungi «Significato di varianza nulla» dalla Lezione 6. Il riepilogo deve indicare un rinvio e un anticipo.
+2. Tocca **Chiudi lezione nella bozza**. **Copia per Esse3** preseleziona la Lezione 5 e include varianza nulla, ma non il rinviato. Nel **Markdown da pubblicare**, la Lezione 6 contiene l’argomento rimandato e non più quello anticipato; la Lezione 7 resta invariata.
+3. Per provare il caso senza una lezione successiva, avanza nella bozza fino alla Lezione 7 e togli una spunta. La chiusura resta disabilitata finché non crei un’altra lezione. Puoi provare senza salvare su GitHub: basta ricaricare per scartare la bozza.
 
 ## Programmare e provare il blocco esami
 
@@ -67,7 +73,7 @@ Il controllo usa l’orologio del dispositivo e riguarda solo l’interfaccia: i
 - **[`contenuti/schede/`](contenuti/schede/):** una scheda per argomento, con titolo `#`, spiegazione in testo semplice e sezioni facoltative `## Formula` e `## Prerequisiti`. Elenca solo i prerequisiti diretti come link relativi ai file delle altre schede. Il nome del file è il riferimento stabile: tienilo invariato se cambi il titolo. Se cambi anche il titolo in checklist, sarà quello nuovo ad apparire negli elenchi e nel testo da copiare in Esse3.
 - Usa la struttura degli esempi: l’app legge solo quel sottoinsieme di Markdown. Sotto `## Formula` inserisci un blocco LaTeX delimitato da `$$`, come nella [scheda della frequenza assoluta](contenuti/schede/frequenza-assoluta.md). L’app lo impagina con KaTeX 0.19.1, incluso in `vendor/katex/` con la sua licenza MIT: non servono CDN o richieste a servizi esterni. Nelle spiegazioni puoi usare Markdown inline (`**grassetto**`, `*corsivo*`, codice tra backtick e link) e LaTeX nel testo con `$...$`, per esempio `La **frequenza assoluta** $f_j$ conta le occorrenze di $v_j$.` Il Markdown inline è impaginato da markdown-it 15.0.3, incluso in `vendor/markdown-it/` con la licenza MIT. Non incollare comandi da preambolo, figure o ambienti dell’intero documento LaTeX.
 
-- **[`contenuti/gruppi-grafo.md`](contenuti/gruppi-grafo.md):** per ogni gruppo usa un titolo come `## Frequenze | blu`, seguito dai link alle schede. I colori disponibili sono `verde`, `blu`, `ocra`, `viola` e `rosa`. Ogni scheda può stare in un solo gruppo; quelle non elencate restano neutre. Colori ed etichette non cambiano la home, le frecce o quali nodi compaiono nel grafo guidato.
+- **[`contenuti/gruppi-grafo.md`](contenuti/gruppi-grafo.md):** per ogni gruppo usa un titolo come `## Frequenze | blu`, seguito dai link alle schede. I colori disponibili sono `verde`, `blu`, `ocra`, `viola`, `rosa` e `turchese`. Ogni scheda può stare in un solo gruppo; quelle non elencate restano neutre. Colori ed etichette non cambiano la home, le frecce o quali nodi compaiono nel grafo guidato.
 
 ### Esempio: dalla scaletta alla scheda
 

@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente · Probabilità e Statistica</title>
   <link rel="stylesheet" href="../styles.css">
-  <script type="module" src="../src/docente.mjs?v=5"></script>
+  <script type="module" src="../src/docente.mjs?v=6"></script>
 </head>
 <body>
   <header class="site-header shell">
@@ -30,11 +30,14 @@
       <p id="esito-copia" class="registro-note" role="status"></p>
     </section>
     <section aria-labelledby="titolo-piano" id="pianificazione" aria-busy="true">
-      <h2 id="titolo-piano">Pianifica una lezione</h2>
+      <h2 id="titolo-piano">Gestisci le lezioni</h2>
       <p>Prepara una bozza su questo dispositivo. Il sito studenti cambia solo dopo il commit su GitHub.</p>
       <p id="stato-piano" role="status">Caricamento del programma…</p>
       <div id="strumenti-piano" class="registro-tools" hidden>
-        <button id="nuova-lezione" type="button">Nuova lezione</button>
+        <div class="azioni-docente">
+          <button id="nuova-lezione" type="button">Nuova lezione</button>
+          <button id="apri-chiusura" type="button" hidden>Chiudi la prossima lezione</button>
+        </div>
         <div id="editor-lezione" class="registro-tools" hidden>
           <label for="scelta-piano">Lezione prevista</label>
           <select id="scelta-piano"></select>
@@ -55,6 +58,19 @@
           </details>
           <p id="esito-piano" role="status" class="registro-note"></p>
         </div>
+        <div id="editor-chiusura" class="registro-tools" hidden>
+          <h3 id="titolo-chiusura" tabindex="-1"></h3>
+          <p>Lascia spuntati gli argomenti svolti. Togli le spunte per rimandare gli argomenti previsti e spunta quelli che hai trattato fuori programma.</p>
+          <label for="cerca-chiusura">Filtra gli argomenti non ancora svolti</label>
+          <input type="search" id="cerca-chiusura" placeholder="es. varianza">
+          <div id="argomenti-svolti" class="piano-lista" role="group" aria-label="Argomenti svolti in questa lezione"></div>
+          <div id="riepilogo-chiusura" role="status" class="piano-lista"></div>
+          <div class="azioni-docente">
+            <button type="button" id="conferma-chiusura">Chiudi lezione nella bozza</button>
+            <button type="button" id="annulla-chiusura">Annulla</button>
+          </div>
+        </div>
+        <p id="esito-chiusura" role="status" class="registro-note" tabindex="-1"></p>
         <details id="esporta-piano" class="piano-lista" hidden>
           <summary>Markdown da pubblicare</summary>
           <div class="registro-tools">

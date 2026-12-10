@@ -1,5 +1,5 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
-import { montaPianificazione } from './docente-pianificazione.mjs?v=5';
+import { montaPianificazione } from './docente-pianificazione.mjs?v=6';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
 const registro = document.querySelector('#registro');
@@ -44,26 +44,30 @@ async function leggiFile(nome) {
   return risposta.text();
 }
 
+function mostraRegistro(chiusa) {
+  if (!lezioni.length) {
+    stato.textContent = 'Non ci sono ancora lezioni nella checklist.';
+    return;
+  }
+  scelta.replaceChildren();
+  for (const [indice, lezione] of lezioni.entries()) {
+    const opzione = document.createElement('option');
+    opzione.value = String(indice);
+    opzione.textContent = `${lezione.titolo} (${lezione.stato})`;
+    scelta.append(opzione);
+  }
+  scelta.value = String(chiusa ? lezioni.indexOf(chiusa) : lezionePreselezionata(lezioni));
+  aggiornaRegistro();
+  stato.textContent = chiusa ? 'Anteprima dalla bozza locale non pubblicata.' : '';
+  strumenti.hidden = false;
+}
+
 async function avvia() {
   try {
     const corso = leggiCorso(...await Promise.all([leggiFile('lezioni.md'), leggiFile('programma.md')]));
-    // La copia per Esse3 usa solo le lezioni pubblicate, non la bozza.
-    lezioni = corso.lezioni.slice();
-    montaPianificazione(corso);
-    if (!lezioni.length) {
-      stato.textContent = 'Non ci sono ancora lezioni nella checklist.';
-      return;
-    }
-    for (const [indice, lezione] of lezioni.entries()) {
-      const opzione = document.createElement('option');
-      opzione.value = String(indice);
-      opzione.textContent = `${lezione.titolo} (${lezione.stato})`;
-      scelta.append(opzione);
-    }
-    scelta.value = String(lezionePreselezionata(lezioni));
-    aggiornaRegistro();
-    stato.textContent = '';
-    strumenti.hidden = false;
+    lezioni = corso.lezioni;
+    montaPianificazione(corso, mostraRegistro);
+    mostraRegistro();
   } catch (errore) {
     console.error(errore);
     stato.textContent = 'Non è stato possibile leggere la checklist. Verifica i file su GitHub e ricarica.';
