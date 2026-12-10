@@ -1,5 +1,5 @@
-import { leggiCorso } from './contenuti.mjs';
-import { montaPianificazione } from './docente-pianificazione.mjs';
+import { leggiCorso } from './contenuti.mjs?v=2';
+import { montaPianificazione } from './docente-pianificazione.mjs?v=2';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
 const registro = document.querySelector('#registro');
@@ -37,7 +37,9 @@ copia.addEventListener('click', async () => {
 });
 
 async function leggiFile(nome) {
-  const risposta = await fetch(new URL(`../contenuti/${nome}`, import.meta.url), { cache: 'no-cache' });
+  const url = new URL(`../contenuti/${nome}`, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  const risposta = await fetch(url, { cache: 'no-cache' });
   if (!risposta.ok) throw new Error(`${nome}: HTTP ${risposta.status}`);
   return risposta.text();
 }

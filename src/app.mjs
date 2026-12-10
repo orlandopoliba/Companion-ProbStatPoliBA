@@ -1,9 +1,9 @@
 import {
   leggiCorso, leggiScheda, leggiGruppiGrafo, prerequisitiLezione, prerequisitiVisibili,
-} from './contenuti.mjs';
+} from './contenuti.mjs?v=2';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs';
-import { appBloccata, leggiCalendarioEsami } from './esami.mjs';
+import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
 
 const app = document.querySelector('#app');
 const sezioni = document.querySelector('#sezioni');
@@ -11,6 +11,7 @@ const pulsanteModalita = document.querySelector('#cambia-modalita');
 const spoiler = document.querySelector('#avviso-spoiler');
 const menu = new Map(['home', 'grafo', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
 const base = new URL('../contenuti/', import.meta.url);
+const versione = new URL(import.meta.url).search;
 const schede = new Map();
 let corso;
 let gruppiGrafo;
@@ -44,7 +45,9 @@ function elenco(argomenti) {
 }
 
 async function leggiFile(path) {
-  const risposta = await fetch(new URL(path, base), { cache: 'no-cache' });
+  const url = new URL(path, base);
+  url.search = versione;
+  const risposta = await fetch(url, { cache: 'no-cache' });
   if (!risposta.ok) throw new Error(`${path}: HTTP ${risposta.status}`);
   return risposta.text();
 }
@@ -239,7 +242,9 @@ async function mostra(focalizza = false) {
     console.error(errore);
     const avviso = elemento('p', 'Ricarica la pagina per riprovare.');
     avviso.setAttribute('role', 'alert');
-    contenuto = [elemento('h1', 'Non è stato possibile caricare i contenuti'), avviso];
+    const dettaglio = elemento('details');
+    dettaglio.append(elemento('summary', 'Dettagli dell’errore'), elemento('p', errore.message));
+    contenuto = [elemento('h1', 'Non è stato possibile caricare i contenuti'), avviso, dettaglio];
   }
   if (richiesta !== navigazione) return;
   if (appBloccata(calendario)) return mostra(focalizza);

@@ -1,4 +1,4 @@
-import { prossimaLezione } from './contenuti.mjs';
+import { prossimaLezione } from './contenuti.mjs?v=2';
 import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo, scriviLezioni } from './pianificazione.mjs';
 
 const $ = id => document.getElementById(id);
