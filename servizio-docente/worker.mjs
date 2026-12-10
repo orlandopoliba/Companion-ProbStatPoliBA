@@ -72,7 +72,8 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
   function richiestaGitHub(percorso, token, opzioni = {}) {
     return rete(new URL(percorso, API), {
       ...opzioni,
-      redirect: 'error',
+      // Non inoltrare token o credenziali se il server risponde con un redirect.
+      redirect: 'manual',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
@@ -123,7 +124,7 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     }
 
     const risposta = await rete(`${GITHUB}/login/oauth/access_token`, {
-      method: 'POST', redirect: 'error',
+      method: 'POST', redirect: 'manual',
       headers: { Accept: 'application/json' },
       body: new URLSearchParams({
         client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET,

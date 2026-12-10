@@ -12,7 +12,7 @@ const markdownIniziale = '## Lezione 1 | prevista\n- [Media](schede/media.md)\n'
 const markdownNuovo = '## Lezione 1 | svolta\n- [Media](schede/media.md)\n';
 const datiFile = (testo, sha) => Response.json({ content: btoa(testo), encoding: 'base64', sha });
 
-function simula({ utente = 79985574, scrittura = 200 } = {}) {
+function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = {}) {
   const sessioni = new Map();
   const chiamate = [];
   let sha = shaIniziale;
@@ -47,7 +47,9 @@ function simula({ utente = 79985574, scrittura = 200 } = {}) {
   async function rete(url, opzioni) {
     const indirizzo = url.toString();
     chiamate.push({ indirizzo, opzioni });
+    assert.equal(opzioni.redirect, 'manual');
     if (indirizzo === 'https://github.com/login/oauth/access_token') {
+      if (redirectOAuth) return Response.redirect('https://altro.example/');
       assert.equal(opzioni.body.get('client_secret'), env.GITHUB_CLIENT_SECRET);
       assert.ok(opzioni.body.get('code_verifier'));
       return Response.json({ access_token: token, expires_in: 7200 });
@@ -125,6 +127,15 @@ test('uno stato OAuth errato e un account non autorizzato non creano sessioni', 
   const negata = await studente.pubblica('', { markdown: markdownNuovo, sha: shaIniziale });
   assert.equal(negata.status, 401);
   assert.ok(!studente.chiamate.some(({ opzioni }) => opzioni.method === 'PUT'));
+});
+
+test('un redirect da GitHub non viene seguito e il login si ferma', async () => {
+  const prova = simula({ redirectOAuth: true });
+  const { callback, credenziale } = await prova.accesso();
+  assert.match(callback.headers.get('Location'), /accesso=github/);
+  assert.equal(credenziale, undefined);
+  assert.equal(prova.sessioni.size, 0);
+  assert.equal(prova.chiamate.length, 1);
 });
 
 test('origine estranea, sessione scaduta o logout impediscono la pubblicazione', async () => {
