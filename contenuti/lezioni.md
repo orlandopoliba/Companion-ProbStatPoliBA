@@ -1,6 +1,6 @@
 # Lezioni pilota — Statistica descrittiva
 
-## Lezione 1 — Concetti di base | prossima
+## Lezione 1 — Concetti di base | svolta
 - [Concetti di base della statistica descrittiva](schede/statistica-descrittiva.md)
 - [Popolazione](schede/popolazione.md)
 - [Variabili qualitative e quantitative](schede/variabili.md)
@@ -8,7 +8,7 @@
 - [Dati di un campione](schede/dati-campione.md)
 - [Bias nella scelta di un campione](schede/bias-campione.md)
 
-## Lezione 2 — Frequenze | prevista
+## Lezione 2 — Frequenze | prossima
 - [Frequenza assoluta e somma delle frequenze assolute](schede/frequenza-assoluta.md)
 - [Tabella delle frequenze](schede/tabella-frequenze.md)
 - [Frequenza relativa e somma delle frequenze relative](schede/frequenza-relativa.md)
