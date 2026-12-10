@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente · Probabilità e Statistica</title>
   <link rel="stylesheet" href="../styles.css">
-  <script type="module" src="../src/docente.mjs?v=6"></script>
+  <script type="module" src="../src/docente.mjs?v=7"></script>
 </head>
 <body>
   <header class="site-header shell">
@@ -16,6 +16,12 @@
   </header>
   <main class="shell">
     <h1>Area docente</h1>
+    <section id="accesso-docente" aria-labelledby="titolo-accesso-docente" hidden>
+      <h2 id="titolo-accesso-docente">Pubblicazione su GitHub</h2>
+      <p id="stato-accesso-docente" role="status">Verifica della sessione…</p>
+      <a id="accedi-docente" href="/auth/github" hidden>Accedi con GitHub</a>
+      <button id="esci-docente" type="button" hidden>Esci</button>
+    </section>
     <section aria-labelledby="titolo-registro" id="registro" aria-busy="true">
       <h2 id="titolo-registro">Copia per Esse3</h2>
       <p>Scegli una lezione svolta e copia i titoli degli argomenti, uno per riga.</p>
@@ -79,13 +85,22 @@
             <button type="button" id="copia-piano">Copia il Markdown</button>
             <a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">Apri l’editor di GitHub e sostituisci tutto il contenuto</a>
             <p id="esito-markdown" role="status" class="registro-note"></p>
+            <div id="pubblicazione-diretta" class="registro-tools" hidden>
+              <details class="piano-lista">
+                <summary>Confronta con la checklist attualmente su GitHub</summary>
+                <label for="markdown-pubblicato">Versione di partenza</label>
+                <textarea id="markdown-pubblicato" rows="9" readonly></textarea>
+              </details>
+              <button id="pubblica-bozza" type="button" disabled>Pubblica su GitHub</button>
+              <p id="esito-pubblicazione" role="status" class="registro-note"></p>
+            </div>
           </div>
         </details>
       </div>
     </section>
     <section aria-labelledby="titolo-github">
       <h2 id="titolo-github">Aggiorna su GitHub</h2>
-      <p>Le modifiche si salvano nell’editor di GitHub, non in questa pagina.</p>
+      <p>Puoi sempre usare l’editor di GitHub. Il calendario degli esami si modifica solo lì.</p>
       <ul class="topic-list">
         <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">Modifica la checklist delle lezioni</a></li>
         <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>

@@ -1,0 +1,22 @@
+name = "companion-probstat-docente"
+main = "servizio-docente/worker.mjs"
+compatibility_date = "2026-01-01"
+
+[build]
+command = "node servizio-docente/prepara-assets.mjs"
+
+[assets]
+directory = "./.docente-build"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+ORIGINE_DOCENTE = "https://companion-probstat-docente.NOME_ACCOUNT.workers.dev"
+GITHUB_REPOSITORY = "orlandopoliba/Companion-ProbStatPoliBA"
+GITHUB_DOCENTE_ID = "79985574"
+
+[[d1_databases]]
+binding = "SESSIONI"
+database_name = "companion-probstat-docente"
+database_id = "INSERISCI_ID_D1"
+migrations_dir = "servizio-docente/migrations"

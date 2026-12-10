@@ -1,0 +1,252 @@
+import { leggiCorso } from '../src/contenuti.mjs';
+
+const GITHUB = 'https://github.com';
+const API = 'https://api.github.com';
+const FILE_LEZIONI = 'contenuti/lezioni.md';
+const FILE_PROGRAMMA = 'contenuti/programma.md';
+const RAMO = 'main';
+const COOKIE_LOGIN = '__Host-companion-oauth';
+const COOKIE_SESSIONE = '__Host-companion-docente';
+const LIMITE_FILE = 256 * 1024;
+const UTF8 = new TextEncoder();
+const SHA = /^[a-f0-9]{40}$/;
+const SEGRETO = /^[A-Za-z0-9_-]{43}$/;
+
+class ErroreHTTP extends Error {
+  constructor(stato, messaggio) {
+    super(messaggio);
+    this.stato = stato;
+  }
+}
+
+function json(dati, status = 200, headers = {}) {
+  return Response.json(dati, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
+}
+
+function vaiA(location, cookies = []) {
+  const headers = new Headers({ Location: location, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  for (const cookie of cookies) headers.append('Set-Cookie', cookie);
+  return new Response(null, { status: 303, headers });
+}
+
+function cookie(nome, valore, durata) {
+  return `${nome}=${valore}; Path=/; Max-Age=${durata}; Secure; HttpOnly; SameSite=Lax`;
+}
+
+function leggiCookie(richiesta, nome) {
+  const prefisso = `${nome}=`;
+  return richiesta.headers.get('Cookie')?.split(';').map(parte => parte.trim())
+    .find(parte => parte.startsWith(prefisso))?.slice(prefisso.length);
+}
+
+function base64(bytes) {
+  let testo = '';
+  for (let indice = 0; indice < bytes.length; indice += 8192) {
+    testo += String.fromCharCode(...bytes.subarray(indice, indice + 8192));
+  }
+  return btoa(testo);
+}
+
+function base64url(bytes) {
+  return base64(bytes).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function casuale() {
+  return base64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+async function impronta(valore) {
+  return base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', UTF8.encode(valore))));
+}
+
+function verificaConfigurazione(env) {
+  if (!env.ORIGINE_DOCENTE?.startsWith('https://') || !/^[^/]+\/[^/]+$/.test(env.GITHUB_REPOSITORY ?? '') ||
+      !/^\d+$/.test(env.GITHUB_DOCENTE_ID ?? '') || !env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET || !env.SESSIONI) {
+    throw new ErroreHTTP(503, 'Il servizio docente non è ancora configurato.');
+  }
+}
+
+export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Date.now() } = {}) {
+  const secondi = () => Math.floor(ora() / 1000);
+
+  function richiestaGitHub(percorso, token, opzioni = {}) {
+    return rete(new URL(percorso, API), {
+      ...opzioni,
+      redirect: 'error',
+      headers: {
+        Accept: 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'User-Agent': 'Companion-ProbStat-Docente',
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...opzioni.headers,
+      },
+    });
+  }
+
+  function percorsoFile(env, file) {
+    return `/repos/${env.GITHUB_REPOSITORY}/contents/${file}`;
+  }
+
+  async function leggiFile(env, token, file) {
+    const risposta = await richiestaGitHub(`${percorsoFile(env, file)}?ref=${RAMO}`, token);
+    if (risposta.status === 401) throw new ErroreHTTP(401, 'Accedi di nuovo con GitHub.');
+    if (!risposta.ok) throw new ErroreHTTP(502, `GitHub non ha restituito ${file} (HTTP ${risposta.status}).`);
+    const dati = await risposta.json();
+    if (dati.encoding !== 'base64' || typeof dati.content !== 'string' || !SHA.test(dati.sha)) {
+      throw new ErroreHTTP(502, `Formato inatteso da GitHub per ${file}.`);
+    }
+    const bytes = Uint8Array.from(atob(dati.content.replace(/\s/g, '')), carattere => carattere.charCodeAt(0));
+    return { testo: new TextDecoder().decode(bytes), sha: dati.sha };
+  }
+
+  async function login(env) {
+    const state = casuale();
+    const verifier = casuale();
+    const url = new URL('/login/oauth/authorize', GITHUB);
+    url.search = new URLSearchParams({
+      client_id: env.GITHUB_CLIENT_ID,
+      redirect_uri: `${env.ORIGINE_DOCENTE}/auth/github/callback`,
+      state,
+      code_challenge: await impronta(verifier),
+      code_challenge_method: 'S256',
+    });
+    return vaiA(url.href, [cookie(COOKIE_LOGIN, `${state}.${verifier}`, 600)]);
+  }
+
+  async function callback(richiesta, url, env) {
+    const cancellaLogin = cookie(COOKIE_LOGIN, '', 0);
+    const fallimento = motivo => vaiA(`/docente/?accesso=${motivo}`, [cancellaLogin]);
+    const [state, verifier] = (leggiCookie(richiesta, COOKIE_LOGIN) ?? '').split('.');
+    const code = url.searchParams.get('code');
+    if (!SEGRETO.test(state ?? '') || !SEGRETO.test(verifier ?? '') || url.searchParams.get('state') !== state || !code) {
+      return fallimento('non-valido');
+    }
+
+    const risposta = await rete(`${GITHUB}/login/oauth/access_token`, {
+      method: 'POST', redirect: 'error',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams({
+        client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET,
+        code, code_verifier: verifier, redirect_uri: `${env.ORIGINE_DOCENTE}/auth/github/callback`,
+      }),
+    });
+    if (!risposta.ok) return fallimento('github');
+    const { access_token: token, expires_in: scadenzaToken } = await risposta.json();
+    if (typeof token !== 'string' || !token) return fallimento('github');
+    const rispostaUtente = await richiestaGitHub('/user', token);
+    if (!rispostaUtente.ok) return fallimento('github');
+    const { id } = await rispostaUtente.json();
+    if (String(id) !== env.GITHUB_DOCENTE_ID) return fallimento('non-autorizzato');
+
+    const durata = Math.min(3600, Number.isInteger(scadenzaToken) ? scadenzaToken : 3600);
+    if (durata <= 0) return fallimento('github');
+    const idSessione = casuale();
+    const adesso = secondi();
+    const vecchia = leggiCookie(richiesta, COOKIE_SESSIONE);
+    const pulizia = SEGRETO.test(vecchia ?? '')
+      ? env.SESSIONI.prepare('DELETE FROM sessioni WHERE scade <= ? OR impronta = ?').bind(adesso, await impronta(vecchia))
+      : env.SESSIONI.prepare('DELETE FROM sessioni WHERE scade <= ?').bind(adesso);
+    await env.SESSIONI.batch([
+      pulizia,
+      env.SESSIONI.prepare('INSERT INTO sessioni (impronta, utente, token, scade) VALUES (?, ?, ?, ?)')
+        .bind(await impronta(idSessione), String(id), token, adesso + durata),
+    ]);
+    return vaiA('/docente/', [cancellaLogin, cookie(COOKIE_SESSIONE, idSessione, durata)]);
+  }
+
+  async function sessione(richiesta, env) {
+    const id = leggiCookie(richiesta, COOKIE_SESSIONE);
+    if (!SEGRETO.test(id ?? '')) throw new ErroreHTTP(401, 'Accedi con GitHub per continuare.');
+    const chiave = await impronta(id);
+    const riga = await env.SESSIONI.prepare('SELECT utente, token FROM sessioni WHERE impronta = ? AND scade > ?')
+      .bind(chiave, secondi()).first();
+    if (!riga || riga.utente !== env.GITHUB_DOCENTE_ID) throw new ErroreHTTP(401, 'Sessione non valida o scaduta.');
+    return { chiave, token: riga.token };
+  }
+
+  async function pubblica(richiesta, env, token) {
+    if (!richiesta.headers.get('Content-Type')?.startsWith('application/json')) {
+      throw new ErroreHTTP(415, 'Invia la bozza come JSON.');
+    }
+    if (Number(richiesta.headers.get('Content-Length')) > LIMITE_FILE * 2) throw new ErroreHTTP(413, 'Bozza troppo grande.');
+    let body;
+    try { body = await richiesta.json(); }
+    catch { throw new ErroreHTTP(400, 'Richiesta non valida.'); }
+    const { markdown, sha } = body ?? {};
+    if (typeof markdown !== 'string' || !markdown.trim() || typeof sha !== 'string' || !SHA.test(sha)) {
+      throw new ErroreHTTP(400, 'Mancano il Markdown o la versione iniziale della checklist.');
+    }
+    const bytes = UTF8.encode(markdown);
+    if (bytes.length > LIMITE_FILE) throw new ErroreHTTP(413, 'Bozza troppo grande.');
+
+    const [attuale, programma] = await Promise.all([
+      leggiFile(env, token, FILE_LEZIONI), leggiFile(env, token, FILE_PROGRAMMA),
+    ]);
+    const conflitto = 'La checklist è cambiata su GitHub. Copia la bozza per non perderla, ricarica e verifica le modifiche.';
+    if (attuale.sha !== sha) throw new ErroreHTTP(409, conflitto);
+    if (attuale.testo === markdown) throw new ErroreHTTP(400, 'Non ci sono modifiche da pubblicare.');
+    try { leggiCorso(markdown, programma.testo); }
+    catch (errore) { throw new ErroreHTTP(422, `Checklist non valida: ${errore.message}`); }
+
+    const risposta = await richiestaGitHub(percorsoFile(env, FILE_LEZIONI), token, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Aggiorna la checklist delle lezioni', content: base64(bytes), sha, branch: RAMO }),
+    });
+    if (risposta.status === 409) throw new ErroreHTTP(409, conflitto);
+    if (risposta.status === 401) throw new ErroreHTTP(401, 'Accedi di nuovo con GitHub.');
+    if (!risposta.ok) throw new ErroreHTTP(502, `GitHub non ha accettato il commit (HTTP ${risposta.status}).`);
+    const dati = await risposta.json();
+    if (!SHA.test(dati.commit?.sha ?? '') || !SHA.test(dati.content?.sha ?? '')) {
+      throw new ErroreHTTP(502, 'Risposta del commit inattesa: verifica il repository prima di riprovare.');
+    }
+    const commit = dati.commit.sha;
+    return json({ commit, sha: dati.content.sha, url: `${GITHUB}/${env.GITHUB_REPOSITORY}/commit/${commit}` });
+  }
+
+  async function gestisci(richiesta, env) {
+    const url = new URL(richiesta.url);
+    const { pathname, origin } = url;
+    if (pathname === '/') return vaiA('https://orlandopoliba.github.io/Companion-ProbStatPoliBA/');
+    if (!pathname.startsWith('/api/') && !pathname.startsWith('/auth/')) return env.ASSETS.fetch(richiesta);
+    verificaConfigurazione(env);
+    if (origin !== env.ORIGINE_DOCENTE) throw new ErroreHTTP(403, 'Origine non autorizzata.');
+    if (richiesta.method === 'POST' && richiesta.headers.get('Origin') !== origin) {
+      throw new ErroreHTTP(403, 'Richiesta da un’altra origine rifiutata.');
+    }
+
+    if (pathname === '/auth/github' && richiesta.method === 'GET') return login(env);
+    if (pathname === '/auth/github/callback' && richiesta.method === 'GET') return callback(richiesta, url, env);
+    if (pathname === '/api/esci' && richiesta.method === 'POST') {
+      const id = leggiCookie(richiesta, COOKIE_SESSIONE);
+      if (SEGRETO.test(id ?? '')) {
+        await env.SESSIONI.prepare('DELETE FROM sessioni WHERE impronta = ?').bind(await impronta(id)).run();
+      }
+      return json({ ok: true }, 200, { 'Set-Cookie': cookie(COOKIE_SESSIONE, '', 0) });
+    }
+    if (pathname === '/api/bozza' && richiesta.method === 'GET') {
+      const { token } = await sessione(richiesta, env);
+      const [lezioni, programma] = await Promise.all([
+        leggiFile(env, token, FILE_LEZIONI), leggiFile(env, token, FILE_PROGRAMMA),
+      ]);
+      return json({ lezioni: lezioni.testo, programma: programma.testo, sha: lezioni.sha });
+    }
+    if (pathname === '/api/pubblica' && richiesta.method === 'POST') {
+      const { token } = await sessione(richiesta, env);
+      return pubblica(richiesta, env, token);
+    }
+    throw new ErroreHTTP(404, 'Funzione non disponibile.');
+  }
+
+  return {
+    async fetch(richiesta, env) {
+      try { return await gestisci(richiesta, env); }
+      catch (errore) {
+        if (errore instanceof ErroreHTTP) return json({ errore: errore.message }, errore.stato);
+        console.error('Errore del servizio docente', errore.name);
+        return json({ errore: 'Servizio temporaneamente non disponibile. Verifica GitHub prima di riprovare.' }, 502);
+      }
+    },
+  };
+}
+
+export default creaWorker();

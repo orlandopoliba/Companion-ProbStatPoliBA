@@ -5,7 +5,7 @@ import { montaChiusura } from './docente-chiusura.mjs';
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
 
-export function montaPianificazione({ lezioni, programma, titoloChecklist }, dopoChiusura) {
+export function montaPianificazione({ lezioni, programma, titoloChecklist }, dopoChiusura, dopoBozza) {
   const scelta = $('scelta-piano');
   const titolo = $('titolo-lezione');
   const data = $('data-lezione');
@@ -30,6 +30,7 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }, dop
       copia.disabled = true;
       esitoMarkdown.textContent = errore.message;
     }
+    dopoBozza?.(markdown.value);
   }
 
   function aggiornaOpzioni() {

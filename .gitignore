@@ -1,2 +1,9 @@
 # Fonti di lavoro: solo le schede curate in contenuti/ fanno parte del sito.
 /raw/
+
+# Artefatti e configurazione locale dell’area docente autenticata.
+/.docente-build/
+/.wrangler/
+/wrangler.docente.toml
+/.dev.vars*
+/.env*

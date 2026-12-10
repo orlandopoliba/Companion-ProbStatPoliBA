@@ -44,6 +44,10 @@ Apri la pagina `/docente/` direttamente: in locale è <http://127.0.0.1:8000/doc
 2. Tocca **Chiudi lezione nella bozza**. **Copia per Esse3** preseleziona la Lezione 5 e include varianza nulla, ma non il rinviato. Nel **Markdown da pubblicare**, la Lezione 6 contiene l’argomento rimandato e non più quello anticipato; la Lezione 7 resta invariata.
 3. Per provare il caso senza una lezione successiva, avanza nella bozza fino alla Lezione 7 e togli una spunta. La chiusura resta disabilitata finché non crei un’altra lezione. Puoi provare senza salvare su GitHub: basta ricaricare per scartare la bozza.
 
+### Pubblicazione autenticata (prova separata)
+
+La variante autenticata è un servizio separato dall’app studenti e dall’area statica. Dopo l’accesso con GitHub consente di pubblicare solo `contenuti/lezioni.md` su `main`. Per i test simulati e la configurazione reale di GitHub App e Cloudflare, vedi [servizio-docente/README.md](servizio-docente/README.md).
+
 ## Programmare e provare il blocco esami
 
 Apri [`contenuti/esami.json`](contenuti/esami.json) su GitHub e tocca la matita per modificarlo. Il file parte con un calendario vuoto. Inserisci le date degli appelli in `dateEsami` nel formato `AAAA-MM-GG`; ad esempio:

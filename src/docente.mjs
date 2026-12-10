@@ -1,5 +1,6 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
-import { montaPianificazione } from './docente-pianificazione.mjs?v=6';
+import { montaPianificazione } from './docente-pianificazione.mjs?v=7';
+import { preparaPubblicazione } from './docente-pubblicazione.mjs';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
 const registro = document.querySelector('#registro');
@@ -64,9 +65,18 @@ function mostraRegistro(chiusa) {
 
 async function avvia() {
   try {
-    const corso = leggiCorso(...await Promise.all([leggiFile('lezioni.md'), leggiFile('programma.md')]));
+    const pubblicazioneDiretta = document.documentElement.dataset.pubblicazioneDocente === 'github';
+    const pubblicazione = pubblicazioneDiretta ? await preparaPubblicazione() : undefined;
+    if (pubblicazioneDiretta && !pubblicazione) {
+      stato.textContent = 'Accedi con GitHub per consultare le lezioni in questa pagina.';
+      document.querySelector('#stato-piano').textContent = 'L’editor è disponibile dopo l’accesso.';
+      return;
+    }
+    const sorgenti = pubblicazione ? [pubblicazione.lezioni, pubblicazione.programma]
+      : await Promise.all([leggiFile('lezioni.md'), leggiFile('programma.md')]);
+    const corso = leggiCorso(...sorgenti);
     lezioni = corso.lezioni;
-    montaPianificazione(corso, mostraRegistro);
+    montaPianificazione(corso, mostraRegistro, pubblicazione?.aggiorna);
     mostraRegistro();
   } catch (errore) {
     console.error(errore);
