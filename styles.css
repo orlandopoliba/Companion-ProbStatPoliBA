@@ -32,6 +32,40 @@ button {
   cursor: pointer;
 }
 .mode-button { margin-top: 0.4rem; }
+.registro-tools:not([hidden]) { display: grid; gap: 0.6rem; }
+.registro-tools label { font-weight: 600; }
+.registro-tools select, .registro-tools textarea,
+.registro-tools input:is([type='text'], [type='date'], [type='search']) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.registro-tools select, .registro-tools input { min-height: 44px; }
+.registro-tools select { margin-bottom: 0.4rem; }
+.registro-tools textarea { resize: vertical; }
+.registro-tools button { justify-self: start; }
+.registro-tools button:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
+.registro-note { color: var(--muted); }
+.registro-note:empty { display: none; }
+.piano-lista { border: 1px solid var(--border); border-radius: 0.45rem; background: #fff; padding-inline: 0.7rem; }
+.piano-lista summary { padding-block: 0.6rem; font-weight: 600; cursor: pointer; }
+.piano-lista[open] { padding-bottom: 0.6rem; }
+.piano-argomento {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border);
+}
+.piano-argomento input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
+.piano-argomento small { display: block; color: var(--muted); }
 #avviso-spoiler {
   width: min(100% - 2rem, 26rem);
   padding: 1.2rem;
@@ -108,6 +142,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 .graph-nodes a[data-colore-gruppo='blu'] { --nodo-bordo: #567d9d; --nodo-sfondo: #e4effa; --nodo-hover: #d7e7f7; }
 .graph-nodes a[data-colore-gruppo='ocra'] { --nodo-bordo: #8d712d; --nodo-sfondo: #faf0d3; --nodo-hover: #f2e5ba; }
 .graph-nodes a[data-colore-gruppo='viola'] { --nodo-bordo: #856997; --nodo-sfondo: #f1e8f7; --nodo-hover: #eaddf3; }
+.graph-nodes a[data-colore-gruppo='rosa'] { --nodo-bordo: #97697b; --nodo-sfondo: #faeaf0; --nodo-hover: #f4dce6; }
 .graph-group { color: var(--muted); font-size: 0.75rem; }
 .visually-hidden {
   position: absolute;

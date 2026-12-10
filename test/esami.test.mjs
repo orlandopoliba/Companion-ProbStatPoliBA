@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { appBloccata, giornoARoma, leggiCalendarioEsami } from '../src/esami.mjs';
+import { appBloccata, leggiCalendarioEsami } from '../src/esami.mjs';
+import { giornoARoma } from '../src/date.mjs';
 
 const calendario = (dateEsami = [], intervento = null) => leggiCalendarioEsami(JSON.stringify({ dateEsami, intervento }));
 const bloccata = (config, iso) => appBloccata(config, new Date(iso));

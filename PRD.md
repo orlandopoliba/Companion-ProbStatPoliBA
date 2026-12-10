@@ -11,10 +11,10 @@ Aiutare chi segue il corso a recuperare rapidamente una definizione, una formula
 
 ### Home: prerequisiti per la lezione
 
-- A ogni apertura l’app parte in modalità guidata e mostra la lezione che il docente ha indicato come «prossima» nella checklist.
+- A ogni apertura l’app parte in modalità guidata e mostra la **prossima lezione**: la prima lezione ancora `prevista` nell’ordine della checklist. «Prossima» è calcolato dall’app, non è uno stato da assegnare; la data non determina l’ordine.
 - Per impostazione predefinita la home elenca solo i prerequisiti **diretti e già trattati** degli argomenti previsti, senza duplicati. Non elenca i nuovi argomenti e non aggiunge automaticamente i prerequisiti più a monte.
 - Se il docente indica una lista di **Richiami per la lezione**, questa sostituisce la lista automatica. Si vedono solo le schede già trattate, nell’ordine indicato. I richiami non cambiano le dipendenze delle schede o del grafo.
-- Se non è indicata una prossima lezione, la home applica la stessa regola all’ultima lezione svolta.
+- Se non rimangono lezioni previste, la home applica la stessa regola all’ultima lezione svolta.
 
 ### Schede: una nozione al volo
 
@@ -30,11 +30,13 @@ Ogni scheda contiene una spiegazione breve, la formula quando serve e, in fondo,
 
 - Prima di sbloccare il programma, l’app mostra una conferma intitolata **Spoiler sul programma**: «Il grafo e le schede includeranno anche gli argomenti delle prossime lezioni. Vuoi continuare?» Sono sufficienti due pulsanti, senza quiz né caselle da spuntare.
 - **Resta in modalità guidata** chiude l’avviso e lascia lo studente nella schermata di partenza. **Mostra tutto** attiva la modalità sbloccata: chi è nel grafo rimane nel grafo e vede tutto il programma; dalle altre schermate si apre il **Glossario**.
-- Il comando **Torna alla modalità guidata** è disponibile anche dentro le schede e non chiede conferma. Dal grafo completo si rimane nel grafo, che torna a mostrare solo gli argomenti trattati. Da una scheda già trattata si rimane nella stessa scheda. Dal glossario o da una scheda futura si torna alla home normale: prossima lezione se indicata, altrimenti ultima svolta.
+- Il comando **Torna alla modalità guidata** è disponibile anche dentro le schede e non chiede conferma. Dal grafo completo si rimane nel grafo, che torna a mostrare solo gli argomenti trattati. Da una scheda già trattata si rimane nella stessa scheda. Dal glossario o da una scheda futura si torna alla home normale: prima lezione prevista, altrimenti ultima svolta.
 
 ## 3. Contenuti e lavoro del docente
 
-La **checklist** è raggruppata per lezione e tiene separato lo stato dai titoli. Per ogni lezione, l’elenco dei titoli si può copiare in Esse3 senza ripulirlo da formule o prerequisiti. Gli eventuali richiami manuali stanno in una sezione separata dagli argomenti svolti. Dopo ogni lezione il docente aggiorna su GitHub gli argomenti svolti e indica quelli previsti per la prossima.
+Il **programma** è una lista ordinata e fissata nel Markdown. L’area docente consente di selezionare le voci del programma con caselle di spunta, non di crearle o modificarle. Gli argomenti di una lezione si presentano nell’ordine del programma.
+
+La **checklist** conserva, per ogni lezione, data, stato (`prevista` o `svolta`), elenco degli argomenti e, separatamente, gli eventuali richiami manuali. Prima della chiusura l’elenco contiene gli argomenti previsti; dopo la chiusura contiene solo quelli effettivamente svolti. La data è precompilata con oggi alla creazione, è modificabile e serve solo al registro: non riordina le lezioni. **Copia per Esse3** usa l’elenco definitivo dei titoli, senza formule, link o richiami.
 
 Le **schede** contengono i testi e i riferimenti stabili ai propri prerequisiti diretti. Ogni dipendenza si dichiara una volta sola: lo stesso dato alimenta i prerequisiti automatici della home, i link e il grafo. Ritoccare il titolo di una scheda non deve rompere i collegamenti.
 
@@ -56,4 +58,13 @@ Per le prime prove si useranno pochi argomenti di esempio di probabilità e stat
 | **3. Consultazione completa** | Conferma spoiler, elenco delle schede, grafo completo e ritorno alla modalità guidata. | Annullo la conferma e resto dove sono; poi scelgo «Mostra tutto»: dalla home arrivo al glossario, dal grafo resto nel grafo. Apro una scheda futura sia dal glossario sia dal grafo. Tornando alla modalità guidata, resto nel grafo o in una scheda già trattata, mentre dal glossario o da una scheda futura torno alla home. Alla riapertura l’app parte in modalità guidata. |
 | **4. Blocco esami** | Calendario giornaliero, intervento manuale a scadenza e avviso, da verificare prima della diffusione agli studenti. | Verifico che una data in calendario mostri l’avviso. Forzo l’apertura in un giorno d’esame e la chiusura fuori calendario. Dal giorno successivo torna a valere il calendario. |
 
-Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. La PWA e un’interfaccia docente dedicata si valutano dopo le prove: non sono condizioni per iniziare. Per l’interfaccia docente si prevede un comando **Copia per Esse3** che copia in testo semplice i titoli degli argomenti svolti della lezione, uno per riga, senza link o richiami.
+Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. La PWA resta opzionale e non è una condizione per iniziare.
+
+### Area docente: flusso e prossime tappe
+
+La pagina `/docente/` è separata dalla navigazione studenti. **Copia per Esse3** preseleziona l’ultima lezione svolta e copia i titoli, uno per riga, senza link o richiami. Le lezioni svolte restano in sola lettura nell’interfaccia; eventuali correzioni si fanno direttamente nel Markdown.
+
+Per le prime prove la pagina prepara **in locale** il Markdown aggiornato. Il docente lo copia nell’editor di GitHub e conferma tutte le modifiche con un solo commit. La pagina non gestisce credenziali, non scrive sul repository e non cambia ciò che vedono gli studenti prima del deploy. Il salvataggio diretto con autenticazione si valuta in una tappa successiva.
+
+1. **Pianifica una lezione.** Crea o modifica una lezione `prevista`, imposta la data e spunta argomenti e richiami dal programma. Se un argomento è già assegnato a un’altra lezione prevista, l’interfaccia propone di spostarlo e lo fa solo dopo conferma. Un argomento già svolto non si può pianificare di nuovo, ma resta selezionabile come richiamo. Si possono scegliere in anticipo anche richiami non ancora svolti: agli studenti appaiono solo quando sono stati trattati. Senza richiami manuali vale il calcolo automatico. **Prova sul telefono:** crea una lezione, sposta un argomento tra due lezioni previste, scegli un richiamo futuro e verifica il Markdown generato. La prossima lezione si ricava dall’ordine della lista, anche se le date sono in un ordine diverso.
+2. **Chiudi la prossima lezione.** Si può chiudere solo la prima lezione prevista. Gli argomenti pianificati sono già spuntati: il docente può deselezionare quelli rimandati e aggiungerne di non pianificati da tutto il programma non ancora svolto. La selezione finale sostituisce la lista prevista e diventa l’elenco svolto. Gli argomenti previsti ma non spuntati passano alla lezione successiva, insieme a quelli già previsti, senza duplicati e in ordine di programma. Se non c’è una lezione successiva e ci sono rimandati, il docente deve crearla prima di poter chiudere quella corrente. Ogni argomento appena svolto viene tolto da tutte le lezioni future. **Prova sul telefono:** chiudi una lezione con un rinvio e un argomento anticipato, poi verifica l’elenco per Esse3, il piano della lezione successiva e il Markdown da pubblicare.

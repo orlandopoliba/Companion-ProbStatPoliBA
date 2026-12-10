@@ -22,3 +22,11 @@
 - [Media calcolata sui dati di un campione](schede/media-dati.md)
 - [Media pesata](schede/media-pesata.md)
 - [Formula della media con frequenze relative](schede/media-frequenze.md)
+- [Media e trasformazioni affini](schede/media-trasformazione-affine.md)
+
+## Varianza e deviazione standard | rosa
+- [Varianza calcolata sui dati di un campione](schede/varianza-dati.md)
+- [Deviazione standard calcolata sui dati di un campione](schede/deviazione-standard.md)
+- [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
+- [Varianza con frequenze relative](schede/varianza-frequenze.md)
+- [Varianza e deviazione standard dopo una trasformazione affine](schede/varianza-trasformazione-affine.md)

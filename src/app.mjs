@@ -1,5 +1,5 @@
 import {
-  leggiLezioni, leggiScheda, leggiGruppiGrafo, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
+  leggiCorso, leggiScheda, leggiGruppiGrafo, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs';
@@ -64,7 +64,7 @@ async function home() {
   const titolo = elemento('h1', 'Ripasso per la lezione');
   if (!corrente) return [titolo, elemento('p', 'Non c’è ancora una lezione pubblicata.')];
 
-  const contesto = corrente.stato === 'prossima' ? 'Prossima lezione' : 'Ultima lezione svolta';
+  const contesto = corrente.stato === 'prevista' ? 'Prossima lezione' : 'Ultima lezione svolta';
   const manuali = Boolean(corrente.richiami?.length);
   const lista = await prerequisitiLezione(corso, caricaScheda);
   return [
@@ -228,7 +228,7 @@ async function mostra(focalizza = false) {
   let vista = hash;
   let contenuto;
   try {
-    corso ??= riepilogoCorso(leggiLezioni(await leggiFile('lezioni.md')));
+    corso ??= leggiCorso(...await Promise.all([leggiFile('lezioni.md'), leggiFile('programma.md')]));
     vista = schermataConsultabile(hash, corso, mostraTutto);
     const argomenti = argomentiConsultabili(corso, mostraTutto);
     if (vista === '#grafo') contenuto = await paginaGrafo(argomenti, mostraTutto);

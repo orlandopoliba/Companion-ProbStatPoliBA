@@ -1,4 +1,6 @@
-const headingPattern = /^## (.+?)\s*\|\s*(svolta|prossima|prevista)$/;
+import { dataValida } from './date.mjs';
+
+const headingPattern = /^## ([^|]+?)\s*\|\s*(svolta|prossima|prevista)(?:\s*\|\s*(\S+))?$/;
 const topicPattern = /^- \[([^\]]+)\]\(schede\/([a-z0-9]+(?:-[a-z0-9]+)*)\.md\)$/;
 const prerequisitePattern = /^- \[([^\]]+)\]\(([a-z0-9]+(?:-[a-z0-9]+)*)\.md\)$/;
 
@@ -13,7 +15,10 @@ export function leggiLezioni(markdown) {
     if (!line || line.startsWith('# ')) continue;
     const heading = line.match(headingPattern);
     if (heading) {
-      lezione = { titolo: heading[1], stato: heading[2], argomenti: [] };
+      const [, titolo, stato, data] = heading;
+      if (data && !dataValida(data)) throw new Error(`Data della lezione non valida: ${data}`);
+      lezione = { titolo: titolo.trim(), stato: stato === 'prossima' ? 'prevista' : stato, argomenti: [] };
+      if (data) lezione.data = data;
       lezioni.push(lezione);
       richiami = false;
       continue;
@@ -34,10 +39,33 @@ export function leggiLezioni(markdown) {
     lezione.argomenti.push({ id, titolo });
   }
 
-  if (lezioni.filter(({ stato }) => stato === 'prossima').length > 1) {
-    throw new Error('La checklist può avere una sola lezione prossima.');
-  }
   return lezioni;
+}
+
+export function leggiProgramma(markdown) {
+  const programma = new Map();
+  for (const raw of markdown.split(/\r?\n/)) {
+    const riga = raw.trim();
+    if (!riga || /^#{1,6} /.test(riga)) continue;
+    const link = riga.match(topicPattern);
+    if (!link) throw new Error(`Riga non valida nel programma: ${riga}`);
+    const [, titolo, id] = link;
+    if (programma.has(id)) throw new Error(`Scheda ripetuta nel programma: ${id}`);
+    programma.set(id, { id, titolo });
+  }
+  return programma;
+}
+
+export function leggiCorso(testoLezioni, testoProgramma) {
+  const lezioni = leggiLezioni(testoLezioni);
+  const programma = leggiProgramma(testoProgramma);
+  for (const lezione of lezioni) {
+    for (const { id } of [...lezione.argomenti, ...(lezione.richiami ?? [])]) {
+      if (!programma.has(id)) throw new Error(`Argomento non presente nel programma: ${id} (${lezione.titolo})`);
+    }
+  }
+  const titoloChecklist = testoLezioni.split(/\r?\n/).find(riga => riga.startsWith('# '))?.slice(2) ?? 'Lezioni';
+  return { lezioni, titoloChecklist, ...riepilogoCorso(lezioni, programma) };
 }
 
 export function leggiGruppiGrafo(markdown) {
@@ -46,7 +74,7 @@ export function leggiGruppiGrafo(markdown) {
   for (const raw of markdown.split(/\r?\n/)) {
     const riga = raw.trim();
     if (!riga || riga.startsWith('# ')) continue;
-    const intestazione = riga.match(/^## (.+?)\s*\|\s*(verde|blu|ocra|viola)$/);
+    const intestazione = riga.match(/^## (.+?)\s*\|\s*(verde|blu|ocra|viola|rosa)$/);
     if (intestazione) {
       gruppo = { nome: intestazione[1], colore: intestazione[2] };
       continue;
@@ -91,12 +119,18 @@ export function leggiScheda(markdown) {
   };
 }
 
-export function riepilogoCorso(lezioni) {
+export function prossimaLezione(lezioni) {
+  return lezioni.find(({ stato }) => stato === 'prevista');
+}
+
+export function riepilogoCorso(lezioni, programma = new Map(lezioni.flatMap(
+  ({ argomenti }) => argomenti.map(topic => [topic.id, topic]),
+))) {
   const svolte = lezioni.filter(({ stato }) => stato === 'svolta');
   return {
-    corrente: lezioni.find(({ stato }) => stato === 'prossima') ?? svolte.at(-1),
+    corrente: prossimaLezione(lezioni) ?? svolte.at(-1),
     trattati: new Map(svolte.flatMap(({ argomenti }) => argomenti.map(topic => [topic.id, topic]))),
-    programma: new Map(lezioni.flatMap(({ argomenti }) => argomenti.map(topic => [topic.id, topic]))),
+    programma,
   };
 }
 

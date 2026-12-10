@@ -4,11 +4,14 @@ import test from 'node:test';
 import katex from '../vendor/katex/katex.mjs';
 import { caricaGrafo, disponiGrafo } from '../src/grafo.mjs';
 import {
-  leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
+  leggiCorso, leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from '../src/contenuti.mjs';
 
 const base = new URL('../contenuti/', import.meta.url);
-const checklistDelCorso = await readFile(new URL('lezioni.md', base), 'utf8');
+const [checklistDelCorso, testoProgramma] = await Promise.all(['lezioni.md', 'programma.md'].map(
+  nome => readFile(new URL(nome, base), 'utf8'),
+));
+const corsoReale = leggiCorso(checklistDelCorso, testoProgramma);
 async function scheda(id) {
   return leggiScheda(await readFile(new URL(`schede/${id}.md`, base), 'utf8'));
 }
@@ -18,7 +21,7 @@ const checklist = `## Lezione 1 | svolta
 - [Media](schede/media-dati.md)
 ## Lezione 2 | svolta
 - [Varianza](schede/varianza-dati.md)
-## Lezione 3 | prossima
+## Lezione 3 | prevista
 - [Deviazione standard](schede/deviazione-standard.md)
 - [Dati standardizzati](schede/dati-standardizzati.md)`;
 const dipendenze = new Map([
@@ -47,14 +50,14 @@ test('la lista non include i prerequisiti transitivi e non ha duplicati', async 
   assert.deepEqual(ids(prerequisitiVisibili(varianza.prerequisiti, corso.trattati)), ['media-dati']);
 });
 
-test('se manca la prossima, si mostra l’ultima svolta, non una lezione prevista', async () => {
-  const corso = riepilogoCorso(leggiLezioni(checklist.replace('| prossima', '| prevista')));
+test('se non restano lezioni previste, si mostra l’ultima svolta', async () => {
+  const corso = riepilogoCorso(leggiLezioni(checklist.split('\n## Lezione 3')[0]));
   assert.equal(corso.corrente.titolo, 'Lezione 2');
   assert.deepEqual(ids(await prerequisitiLezione(corso, schedaDiProva)), ['media-dati']);
 });
 
 test('aggiornare lo stato della checklist rende visibili i nuovi argomenti trattati', async () => {
-  const corso = riepilogoCorso(leggiLezioni(checklist.replace('| prossima', '| svolta')));
+  const corso = riepilogoCorso(leggiLezioni(checklist.replace('| prevista', '| svolta')));
   assert.equal(corso.corrente.titolo, 'Lezione 3');
   assert.deepEqual(ids(await prerequisitiLezione(corso, schedaDiProva)), [
     'varianza-dati', 'media-dati', 'deviazione-standard',
@@ -62,7 +65,7 @@ test('aggiornare lo stato della checklist rende visibili i nuovi argomenti tratt
 });
 
 test('una checklist senza lezioni svolte o prossime non richiede schede', async () => {
-  const corso = riepilogoCorso(leggiLezioni('# Lezioni\n## Lezione 1 | prevista'));
+  const corso = riepilogoCorso(leggiLezioni('# Lezioni'));
   assert.equal(corso.corrente, undefined);
   assert.deepEqual(await prerequisitiLezione(corso, () => assert.fail('Lettura inattesa')), []);
 });
@@ -95,35 +98,31 @@ test('una sezione manuale senza link lascia attivi i prerequisiti automatici', a
   assert.deepEqual(ids(await prerequisitiLezione(corso, schedaDiProva)), ['varianza-dati', 'media-dati']);
 });
 
-test('una checklist con due lezioni prossime non è accettata', () => {
-  assert.throws(() => leggiLezioni(checklist + '\n## Lezione 4 | prossima\n'), /una sola lezione/);
+test('la prossima è la prima prevista nel file, indipendentemente dalle date', () => {
+  const lezioni = leggiLezioni(`${checklist.replace('| prevista', '| prevista | 2027-01-20')}\n## Lezione 4 | prevista | 2027-01-10`);
+  assert.equal(riepilogoCorso(lezioni).corrente.titolo, 'Lezione 3');
+  assert.equal(lezioni[2].data, '2027-01-20');
+  assert.throws(() => leggiLezioni('## Lezione 1 | prevista | 2027-02-29'), /Data della lezione non valida/);
 });
 
 test('KaTeX impagina tutte le formule del corso come HTML e MathML', async () => {
-  for (const lezione of leggiLezioni(checklistDelCorso)) {
-    for (const { id } of lezione.argomenti) {
-      const { formula } = await scheda(id);
-      if (!formula) continue;
-      assert.ok(!formula.includes('$$'), id);
-      const markup = katex.renderToString(formula, { displayMode: true, trust: false });
-      assert.match(markup, /class="katex-display"/);
-      assert.match(markup, /<math\b/);
-    }
+  for (const id of corsoReale.programma.keys()) {
+    const { formula } = await scheda(id);
+    if (!formula) continue;
+    assert.ok(!formula.includes('$$'), id);
+    const markup = katex.renderToString(formula, { displayMode: true, trust: false });
+    assert.match(markup, /class="katex-display"/);
+    assert.match(markup, /<math\b/);
   }
 });
 
-test('le dipendenze dei contenuti del corso puntano a schede in checklist e non formano cicli', async () => {
-  const lezioni = leggiLezioni(checklistDelCorso);
-  const argomenti = new Set(lezioni.flatMap(lezione => ids(lezione.argomenti)));
-  for (const lezione of lezioni) {
-    for (const { id } of lezione.richiami ?? []) assert.ok(argomenti.has(id), `${lezione.titolo} → ${id}`);
-  }
-  for (const id of argomenti) {
+test('le dipendenze puntano a schede del programma e non formano cicli', async () => {
+  const { programma } = corsoReale;
+  for (const id of programma.keys()) {
     for (const prerequisito of (await scheda(id)).prerequisiti) {
-      assert.ok(argomenti.has(prerequisito), `${id} → ${prerequisito}`);
+      assert.ok(programma.has(prerequisito), `${id} → ${prerequisito}`);
     }
   }
-  const { programma } = riepilogoCorso(lezioni);
   const grafo = await caricaGrafo(programma, scheda);
-  assert.equal(disponiGrafo(grafo).posizioni.size, argomenti.size);
+  assert.equal(disponiGrafo(grafo).posizioni.size, programma.size);
 });
