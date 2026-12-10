@@ -62,7 +62,7 @@ button {
 .voce-registro h2 { margin: 0; }
 .voce-registro time { display: block; margin-top: 0.25rem; color: var(--muted); }
 .argomenti-registro { margin: 0.35rem 0 0; padding-inline-start: 1.15rem; }
-.argomenti-registro a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0.35rem; }
+.argomenti-registro a, .argomento-solo-registro { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0.35rem; }
 .piano-lista { border: 1px solid var(--border); border-radius: 0.45rem; background: #fff; padding-inline: 0.7rem; }
 .piano-lista summary { padding-block: 0.6rem; font-weight: 600; cursor: pointer; }
 .piano-lista[open] { padding-bottom: 0.6rem; }

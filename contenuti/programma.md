@@ -1,7 +1,7 @@
 # Programma pilota — Statistica descrittiva
 
 ## Concetti di base
-- [Concetti di base della statistica descrittiva](schede/statistica-descrittiva.md)
+- Concetti di base della statistica descrittiva <!-- id: statistica-descrittiva -->
 - [Popolazione](schede/popolazione.md)
 - [Variabili qualitative e quantitative](schede/variabili.md)
 - [Campione](schede/campione.md)

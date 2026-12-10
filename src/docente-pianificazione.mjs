@@ -1,5 +1,5 @@
-import { prossimaLezione } from './contenuti.mjs?v=2';
-import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo, scriviLezioni } from './pianificazione.mjs';
+import { prossimaLezione } from './contenuti.mjs?v=5';
+import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo, scriviLezioni } from './pianificazione.mjs?v=5';
 
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
@@ -51,7 +51,8 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }) {
 
     for (const [contenitore, manuali] of [[$('argomenti-previsti'), false], [$('richiami-previsti'), true]]) {
       const frammento = document.createDocumentFragment();
-      for (const { id, titolo: nome } of programma.values()) {
+      for (const { id, titolo: nome, soloRegistro } of programma.values()) {
+        if (manuali && soloRegistro) continue;
         if (query && !normalizza(nome).includes(query)) continue;
         const assegnata = proprietarie.get(id);
         const riga = document.createElement('label');
@@ -63,9 +64,13 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }) {
         spunta.disabled = !manuali && assegnata?.stato === 'svolta';
         const testo = document.createElement('span');
         testo.textContent = manuali && richiami.has(id) ? `${richiami.get(id)}. ${nome}` : nome;
+        const note = soloRegistro ? ['Solo registro'] : [];
         if (assegnata && (manuali || assegnata !== attiva)) {
+          note.push(assegnata.stato === 'svolta' ? `Già svolto · ${assegnata.titolo}` : `Previsto · ${assegnata.titolo}`);
+        }
+        if (note.length) {
           const dettaglio = document.createElement('small');
-          dettaglio.textContent = assegnata.stato === 'svolta' ? `Già svolto · ${assegnata.titolo}` : `Previsto · ${assegnata.titolo}`;
+          dettaglio.textContent = note.join(' · ');
           testo.append(dettaglio);
         }
         spunta.addEventListener('change', () => {

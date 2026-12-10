@@ -1,5 +1,5 @@
 export function argomentiConsultabili(corso, sbloccata) {
-  return sbloccata ? corso.programma : corso.trattati;
+  return sbloccata ? corso.schedeProgramma : corso.trattati;
 }
 
 export function schermataDopoSblocco(hash) {

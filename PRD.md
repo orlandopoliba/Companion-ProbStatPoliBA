@@ -18,7 +18,7 @@ Aiutare chi segue il corso a recuperare rapidamente una definizione, una formula
 
 ### Registro delle lezioni
 
-Gli studenti possono consultare il **Registro** sia in modalità guidata sia sbloccata. Mostra solo le lezioni svolte, nell’ordine della checklist, con la data quando presente e i titoli dei soli argomenti effettivamente svolti. Toccando un titolo si apre la scheda. Le lezioni previste e i richiami non fanno parte del registro.
+Gli studenti possono consultare il **Registro** sia in modalità guidata sia sbloccata. Mostra solo le lezioni svolte, nell’ordine della checklist, con la data quando presente e i titoli dei soli argomenti effettivamente svolti. Toccando un titolo collegato si apre la scheda. Le voci senza scheda compaiono come testo semplice. Le lezioni previste e i richiami non fanno parte del registro.
 
 ### Schede: una nozione al volo
 
@@ -38,7 +38,7 @@ Ogni scheda contiene una spiegazione breve, la formula quando serve e, in fondo,
 
 ## 3. Contenuti e lavoro del docente
 
-Il **programma** è una lista ordinata e fissata nel Markdown. L’area docente consente di selezionare le voci del programma con caselle di spunta, non di crearle o modificarle. Gli argomenti di una lezione si presentano nell’ordine del programma.
+Il **programma** è una lista ordinata e fissata nel Markdown. L’area docente consente di selezionare le voci del programma con caselle di spunta, non di crearle o modificarle. Gli argomenti di una lezione si presentano nell’ordine del programma. Ogni voce può avere una scheda consultabile oppure comparire solo nel registro e nella copia per Esse3. Le voci senza scheda si possono pianificare e segnare come svolte, ma non entrano nel glossario, nel grafo o nei richiami e non generano prerequisiti automatici.
 
 La **checklist** conserva, per ogni lezione, data, stato (`prevista` o `svolta`), elenco degli argomenti e, separatamente, gli eventuali richiami manuali. Prima della chiusura l’elenco contiene gli argomenti previsti; dopo la chiusura contiene solo quelli effettivamente svolti. La data è precompilata con oggi alla creazione, è modificabile e serve solo al registro: non riordina le lezioni. **Copia per Esse3** usa l’elenco definitivo dei titoli, senza formule, link o richiami.
 

@@ -2,7 +2,15 @@ import { dataValida } from './date.mjs';
 
 const headingPattern = /^## ([^|]+?)\s*\|\s*(svolta|prossima|prevista)(?:\s*\|\s*(\S+))?$/;
 const topicPattern = /^- \[([^\]]+)\]\(schede\/([a-z0-9]+(?:-[a-z0-9]+)*)\.md\)$/;
+const soloRegistroPattern = /^- (.+?)\s+<!--\s*id:\s*([a-z0-9]+(?:-[a-z0-9]+)*)\s*-->$/;
 const prerequisitePattern = /^- \[([^\]]+)\]\(([a-z0-9]+(?:-[a-z0-9]+)*)\.md\)$/;
+
+function leggiArgomento(riga) {
+  const conScheda = riga.match(topicPattern);
+  if (conScheda) return { id: conScheda[2], titolo: conScheda[1] };
+  const soloRegistro = riga.match(soloRegistroPattern);
+  if (soloRegistro?.[1].trim()) return { id: soloRegistro[2], titolo: soloRegistro[1].trim(), soloRegistro: true };
+}
 
 export function leggiLezioni(markdown) {
   const lezioni = [];
@@ -27,16 +35,15 @@ export function leggiLezioni(markdown) {
       richiami = line === '### Richiami per la lezione';
       continue;
     }
-    const topic = line.match(topicPattern);
-    if (!lezione || !topic) throw new Error(`Riga non valida nella checklist: ${line}`);
-    const [, titolo, id] = topic;
+    const argomento = leggiArgomento(line);
+    if (!lezione || !argomento) throw new Error(`Riga non valida nella checklist: ${line}`);
     if (richiami) {
-      (lezione.richiami ??= []).push({ id, titolo });
+      (lezione.richiami ??= []).push(argomento);
       continue;
     }
-    if (ids.has(id)) throw new Error(`Argomento ripetuto nella checklist: ${id}`);
-    ids.add(id);
-    lezione.argomenti.push({ id, titolo });
+    if (ids.has(argomento.id)) throw new Error(`Argomento ripetuto nella checklist: ${argomento.id}`);
+    ids.add(argomento.id);
+    lezione.argomenti.push(argomento);
   }
 
   return lezioni;
@@ -47,11 +54,10 @@ export function leggiProgramma(markdown) {
   for (const raw of markdown.split(/\r?\n/)) {
     const riga = raw.trim();
     if (!riga || /^#{1,6} /.test(riga)) continue;
-    const link = riga.match(topicPattern);
-    if (!link) throw new Error(`Riga non valida nel programma: ${riga}`);
-    const [, titolo, id] = link;
-    if (programma.has(id)) throw new Error(`Scheda ripetuta nel programma: ${id}`);
-    programma.set(id, { id, titolo });
+    const argomento = leggiArgomento(riga);
+    if (!argomento) throw new Error(`Riga non valida nel programma: ${riga}`);
+    if (programma.has(argomento.id)) throw new Error(`Argomento ripetuto nel programma: ${argomento.id}`);
+    programma.set(argomento.id, argomento);
   }
   return programma;
 }
@@ -60,9 +66,14 @@ export function leggiCorso(testoLezioni, testoProgramma) {
   const lezioni = leggiLezioni(testoLezioni);
   const programma = leggiProgramma(testoProgramma);
   for (const lezione of lezioni) {
-    for (const { id } of [...lezione.argomenti, ...(lezione.richiami ?? [])]) {
-      if (!programma.has(id)) throw new Error(`Argomento non presente nel programma: ${id} (${lezione.titolo})`);
+    for (const voce of [...lezione.argomenti, ...(lezione.richiami ?? [])]) {
+      const argomento = programma.get(voce.id);
+      if (!argomento) throw new Error(`Argomento non presente nel programma: ${voce.id} (${lezione.titolo})`);
+      // È il programma a decidere se la voce ha una scheda, anche per le lezioni già salvate.
+      if (argomento.soloRegistro) voce.soloRegistro = true;
+      else delete voce.soloRegistro;
     }
+    if (lezione.richiami) lezione.richiami = lezione.richiami.filter(voce => !voce.soloRegistro);
   }
   const titoloChecklist = testoLezioni.split(/\r?\n/).find(riga => riga.startsWith('# '))?.slice(2) ?? 'Lezioni';
   return { lezioni, titoloChecklist, ...riepilogoCorso(lezioni, programma) };
@@ -129,8 +140,9 @@ export function riepilogoCorso(lezioni, programma = new Map(lezioni.flatMap(
   const svolte = lezioni.filter(({ stato }) => stato === 'svolta');
   return {
     corrente: prossimaLezione(lezioni) ?? svolte.at(-1),
-    trattati: new Map(svolte.flatMap(({ argomenti }) => argomenti.map(topic => [topic.id, topic]))),
+    trattati: new Map(svolte.flatMap(({ argomenti }) => argomenti.filter(voce => !voce.soloRegistro).map(voce => [voce.id, voce]))),
     programma,
+    schedeProgramma: new Map([...programma].filter(([, voce]) => !voce.soloRegistro)),
   };
 }
 
@@ -144,6 +156,6 @@ export async function prerequisitiLezione({ corrente, trattati }, caricaScheda) 
     const visibili = new Map(corrente.richiami.filter(({ id }) => trattati.has(id)).map(richiamo => [richiamo.id, richiamo]));
     return [...visibili.values()];
   }
-  const schede = await Promise.all(corrente.argomenti.map(({ id }) => caricaScheda(id)));
+  const schede = await Promise.all(corrente.argomenti.filter(voce => !voce.soloRegistro).map(({ id }) => caricaScheda(id)));
   return prerequisitiVisibili(schede.flatMap(scheda => scheda.prerequisiti), trattati);
 }

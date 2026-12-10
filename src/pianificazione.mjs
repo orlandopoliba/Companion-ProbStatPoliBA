@@ -33,15 +33,18 @@ export function cambiaArgomentoPrevisto(lezioni, programma, destinazione, id, se
 }
 
 export function cambiaRichiamo(lezione, programma, id, selezionato) {
-  if (lezione?.stato !== 'prevista' || !programma.has(id)) return;
+  const argomento = programma.get(id);
+  if (lezione?.stato !== 'prevista' || !argomento || argomento.soloRegistro) return;
   const richiami = new Map((lezione.richiami ?? []).map(voce => [voce.id, voce]));
-  if (selezionato && !richiami.has(id)) richiami.set(id, programma.get(id));
+  if (selezionato && !richiami.has(id)) richiami.set(id, argomento);
   if (!selezionato) richiami.delete(id);
   lezione.richiami = [...richiami.values()];
 }
 
 function listaMarkdown(voci) {
-  return voci.map(({ id, titolo }) => `- [${titolo}](schede/${id}.md)`).join('\n');
+  return voci.map(({ id, titolo, soloRegistro }) => soloRegistro
+    ? `- ${titolo} <!-- id: ${id} -->`
+    : `- [${titolo}](schede/${id}.md)`).join('\n');
 }
 
 export function scriviLezioni(lezioni, titoloChecklist = 'Lezioni') {

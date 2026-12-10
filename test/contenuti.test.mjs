@@ -106,7 +106,7 @@ test('la prossima è la prima prevista nel file, indipendentemente dalle date', 
 });
 
 test('KaTeX impagina tutte le formule del corso come HTML e MathML', async () => {
-  for (const id of corsoReale.programma.keys()) {
+  for (const id of corsoReale.schedeProgramma.keys()) {
     const { formula } = await scheda(id);
     if (!formula) continue;
     assert.ok(!formula.includes('$$'), id);
@@ -117,12 +117,12 @@ test('KaTeX impagina tutte le formule del corso come HTML e MathML', async () =>
 });
 
 test('le dipendenze puntano a schede del programma e non formano cicli', async () => {
-  const { programma } = corsoReale;
-  for (const id of programma.keys()) {
+  const { schedeProgramma } = corsoReale;
+  for (const id of schedeProgramma.keys()) {
     for (const prerequisito of (await scheda(id)).prerequisiti) {
-      assert.ok(programma.has(prerequisito), `${id} → ${prerequisito}`);
+      assert.ok(schedeProgramma.has(prerequisito), `${id} → ${prerequisito}`);
     }
   }
-  const grafo = await caricaGrafo(programma, scheda);
-  assert.equal(disponiGrafo(grafo).posizioni.size, programma.size);
+  const grafo = await caricaGrafo(schedeProgramma, scheda);
+  assert.equal(disponiGrafo(grafo).posizioni.size, schedeProgramma.size);
 });

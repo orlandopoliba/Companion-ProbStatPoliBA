@@ -26,7 +26,7 @@ Il **Glossario** è disponibile anche senza sbloccare il programma: verifica che
 
 ### Prova del registro studenti
 
-Apri **Registro** nel menu dell’app. Devono comparire solo le lezioni `svolta`, nell’ordine della checklist, con la data se presente e i titoli degli argomenti, senza richiami manuali. Tocca un titolo per aprire la relativa scheda. Passa alla modalità sbloccata e riapri **Registro**: le lezioni previste non devono comparire neanche lì.
+Apri **Registro** nel menu dell’app. Devono comparire solo le lezioni `svolta`, nell’ordine della checklist, con la data se presente e i titoli degli argomenti, senza richiami manuali. Tocca un titolo collegato per aprire la relativa scheda. «Concetti di base della statistica descrittiva» è una voce di solo registro: il titolo non apre una scheda e non compare in glossario o grafo. Passa alla modalità sbloccata e riapri **Registro**: le lezioni previste non devono comparire neanche lì.
 
 ## Area docente
 
@@ -61,7 +61,7 @@ Il controllo usa l’orologio del dispositivo e riguarda solo l’interfaccia: i
 
 ## Aggiornare i contenuti
 
-- **[`contenuti/programma.md`](contenuti/programma.md):** elenco fisso delle schede, nell’ordine del corso. Alimenta il glossario completo e le caselle di spunta della pagina docente, anche quando una scheda non è ancora assegnata a una lezione.
+- **[`contenuti/programma.md`](contenuti/programma.md):** elenco fisso degli argomenti, nell’ordine del corso. Usa `- [Titolo](schede/id.md)` se esiste una scheda; altrimenti usa `- Titolo <!-- id: id-stabile -->`, come per «Concetti di base della statistica descrittiva». Entrambi i tipi si possono pianificare e copiare per Esse3. Solo le voci con scheda alimentano il glossario, il grafo e la scelta dei richiami.
 - **[`contenuti/lezioni.md`](contenuti/lezioni.md):** intestazione del tipo `## Lezione 4 | prevista | 2027-03-15` (`prevista` o `svolta`; la data è facoltativa per le lezioni legacy). La prima `prevista` nel file è la prossima, indipendentemente dalle date. A fine lezione, lascia nella lista solo gli argomenti effettivamente svolti prima di segnare la lezione come `svolta`; sposta quelli rinviati nella lezione successiva.
 - **Richiami manuali:** per una lezione puoi separare `### Argomenti` (la lista da copiare in Esse3) e `### Richiami per la lezione` (i link da mostrare nella home). La [Lezione 3](contenuti/lezioni.md) è un esempio. La lista manuale sostituisce quella automatica e conserva l’ordine e i titoli scelti; le schede non ancora trattate restano nascoste. Senza link manuali, l’app usa i prerequisiti automatici.
 - **[`contenuti/schede/`](contenuti/schede/):** una scheda per argomento, con titolo `#`, spiegazione in testo semplice e sezioni facoltative `## Formula` e `## Prerequisiti`. Elenca solo i prerequisiti diretti come link relativi ai file delle altre schede. Il nome del file è il riferimento stabile: tienilo invariato se cambi il titolo. Se cambi anche il titolo in checklist, sarà quello nuovo ad apparire negli elenchi e nel testo da copiare in Esse3.

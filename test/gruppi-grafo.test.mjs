@@ -19,9 +19,12 @@ test('rifiuta colori sconosciuti e assegnazioni doppie', () => {
   assert.throws(() => leggiGruppiGrafo(`${blocco}\n## Altro | verde\n- [Assoluta](schede/frequenza-assoluta.md)`), /più gruppi/);
 });
 
-test('il file dei gruppi collega solo schede del programma', async () => {
+test('il file dei gruppi non include voci senza scheda', async () => {
   const leggi = path => readFile(new URL(`../contenuti/${path}`, import.meta.url), 'utf8');
   const gruppi = leggiGruppiGrafo(await leggi('gruppi-grafo.md'));
   const programma = leggiProgramma(await leggi('programma.md'));
-  for (const id of gruppi.keys()) assert.ok(programma.has(id), id);
+  for (const id of gruppi.keys()) {
+    assert.ok(programma.has(id), id);
+    assert.ok(!programma.get(id).soloRegistro, id);
+  }
 });

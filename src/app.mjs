@@ -1,8 +1,8 @@
 import {
   leggiCorso, leggiScheda, leggiGruppiGrafo, prerequisitiLezione, prerequisitiVisibili,
-} from './contenuti.mjs?v=2';
+} from './contenuti.mjs?v=5';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
-import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=4';
+import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=5';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
 import { registroStudenti } from './registro.mjs?v=3';
 
@@ -37,9 +37,9 @@ function link(testo, href, classe) {
 function elenco(argomenti, classe = 'topic-list') {
   const lista = elemento('ul', undefined, classe);
   lista.setAttribute('role', 'list');
-  for (const { id, titolo } of argomenti) {
+  for (const { id, titolo, soloRegistro } of argomenti) {
     const voce = elemento('li');
-    voce.append(link(titolo, `#scheda/${id}`));
+    voce.append(soloRegistro ? elemento('span', titolo, 'argomento-solo-registro') : link(titolo, `#scheda/${id}`));
     lista.append(voce);
   }
   return lista;

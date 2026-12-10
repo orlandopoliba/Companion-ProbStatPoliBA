@@ -1,5 +1,5 @@
-import { leggiCorso } from './contenuti.mjs?v=2';
-import { montaPianificazione } from './docente-pianificazione.mjs?v=2';
+import { leggiCorso } from './contenuti.mjs?v=5';
+import { montaPianificazione } from './docente-pianificazione.mjs?v=5';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
 const registro = document.querySelector('#registro');
