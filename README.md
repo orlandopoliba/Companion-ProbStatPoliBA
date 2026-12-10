@@ -22,7 +22,11 @@ Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deplo
 
 Finché la Lezione 3 non è `svolta`, dalla home tocca **Sblocca il programma**. Scegli **Resta in modalità guidata** per verificare che la schermata non cambi, poi apri di nuovo l’avviso e scegli **Mostra tutto**: deve aprirsi il **Glossario**. Ripeti lo sblocco partendo dal **Grafo degli argomenti trattati**: devi restare nel grafo, che ora mostra tutti i contenuti del pilota. Apri «Media calcolata sui dati di un campione» sia dal glossario sia dal grafo completo.
 
-Prova **Torna alla modalità guidata** da grafo, scheda trattata, scheda futura ed elenco: nei primi due casi rimani nella schermata, negli altri due torni alla home. Ricaricando l’app, riparti sempre dalla home in modalità guidata, anche se prima eri in una scheda futura.
+Il **Glossario** è disponibile anche senza sbloccare il programma: verifica che mostri solo gli argomenti trattati. Prova **Torna alla modalità guidata** da grafo, glossario, scheda trattata e scheda futura: solo dalla scheda futura torni alla home; nel glossario e nel grafo resti dove sei e gli argomenti non ancora trattati scompaiono. Ricaricando l’app, riparti sempre dalla home in modalità guidata, anche se prima eri in una scheda futura.
+
+### Prova del registro studenti
+
+Apri **Registro** nel menu dell’app. Devono comparire solo le lezioni `svolta`, nell’ordine della checklist, con la data se presente e i titoli degli argomenti, senza richiami manuali. Tocca un titolo per aprire la relativa scheda. Passa alla modalità sbloccata e riapri **Registro**: le lezioni previste non devono comparire neanche lì.
 
 ## Area docente
 

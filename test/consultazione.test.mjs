@@ -40,8 +40,21 @@ test('tornare in modalità guidata mantiene grafo e schede già trattate', () =>
   assert.equal(schermataConsultabile('#scheda/media', corso, false), '#scheda/media');
 });
 
-test('in modalità guidata elenco completo e schede future ritornano alla home', () => {
-  for (const vista of ['#schede', '#scheda/varianza', '#scheda/deviazione-standard']) {
+test('il registro è consultabile sia in modalità guidata sia in modalità sbloccata', () => {
+  assert.equal(schermataConsultabile('#registro', corso, false), '#registro');
+  assert.equal(schermataConsultabile('#registro', corso, true), '#registro');
+});
+
+test('il glossario resta aperto passando tra le modalità e mostra solo le schede consultabili', () => {
+  assert.equal(schermataDopoSblocco('#schede'), '#schede');
+  assert.equal(schermataConsultabile('#schede', corso, false), '#schede');
+  assert.equal(schermataConsultabile('#schede', corso, true), '#schede');
+  assert.equal(argomentiConsultabili(corso, false).has('varianza'), false);
+  assert.equal(argomentiConsultabili(corso, true).has('varianza'), true);
+});
+
+test('una scheda futura in modalità guidata rimanda alla home', () => {
+  for (const vista of ['#scheda/varianza', '#scheda/deviazione-standard']) {
     assert.equal(schermataConsultabile(vista, corso, true), vista);
     assert.equal(schermataConsultabile(vista, corso, false), '#home');
   }

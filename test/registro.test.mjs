@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leggiLezioni } from '../src/contenuti.mjs';
-import { lezionePreselezionata, testoPerEsse3 } from '../src/registro.mjs';
+import { lezionePreselezionata, registroStudenti, testoPerEsse3 } from '../src/registro.mjs';
 
 const lezioni = leggiLezioni(`# Lezioni
-## Lezione 1 | svolta
+## Lezione 1 | svolta | 2027-01-18
 - [Campione](schede/campione.md)
 ## Lezione 2 | svolta
 ### Argomenti
@@ -14,6 +14,15 @@ const lezioni = leggiLezioni(`# Lezioni
 - [Campione](schede/campione.md)
 ## Lezione 3 | prevista
 - [Moda](schede/moda.md)`);
+
+test('il registro studenti mostra solo lezioni svolte e argomenti, non i richiami', () => {
+  const registro = registroStudenti(lezioni);
+  assert.deepEqual(registro.map(({ titolo }) => titolo), ['Lezione 1', 'Lezione 2']);
+  assert.equal(registro[0].dataLeggibile, '18 gennaio 2027');
+  assert.equal(registro[1].dataLeggibile, '');
+  assert.deepEqual(registro[1].argomenti.map(({ id }) => id), ['frequenza-assoluta', 'frequenza-relativa']);
+  assert.deepEqual(registroStudenti([lezioni[2]]), []);
+});
 
 test('la pagina docente preseleziona l’ultima lezione svolta', () => {
   assert.equal(lezionePreselezionata(lezioni), 1);

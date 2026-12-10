@@ -2,14 +2,15 @@ import {
   leggiCorso, leggiScheda, leggiGruppiGrafo, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs?v=2';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
-import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs';
+import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=4';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
+import { registroStudenti } from './registro.mjs?v=3';
 
 const app = document.querySelector('#app');
 const sezioni = document.querySelector('#sezioni');
 const pulsanteModalita = document.querySelector('#cambia-modalita');
 const spoiler = document.querySelector('#avviso-spoiler');
-const menu = new Map(['home', 'grafo', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
+const menu = new Map(['home', 'grafo', 'registro', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
 const base = new URL('../contenuti/', import.meta.url);
 const versione = new URL(import.meta.url).search;
 const schede = new Map();
@@ -33,8 +34,8 @@ function link(testo, href, classe) {
   return nodo;
 }
 
-function elenco(argomenti) {
-  const lista = elemento('ul', undefined, 'topic-list');
+function elenco(argomenti, classe = 'topic-list') {
+  const lista = elemento('ul', undefined, classe);
   lista.setAttribute('role', 'list');
   for (const { id, titolo } of argomenti) {
     const voce = elemento('li');
@@ -86,9 +87,33 @@ function elementoSvg(tag, attributi) {
   return nodo;
 }
 
-function paginaElenco(argomenti) {
+function paginaElenco(argomenti, mostraTutto) {
   const titolo = elemento('h1', 'Glossario');
-  return [titolo, argomenti.size ? elenco(argomenti.values()) : elemento('p', 'Non ci sono ancora schede pubblicate.')];
+  const contesto = elemento('p', mostraTutto ? 'Tutto il programma' : 'Solo argomenti trattati', 'context');
+  const vuoto = mostraTutto ? 'Non ci sono ancora schede pubblicate.' : 'Non ci sono ancora argomenti trattati.';
+  return [titolo, contesto, argomenti.size ? elenco(argomenti.values()) : elemento('p', vuoto)];
+}
+
+function paginaRegistro() {
+  const titolo = elemento('h1', 'Registro delle lezioni');
+  const lezioni = registroStudenti(corso.lezioni);
+  if (!lezioni.length) return [titolo, elemento('p', 'Non ci sono ancora lezioni svolte.')];
+
+  const sezioni = lezioni.map(({ titolo: nome, data, dataLeggibile, argomenti }, i) => {
+    const lezione = elemento('section', undefined, 'voce-registro');
+    const intestazione = elemento('h2', nome);
+    intestazione.id = `registro-lezione-${i}`;
+    lezione.setAttribute('aria-labelledby', intestazione.id);
+    lezione.append(intestazione);
+    if (data) {
+      const giorno = elemento('time', dataLeggibile);
+      giorno.setAttribute('datetime', data);
+      lezione.append(giorno);
+    }
+    lezione.append(argomenti.length ? elenco(argomenti, 'argomenti-registro') : elemento('p', 'Nessun argomento registrato.'));
+    return lezione;
+  });
+  return [titolo, ...sezioni];
 }
 
 async function paginaGrafo(argomenti, mostraTutto) {
@@ -221,7 +246,7 @@ async function mostra(focalizza = false) {
     if (spoiler.open) spoiler.close('annulla');
     mostraContenuto([
       elemento('h1', 'Consultazione sospesa'),
-      elemento('p', 'Oggi non è possibile consultare le schede, il grafo o il glossario dall’app.'),
+      elemento('p', 'Oggi non è possibile consultare schede, grafo, glossario o registro dall’app.'),
     ], focalizza);
     return;
   }
@@ -235,7 +260,8 @@ async function mostra(focalizza = false) {
     vista = schermataConsultabile(hash, corso, mostraTutto);
     const argomenti = argomentiConsultabili(corso, mostraTutto);
     if (vista === '#grafo') contenuto = await paginaGrafo(argomenti, mostraTutto);
-    else if (vista === '#schede') contenuto = paginaElenco(argomenti);
+    else if (vista === '#schede') contenuto = paginaElenco(argomenti, mostraTutto);
+    else if (vista === '#registro') contenuto = paginaRegistro();
     else if (vista.startsWith('#scheda/')) contenuto = await paginaScheda(vista.slice(8), argomenti, mostraTutto);
     else contenuto = await home();
   } catch (errore) {
@@ -260,7 +286,6 @@ async function mostra(focalizza = false) {
 function cambiaModalita(sblocca) {
   if (!calendario || appBloccata(calendario)) return mostra(true);
   sbloccata = sblocca;
-  menu.get('#schede').hidden = !sblocca;
   pulsanteModalita.textContent = sblocca ? 'Torna alla modalità guidata' : 'Sblocca il programma';
   if (sblocca) {
     pulsanteModalita.removeAttribute('aria-haspopup');

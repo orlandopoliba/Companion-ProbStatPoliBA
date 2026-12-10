@@ -1,3 +1,14 @@
+const formatoRegistro = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
+
+export function registroStudenti(lezioni) {
+  return lezioni.filter(({ stato }) => stato === 'svolta').map(({ titolo, data, argomenti }) => ({
+    titolo,
+    data,
+    dataLeggibile: data ? formatoRegistro.format(new Date(`${data}T00:00:00Z`)) : '',
+    argomenti,
+  }));
+}
+
 export function lezionePreselezionata(lezioni) {
   const ultimaSvolta = lezioni.findLastIndex(({ stato }) => stato === 'svolta');
   if (ultimaSvolta !== -1) return ultimaSvolta;
