@@ -34,9 +34,20 @@
 - [Dati di un campione](schede/dati-campione.md)
 - [Campione](schede/campione.md)
 
-## Lezione 4 — Varianza e deviazione standard | prevista | 2026-12-10
+## Lezione 4 — Varianza e deviazione standard | svolta | 2026-12-10
 
 ### Argomenti
 - [Deviazione standard calcolata sui dati di un campione](schede/deviazione-standard.md)
 - [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
 - [Formula della varianza con frequenze relative](schede/varianza-frequenze.md)
+
+## Lezione 5 | prevista | 2026-12-10
+
+### Argomenti
+- [Comportamento della media per trasformazioni affini](schede/media-trasformazione-affine.md)
+- [Comportamento della varianza e della deviazione standard rispetto a trasformazioni affini](schede/varianza-trasformazione-affine.md)
+
+### Richiami per la lezione
+- [Media calcolata sui dati di un campione](schede/media-dati.md)
+- [Varianza calcolata sui dati di un campione](schede/varianza-dati.md)
+- [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
