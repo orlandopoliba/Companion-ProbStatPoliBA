@@ -45,17 +45,17 @@
 
 ### Argomenti
 - [Comportamento della media per trasformazioni affini](schede/media-trasformazione-affine.md)
-- [Comportamento della varianza e della deviazione standard rispetto a trasformazioni affini](schede/varianza-trasformazione-affine.md)
+- [Significato di varianza nulla](schede/varianza-nulla.md)
 
 ### Richiami per la lezione
 - [Media calcolata sui dati di un campione](schede/media-dati.md)
 - [Varianza calcolata sui dati di un campione](schede/varianza-dati.md)
 - [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
+- [Deviazione standard calcolata sui dati di un campione](schede/deviazione-standard.md)
 
 ## Lezione 6 — Varianza nulla, quartili e mediana | prevista | 2026-12-10
 
 ### Argomenti
-- [Significato di varianza nulla](schede/varianza-nulla.md)
 - [Quartili esclusivi ed inclusivi](schede/quartili.md)
 - [Differenza tra media e mediana](schede/media-e-mediana.md)
 
