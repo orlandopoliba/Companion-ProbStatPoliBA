@@ -1,3 +1,5 @@
+import { riepilogaBozza } from './riepilogo-bozza.mjs';
+
 const $ = id => document.getElementById(id);
 
 async function api(percorso, dati) {
@@ -14,15 +16,18 @@ async function api(percorso, dati) {
 }
 
 export async function preparaPubblicazione() {
-  const accesso = $('accesso-docente');
   const stato = $('stato-accesso-docente');
   const accedi = $('accedi-docente');
   const esci = $('esci-docente');
-  const esito = $('esito-pubblicazione');
+  const dialogo = $('dialogo-pubblicazione');
   const originale = $('markdown-pubblicato');
-  const pulsante = $('pubblica-bozza');
+  const anteprima = $('markdown-piano');
+  const esito = $('esito-pubblicazione');
+  const conferma = $('pubblica-bozza');
+  const indietro = $('annulla-pubblicazione');
+  const apri = [...document.querySelectorAll('[data-apri-pubblicazione]')];
+  const statiBozza = [...document.querySelectorAll('[data-stato-bozza]')];
   let bozza;
-  accesso.hidden = false;
 
   try {
     bozza = await api('bozza');
@@ -38,19 +43,65 @@ export async function preparaPubblicazione() {
     return;
   }
 
-  stato.textContent = 'Accesso con GitHub attivo. Pubblica solo dopo aver verificato la bozza.';
+  stato.textContent = 'Hai effettuato l’accesso con GitHub.';
   esci.hidden = false;
-  originale.value = bozza.lezioni;
-  $('pubblicazione-diretta').hidden = false;
   let markdown = '';
+  let modifiche = [];
   let inCorso = false;
-  let conflitto = false;
-  let sessioneScaduta = false;
-  const aggiornaPulsante = () => {
-    pulsante.disabled = inCorso || conflitto || sessioneScaduta || !markdown || markdown === bozza.lezioni;
-  };
+  let impedimento = '';
+  let erroreBozza = '';
+
+  function aggiornaPulsanti() {
+    for (const pulsante of apri) pulsante.disabled = inCorso || !modifiche.length || Boolean(erroreBozza);
+    conferma.disabled = inCorso || Boolean(impedimento || erroreBozza) || !modifiche.length;
+    indietro.disabled = inCorso;
+    esci.disabled = inCorso;
+    const messaggio = erroreBozza || (modifiche.length ? 'Bozza non pubblicata · condivisa tra le schede.' : 'Nessuna modifica da pubblicare.');
+    for (const nodo of statiBozza) nodo.textContent = messaggio;
+  }
+
+  function mostraRiepilogo() {
+    const lista = $('riepilogo-bozza');
+    lista.replaceChildren();
+    for (const { titolo, dettagli } of modifiche) {
+      const lezione = document.createElement('li');
+      const nome = document.createElement('strong');
+      nome.textContent = titolo;
+      const voci = document.createElement('ul');
+      for (const dettaglio of dettagli) {
+        const voce = document.createElement('li');
+        voce.textContent = dettaglio;
+        voci.append(voce);
+      }
+      lezione.append(nome, voci);
+      lista.append(lezione);
+    }
+  }
+
+  for (const pulsante of apri) pulsante.addEventListener('click', () => {
+    mostraRiepilogo();
+    originale.value = bozza.lezioni;
+    anteprima.value = markdown;
+    $('dettagli-markdown').open = Boolean(impedimento);
+    esito.textContent = impedimento;
+    indietro.textContent = 'Indietro';
+    aggiornaPulsanti();
+    dialogo.showModal();
+  });
+  indietro.addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('cancel', evento => { if (inCorso) evento.preventDefault(); });
+  $('copia-piano').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(anteprima.value);
+      esito.textContent = 'Markdown copiato.';
+    } catch {
+      anteprima.focus();
+      anteprima.select();
+      esito.textContent = 'Copia automatica non disponibile. Copia manualmente il testo selezionato.';
+    }
+  });
   esci.addEventListener('click', async () => {
-    if (markdown && markdown !== bozza.lezioni && !window.confirm('Uscire e scartare la bozza non pubblicata?')) return;
+    if ((modifiche.length || erroreBozza) && !window.confirm('Uscire e scartare la bozza non pubblicata?')) return;
     esci.disabled = true;
     try {
       await api('esci', {});
@@ -60,44 +111,47 @@ export async function preparaPubblicazione() {
       esci.disabled = false;
     }
   });
-  pulsante.addEventListener('click', async () => {
-    if (pulsante.disabled || !window.confirm('Fare un commit diretto su main con il Markdown mostrato sopra?')) return;
+  conferma.addEventListener('click', async () => {
+    if (conferma.disabled) return;
     const daPubblicare = markdown;
     inCorso = true;
-    esci.disabled = true;
     esito.textContent = 'Pubblicazione in corso…';
-    aggiornaPulsante();
+    aggiornaPulsanti();
     try {
       const risultato = await api('pubblica', { markdown: daPubblicare, sha: bozza.sha });
       bozza.sha = risultato.sha;
       bozza.lezioni = daPubblicare;
-      originale.value = daPubblicare;
+      modifiche = [];
       const link = document.createElement('a');
       link.href = risultato.url;
       link.textContent = `Commit ${risultato.commit.slice(0, 7)}`;
       esito.replaceChildren('Checklist salvata su GitHub. Attendi il deploy di Pages. ', link);
+      indietro.textContent = 'Chiudi';
     } catch (errore) {
       esito.textContent = errore.message;
-      conflitto = errore.stato === 409;
-      sessioneScaduta = errore.stato === 401;
-      if (sessioneScaduta) {
+      if (errore.stato === 409 || errore.stato === 401) {
+        impedimento = errore.message;
+        $('dettagli-markdown').open = true;
+      }
+      if (errore.stato === 401) {
         stato.textContent = 'Sessione scaduta. Copia il Markdown prima di accedere di nuovo.';
         accedi.hidden = false;
       }
     } finally {
       inCorso = false;
-      esci.disabled = false;
-      aggiornaPulsante();
+      aggiornaPulsanti();
     }
   });
+  aggiornaPulsanti();
 
   return {
     lezioni: bozza.lezioni,
     programma: bozza.programma,
-    aggiorna(testo) {
+    aggiorna(testo, errore = '') {
       markdown = testo;
-      if (!inCorso && !conflitto && !sessioneScaduta) esito.textContent = '';
-      aggiornaPulsante();
+      erroreBozza = errore;
+      modifiche = testo ? riepilogaBozza(bozza.lezioni, testo) : [];
+      aggiornaPulsanti();
     },
   };
 }

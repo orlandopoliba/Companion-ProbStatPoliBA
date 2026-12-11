@@ -4,109 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f6f7f3">
-  <title>Area docente · Probabilità e Statistica</title>
+  <meta http-equiv="refresh" content="0; url=https://companion-probstat-docente.gianluca-orlando.workers.dev/docente/">
+  <link rel="canonical" href="https://companion-probstat-docente.gianluca-orlando.workers.dev/docente/">
   <link rel="stylesheet" href="../styles.css">
-  <script type="module" src="../src/docente.mjs?v=7"></script>
+  <title>Area docente spostata</title>
 </head>
 <body>
-  <header class="site-header shell">
-    <a href="../">← App studenti</a>
-    <span>Probabilità e Statistica · Politecnico di Bari</span>
-  </header>
   <main class="shell">
-    <h1>Area docente</h1>
-    <section id="accesso-docente" aria-labelledby="titolo-accesso-docente" hidden>
-      <h2 id="titolo-accesso-docente">Pubblicazione su GitHub</h2>
-      <p id="stato-accesso-docente" role="status">Verifica della sessione…</p>
-      <a id="accedi-docente" href="/auth/github" hidden>Accedi con GitHub</a>
-      <button id="esci-docente" type="button" hidden>Esci</button>
-    </section>
-    <section aria-labelledby="titolo-registro" id="registro" aria-busy="true">
-      <h2 id="titolo-registro">Copia per Esse3</h2>
-      <p>Scegli una lezione svolta e copia i titoli degli argomenti, uno per riga.</p>
-      <p id="stato-registro" role="status">Caricamento delle lezioni…</p>
-      <div id="strumenti-registro" class="registro-tools" hidden>
-        <label for="scelta-lezione">Lezione</label>
-        <select id="scelta-lezione"></select>
-        <label for="testo-registro">Argomenti</label>
-        <textarea id="testo-registro" rows="7" readonly></textarea>
-        <button id="copia-registro" type="button" disabled>Copia per Esse3</button>
-      </div>
-      <p id="esito-copia" class="registro-note" role="status"></p>
-    </section>
-    <section aria-labelledby="titolo-piano" id="pianificazione" aria-busy="true">
-      <h2 id="titolo-piano">Gestisci le lezioni</h2>
-      <p>Prepara una bozza su questo dispositivo. Il sito studenti cambia solo dopo il commit su GitHub.</p>
-      <p id="stato-piano" role="status">Caricamento del programma…</p>
-      <div id="strumenti-piano" class="registro-tools" hidden>
-        <div class="azioni-docente">
-          <button id="nuova-lezione" type="button">Nuova lezione</button>
-          <button id="apri-chiusura" type="button" hidden>Chiudi la prossima lezione</button>
-        </div>
-        <div id="editor-lezione" class="registro-tools" hidden>
-          <label for="scelta-piano">Lezione prevista</label>
-          <select id="scelta-piano"></select>
-          <label for="titolo-lezione">Titolo</label>
-          <input type="text" id="titolo-lezione">
-          <label for="data-lezione">Data per il registro</label>
-          <input type="date" id="data-lezione">
-          <label for="cerca-argomento">Filtra il programma</label>
-          <input type="search" id="cerca-argomento" placeholder="es. frequenza">
-          <details class="piano-lista" open>
-            <summary>Argomenti previsti <span id="conteggio-argomenti"></span></summary>
-            <div id="argomenti-previsti"></div>
-          </details>
-          <details class="piano-lista">
-            <summary>Richiami per la lezione <span id="conteggio-richiami"></span></summary>
-            <p>Senza selezione, i richiami sono automatici. Puoi scegliere anche argomenti futuri: saranno visibili agli studenti solo dopo averli svolti.</p>
-            <div id="richiami-previsti"></div>
-          </details>
-          <p id="esito-piano" role="status" class="registro-note"></p>
-        </div>
-        <div id="editor-chiusura" class="registro-tools" hidden>
-          <h3 id="titolo-chiusura" tabindex="-1"></h3>
-          <p>Lascia spuntati gli argomenti svolti. Togli le spunte per rimandare gli argomenti previsti e spunta quelli che hai trattato fuori programma.</p>
-          <label for="cerca-chiusura">Filtra gli argomenti non ancora svolti</label>
-          <input type="search" id="cerca-chiusura" placeholder="es. varianza">
-          <div id="argomenti-svolti" class="piano-lista" role="group" aria-label="Argomenti svolti in questa lezione"></div>
-          <div id="riepilogo-chiusura" role="status" class="piano-lista"></div>
-          <div class="azioni-docente">
-            <button type="button" id="conferma-chiusura">Chiudi lezione nella bozza</button>
-            <button type="button" id="annulla-chiusura">Annulla</button>
-          </div>
-        </div>
-        <p id="esito-chiusura" role="status" class="registro-note" tabindex="-1"></p>
-        <details id="esporta-piano" class="piano-lista" hidden>
-          <summary>Markdown da pubblicare</summary>
-          <div class="registro-tools">
-            <label for="markdown-piano">Contenuto completo di lezioni.md</label>
-            <textarea id="markdown-piano" rows="9" readonly></textarea>
-            <button type="button" id="copia-piano">Copia il Markdown</button>
-            <a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">Apri l’editor di GitHub e sostituisci tutto il contenuto</a>
-            <p id="esito-markdown" role="status" class="registro-note"></p>
-            <div id="pubblicazione-diretta" class="registro-tools" hidden>
-              <details class="piano-lista">
-                <summary>Confronta con la checklist attualmente su GitHub</summary>
-                <label for="markdown-pubblicato">Versione di partenza</label>
-                <textarea id="markdown-pubblicato" rows="9" readonly></textarea>
-              </details>
-              <button id="pubblica-bozza" type="button" disabled>Pubblica su GitHub</button>
-              <p id="esito-pubblicazione" role="status" class="registro-note"></p>
-            </div>
-          </div>
-        </details>
-      </div>
-    </section>
-    <section aria-labelledby="titolo-github">
-      <h2 id="titolo-github">Aggiorna su GitHub</h2>
-      <p>Puoi sempre usare l’editor di GitHub. Il calendario degli esami si modifica solo lì.</p>
-      <ul class="topic-list">
-        <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">Modifica la checklist delle lezioni</a></li>
-        <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
-      </ul>
-    </section>
-    <noscript><p>Attiva JavaScript per generare il testo da copiare.</p></noscript>
+    <h1>L’area docente ha cambiato indirizzo</h1>
+    <p>Se il browser non apre la nuova pagina, <a href="https://companion-probstat-docente.gianluca-orlando.workers.dev/docente/">vai all’area docente autenticata</a>.</p>
+    <p>Per le correzioni manuali puoi sempre <a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">aprire la checklist su GitHub</a>.</p>
   </main>
 </body>
 </html>

@@ -30,23 +30,15 @@ Apri **Registro** nel menu dell’app. Devono comparire solo le lezioni `svolta`
 
 ## Area docente
 
-Apri la pagina `/docente/` direttamente: in locale è <http://127.0.0.1:8000/docente/>, su GitHub Pages aggiungi `docente/` all’indirizzo dell’app. Non compare nella navigazione studenti. La pagina è pubblica: consente di preparare una bozza locale, ma non usa credenziali e non scrive su GitHub.
+Apri l’[area docente autenticata](https://companion-probstat-docente.gianluca-orlando.workers.dev/docente/). Il vecchio indirizzo `/docente/` su GitHub Pages rimanda qui; non esiste un secondo editor.
 
-1. Scegli una lezione `svolta` (l’ultima è preselezionata). Il campo mostra solo i titoli degli argomenti, senza link, richiami o spunte.
-2. Tocca **Copia per Esse3** e incolla nel registro. Se il browser nega l’accesso agli appunti, puoi copiare il testo selezionato dal campo.
-3. In **Gestisci le lezioni**, scegli una lezione prevista o crea la prossima voce in coda con **Nuova lezione**. Cambia la data se necessario, spunta gli argomenti e, se vuoi, scegli i richiami manuali. Se un argomento è già previsto altrove, conferma lo spostamento. Gli argomenti già svolti sono selezionabili solo come richiami.
-4. Apri **Markdown da pubblicare**, tocca **Copia il Markdown** e sostituisci tutto `contenuti/lezioni.md` nell’editor di GitHub. Prima di iniziare una bozza, ricarica la pagina per partire dall’ultima versione pubblicata. La bozza si perde alla ricarica; dopo il commit attendi il deploy per vedere il piano nell’app studenti.
-5. Le correzioni a una lezione già chiusa e le modifiche al calendario degli esami si fanno direttamente nell’editor di GitHub.
+- **Accedi:** entra con GitHub o chiudi la sessione con **Esci**.
+- **Chiudi lezione:** rivedi e conferma gli argomenti svolti della prossima lezione. I rinviati passano alla successiva; se manca, creala in **Gestisci**. Qui trovi anche **Copia per Esse3**, che preseleziona la lezione appena chiusa, ma permette di scegliere qualsiasi lezione svolta.
+- **Gestisci:** crea una lezione o scegline una prevista da modificare. Puoi impostare data, argomenti e richiami. Lo spostamento da un’altra lezione prevista chiede conferma. Da qui puoi anche aprire l’editor di GitHub per correggere lezioni svolte o aggiornare il calendario degli esami.
 
-### Prova la chiusura di una lezione
+**Prova senza pubblicare:** crea una lezione in **Gestisci**, poi chiudi la prossima in **Chiudi lezione** con un rinvio. Da una qualunque delle due schede premi **Pubblica su GitHub** per vedere il riepilogo di tutte le lezioni toccate. Il commit della sola checklist su `main` parte soltanto con **Conferma e pubblica**. Puoi usare **Indietro** e ricaricare per scartare la bozza. Dopo un commit attendi il deploy per vedere le modifiche nell’app studenti.
 
-1. Apri **Chiudi la prossima lezione** sulla Lezione 5. Gli argomenti previsti sono preselezionati. Togli la spunta a «Comportamento della varianza e della deviazione standard rispetto a trasformazioni affini» e aggiungi «Significato di varianza nulla» dalla Lezione 6. Il riepilogo deve indicare un rinvio e un anticipo.
-2. Tocca **Chiudi lezione nella bozza**. **Copia per Esse3** preseleziona la Lezione 5 e include varianza nulla, ma non il rinviato. Nel **Markdown da pubblicare**, la Lezione 6 contiene l’argomento rimandato e non più quello anticipato; la Lezione 7 resta invariata.
-3. Per provare il caso senza una lezione successiva, avanza nella bozza fino alla Lezione 7 e togli una spunta. La chiusura resta disabilitata finché non crei un’altra lezione. Puoi provare senza salvare su GitHub: basta ricaricare per scartare la bozza.
-
-### Pubblicazione autenticata (prova separata)
-
-La variante autenticata è un servizio separato dall’app studenti e dall’area statica. Dopo l’accesso con GitHub consente di pubblicare solo `contenuti/lezioni.md` su `main`. Per i test simulati e la configurazione reale di GitHub App e Cloudflare, vedi [servizio-docente/README.md](servizio-docente/README.md).
+Per configurazione e deploy del Worker, vedi [servizio-docente/README.md](servizio-docente/README.md).
 
 ## Programmare e provare il blocco esami
 

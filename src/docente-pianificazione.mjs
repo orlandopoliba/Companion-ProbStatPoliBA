@@ -1,37 +1,16 @@
 import { prossimaLezione } from './contenuti.mjs?v=5';
-import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo, scriviLezioni } from './pianificazione.mjs?v=5';
-import { montaChiusura } from './docente-chiusura.mjs';
+import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo } from './pianificazione.mjs?v=5';
 
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
 
-export function montaPianificazione({ lezioni, programma, titoloChecklist }, dopoChiusura, dopoBozza) {
+export function montaPianificazione({ lezioni, programma }, aggiornaBozza) {
   const scelta = $('scelta-piano');
   const titolo = $('titolo-lezione');
   const data = $('data-lezione');
   const filtro = $('cerca-argomento');
   const esito = $('esito-piano');
-  const esporta = $('esporta-piano');
-  const markdown = $('markdown-piano');
-  const copia = $('copia-piano');
-  const esitoMarkdown = $('esito-markdown');
   let attiva = prossimaLezione(lezioni);
-  let bozzaModificata = false;
-
-  function aggiornaMarkdown() {
-    bozzaModificata = true;
-    esporta.hidden = false;
-    try {
-      markdown.value = scriviLezioni(lezioni, titoloChecklist);
-      copia.disabled = false;
-      esitoMarkdown.textContent = '';
-    } catch (errore) {
-      markdown.value = '';
-      copia.disabled = true;
-      esitoMarkdown.textContent = errore.message;
-    }
-    dopoBozza?.(markdown.value);
-  }
 
   function aggiornaOpzioni() {
     const prossima = prossimaLezione(lezioni);
@@ -92,7 +71,7 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }, dop
               esito.textContent = `Argomento spostato da «${risultato.origine.titolo}».`;
             }
           }
-          aggiornaMarkdown();
+          aggiornaBozza();
           renderChecklist(spunta.id);
         });
         riga.append(spunta, testo);
@@ -109,6 +88,7 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }, dop
   }
 
   function mostraLezione() {
+    if (attiva?.stato !== 'prevista') attiva = prossimaLezione(lezioni);
     $('editor-lezione').hidden = !attiva;
     $('stato-piano').textContent = attiva ? '' : 'Non ci sono lezioni previste. Puoi crearne una.';
     if (!attiva) return;
@@ -119,27 +99,12 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }, dop
     renderChecklist();
   }
 
-  const aggiornaChiusura = montaChiusura({ lezioni, programma }, {
-    cambiaVista(aperta) {
-      $('nuova-lezione').hidden = aperta;
-      $('editor-lezione').hidden = aperta || !attiva;
-      esporta.hidden = aperta || !bozzaModificata;
-    },
-    conclusa(lezione) {
-      if (attiva === lezione) attiva = prossimaLezione(lezioni);
-      mostraLezione();
-      aggiornaMarkdown();
-      dopoChiusura(lezione);
-    },
-  });
-
   $('nuova-lezione').addEventListener('click', () => {
     attiva = nuovaLezione(lezioni);
     lezioni.push(attiva);
     filtro.value = '';
     mostraLezione();
-    aggiornaMarkdown();
-    aggiornaChiusura();
+    aggiornaBozza();
     titolo.focus();
   });
   scelta.addEventListener('change', () => {
@@ -148,26 +113,15 @@ export function montaPianificazione({ lezioni, programma, titoloChecklist }, dop
   });
   titolo.addEventListener('input', () => {
     attiva.titolo = titolo.value;
-    aggiornaMarkdown();
+    aggiornaBozza();
   });
   titolo.addEventListener('change', aggiornaOpzioni);
   data.addEventListener('change', () => {
     if (data.value) attiva.data = data.value;
     else delete attiva.data;
-    aggiornaMarkdown();
+    aggiornaBozza();
   });
   filtro.addEventListener('input', () => renderChecklist());
-  copia.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(markdown.value);
-      esitoMarkdown.textContent = 'Markdown copiato. Incollalo nell’editor di GitHub.';
-    } catch {
-      markdown.focus();
-      markdown.select();
-      esitoMarkdown.textContent = 'Copia automatica non disponibile. Copia manualmente il testo selezionato.';
-    }
-  });
 
-  $('strumenti-piano').hidden = false;
-  mostraLezione();
+  return mostraLezione;
 }

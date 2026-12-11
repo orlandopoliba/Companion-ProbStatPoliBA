@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>Area docente · Probabilità e Statistica</title>
+  <link rel="stylesheet" href="../styles.css?v=8">
+  <script type="module" src="../src/docente.mjs?v=8"></script>
+</head>
+<body>
+  <header class="site-header shell">
+    <a href="../">← App studenti</a>
+    <span>Probabilità e Statistica · Politecnico di Bari</span>
+    <nav aria-label="Sezioni dell’area docente" id="menu-docente">
+      <a href="#accedi" aria-current="page">Accedi</a>
+      <a href="#chiudi" hidden>Chiudi lezione</a>
+      <a href="#gestisci" hidden>Gestisci</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section id="vista-accedi" aria-labelledby="titolo-accesso-docente">
+      <h1 id="titolo-accesso-docente">Accedi</h1>
+      <p id="stato-accesso-docente" role="status">Verifica della sessione…</p>
+      <a id="accedi-docente" href="/auth/github" hidden>Accedi con GitHub</a>
+      <button id="esci-docente" type="button" hidden>Esci</button>
+      <noscript><p>Attiva JavaScript per accedere all’area docente.</p></noscript>
+    </section>
+
+    <section id="vista-chiudi" aria-labelledby="titolo-vista-chiudi" hidden>
+      <h1 id="titolo-vista-chiudi">Chiudi lezione</h1>
+      <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
+      <p class="registro-note" data-stato-bozza role="status"></p>
+      <p id="stato-chiusura" role="status"></p>
+      <div id="editor-chiusura" class="registro-tools" hidden>
+        <h2 id="titolo-chiusura"></h2>
+        <p>Lascia spuntati gli argomenti svolti. Togli le spunte per rimandare gli argomenti previsti e spunta quelli trattati fuori programma.</p>
+        <label for="cerca-chiusura">Filtra gli argomenti non ancora svolti</label>
+        <input type="search" id="cerca-chiusura" placeholder="es. varianza">
+        <div id="argomenti-svolti" class="piano-lista" role="group" aria-label="Argomenti svolti in questa lezione"></div>
+        <div id="riepilogo-chiusura" role="status" class="piano-lista"></div>
+        <div class="azioni-docente">
+          <button type="button" id="conferma-chiusura">Chiudi lezione nella bozza</button>
+          <button type="button" id="annulla-chiusura">Ripristina spunte</button>
+        </div>
+      </div>
+      <p id="esito-chiusura" role="status" class="registro-note" tabindex="-1"></p>
+      <details class="piano-lista" id="registro">
+        <summary>Copia per Esse3</summary>
+        <p id="stato-registro" class="registro-note" role="status"></p>
+        <div id="strumenti-registro" class="registro-tools" hidden>
+          <label for="scelta-lezione">Lezione svolta</label>
+          <select id="scelta-lezione"></select>
+          <label for="testo-registro">Argomenti</label>
+          <textarea id="testo-registro" rows="6" readonly></textarea>
+          <button id="copia-registro" type="button" disabled>Copia per Esse3</button>
+        </div>
+        <p id="esito-copia" class="registro-note" role="status"></p>
+      </details>
+    </section>
+
+    <section id="vista-gestisci" aria-labelledby="titolo-vista-gestisci" hidden>
+      <h1 id="titolo-vista-gestisci">Gestisci</h1>
+      <div class="azioni-docente">
+        <button id="nuova-lezione" type="button">Nuova lezione</button>
+        <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
+      </div>
+      <p class="registro-note" data-stato-bozza role="status"></p>
+      <p id="stato-piano" role="status"></p>
+      <div id="editor-lezione" class="registro-tools" hidden>
+        <label for="scelta-piano">Lezione prevista da modificare</label>
+        <select id="scelta-piano"></select>
+        <label for="titolo-lezione">Titolo</label>
+        <input type="text" id="titolo-lezione">
+        <label for="data-lezione">Data per il registro</label>
+        <input type="date" id="data-lezione">
+        <label for="cerca-argomento">Filtra il programma</label>
+        <input type="search" id="cerca-argomento" placeholder="es. frequenza">
+        <details class="piano-lista" open>
+          <summary>Argomenti previsti <span id="conteggio-argomenti"></span></summary>
+          <div id="argomenti-previsti"></div>
+        </details>
+        <details class="piano-lista">
+          <summary>Richiami per la lezione <span id="conteggio-richiami"></span></summary>
+          <p>Senza selezione, i richiami sono automatici. Puoi scegliere anche argomenti futuri: saranno visibili agli studenti solo dopo averli svolti.</p>
+          <div id="richiami-previsti"></div>
+        </details>
+        <p id="esito-piano" role="status" class="registro-note"></p>
+      </div>
+      <details class="piano-lista">
+        <summary>Editor di GitHub</summary>
+        <ul>
+          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">Correggi la checklist</a></li>
+          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="dialogo-pubblicazione" aria-labelledby="titolo-pubblicazione">
+    <h2 id="titolo-pubblicazione">Riepilogo prima di pubblicare</h2>
+    <p>Il commit su <code>main</code> include tutte le modifiche della bozza, da entrambe le schede.</p>
+    <ul id="riepilogo-bozza"></ul>
+    <details class="piano-lista" id="dettagli-markdown">
+      <summary>Confronta o copia il Markdown</summary>
+      <div class="registro-tools">
+        <label for="markdown-pubblicato">Versione di partenza su GitHub</label>
+        <textarea id="markdown-pubblicato" rows="5" readonly></textarea>
+        <label for="markdown-piano">Bozza completa</label>
+        <textarea id="markdown-piano" rows="5" readonly></textarea>
+        <button id="copia-piano" type="button">Copia il Markdown</button>
+      </div>
+    </details>
+    <p id="esito-pubblicazione" role="status" class="registro-note"></p>
+    <div class="azioni-docente">
+      <button type="button" id="annulla-pubblicazione" autofocus>Indietro</button>
+      <button type="button" id="pubblica-bozza">Conferma e pubblica</button>
+    </div>
+  </dialog>
+</body>
+</html>

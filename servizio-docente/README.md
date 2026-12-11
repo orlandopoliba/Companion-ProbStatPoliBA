@@ -1,6 +1,6 @@
 # Pubblicazione autenticata — area docente
 
-L’app studenti resta su GitHub Pages. L’area autenticata usa un **indirizzo separato** su Cloudflare Workers (`/docente/`), così pagina docente, sessione e API sono sulla stessa origine. La pagina statica già disponibile su GitHub Pages continua a preparare bozze da copiare, senza autenticazione né scrittura.
+L’app studenti resta su GitHub Pages. L’area autenticata usa un **indirizzo separato** su Cloudflare Workers (`/docente/`), così pagina docente, sessione e API sono sulla stessa origine. Il vecchio indirizzo `/docente/` su GitHub Pages rimanda al Worker. L’interfaccia è divisa in **Accedi**, **Chiudi lezione** e **Gestisci**. Le ultime due schede condividono una bozza e mostrano lo stesso riepilogo prima del commit. Il Markdown resta copiabile da **Confronta o copia il Markdown**.
 
 ## Prima prova locale, senza credenziali
 

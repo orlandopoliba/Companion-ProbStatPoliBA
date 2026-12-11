@@ -49,7 +49,11 @@ button {
 .registro-tools select { margin-bottom: 0.4rem; }
 .registro-tools textarea { resize: vertical; }
 .registro-tools button { justify-self: start; }
-.registro-tools button:disabled { border-color: var(--border); color: var(--muted); cursor: default; }
+.registro-tools button:disabled, [data-apri-pubblicazione]:disabled, #pubblica-bozza:disabled {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: default;
+}
 .registro-note { color: var(--muted); }
 .registro-note:empty { display: none; }
 .voce-registro {
@@ -78,7 +82,7 @@ button {
 .piano-argomento input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .piano-argomento small { display: block; color: var(--muted); }
 .azioni-docente { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-#avviso-spoiler {
+#avviso-spoiler, #dialogo-pubblicazione {
   width: min(100% - 2rem, 26rem);
   padding: 1.2rem;
   border: 1px solid var(--border);
@@ -86,8 +90,11 @@ button {
   color: inherit;
   background: #fff;
 }
-#avviso-spoiler::backdrop { background: rgb(23 41 32 / 55%); }
-#avviso-spoiler h2 { margin-top: 0; }
+#avviso-spoiler::backdrop, #dialogo-pubblicazione::backdrop { background: rgb(23 41 32 / 55%); }
+#avviso-spoiler h2, #dialogo-pubblicazione h2 { margin-top: 0; }
+#dialogo-pubblicazione { width: min(100% - 2rem, 34rem); max-height: 85dvh; overflow-y: auto; }
+#riepilogo-bozza { padding-inline-start: 1.2rem; }
+#riepilogo-bozza > li + li { margin-top: 0.6rem; }
 .spoiler-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
 .spoiler-actions button[value='mostra-tutto'] { background: var(--accent); color: #fff; }
 main { padding-block: 1.5rem 3rem; }

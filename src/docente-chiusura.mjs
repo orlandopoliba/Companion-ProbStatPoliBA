@@ -5,8 +5,7 @@ import { chiudiLezione, preparaChiusura } from './chiusura.mjs';
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
 
-export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa }) {
-  const apri = $('apri-chiusura');
+export function montaChiusura({ lezioni, programma }, conclusa) {
   const editor = $('editor-chiusura');
   const titolo = $('titolo-chiusura');
   const filtro = $('cerca-chiusura');
@@ -15,10 +14,15 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
   const conferma = $('conferma-chiusura');
   const esito = $('esito-chiusura');
   let corrente;
-  let selezione;
+  const variazioni = new Map();
 
-  function aggiornaPulsante() {
-    apri.hidden = Boolean(corrente) || !prossimaLezione(lezioni);
+  function selezione() {
+    const spuntati = new Set(corrente.argomenti.map(({ id }) => id));
+    for (const [id, spuntato] of variazioni) {
+      if (spuntato) spuntati.add(id);
+      else spuntati.delete(id);
+    }
+    return spuntati;
   }
 
   function rigaRiepilogo(testo) {
@@ -31,7 +35,7 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
     riepilogo.replaceChildren();
     conferma.disabled = piano.esito !== 'ok';
     if (piano.esito === 'non-disponibile') {
-      rigaRiepilogo('La lezione o gli argomenti selezionati non sono più disponibili. Annulla e riprova.');
+      rigaRiepilogo('La selezione non è più disponibile. Ripristina le spunte e riprova.');
       return;
     }
     rigaRiepilogo(`Argomenti svolti: ${piano.svolti.length}.`);
@@ -40,7 +44,7 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
       if (piano.successiva) rigaRiepilogo(`Rinviati a «${piano.successiva.titolo}»: ${nomi}.`);
       else {
         rigaRiepilogo(`Da rinviare: ${nomi}.`);
-        rigaRiepilogo('Prima di chiudere, annulla questa operazione e crea una lezione successiva.');
+        rigaRiepilogo('Prima di chiudere, crea una lezione successiva nella scheda Gestisci.');
       }
     }
     if (piano.anticipati.length) {
@@ -51,6 +55,7 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
   function mostraArgomenti() {
     const query = normalizza(filtro.value.trim());
     const proprietarie = assegnazioni(lezioni);
+    const spuntati = selezione();
     const frammento = document.createDocumentFragment();
     for (const { id, titolo: nome, soloRegistro } of programma.values()) {
       const origine = proprietarie.get(id);
@@ -60,7 +65,7 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
       const spunta = document.createElement('input');
       spunta.type = 'checkbox';
       spunta.id = `svolto-${id}`;
-      spunta.checked = selezione.has(id);
+      spunta.checked = spuntati.has(id);
       const testo = document.createElement('span');
       testo.textContent = nome;
       const dettaglio = document.createElement('small');
@@ -68,9 +73,8 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
       dettaglio.textContent = soloRegistro ? `${piano} · Solo registro` : piano;
       testo.append(dettaglio);
       spunta.addEventListener('change', () => {
-        if (spunta.checked) selezione.add(id);
-        else selezione.delete(id);
-        mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione));
+        variazioni.set(id, spunta.checked);
+        mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione()));
       });
       riga.append(spunta, testo);
       frammento.append(riga);
@@ -83,45 +87,38 @@ export function montaChiusura({ lezioni, programma }, { cambiaVista, conclusa })
     elenco.replaceChildren(frammento);
   }
 
-  function esci() {
-    corrente = undefined;
-    selezione = undefined;
-    editor.hidden = true;
-    cambiaVista(false);
-    aggiornaPulsante();
+  function aggiorna() {
+    const prossima = prossimaLezione(lezioni);
+    if (prossima !== corrente) {
+      variazioni.clear();
+      filtro.value = '';
+      corrente = prossima;
+    }
+    editor.hidden = !corrente;
+    $('stato-chiusura').textContent = corrente ? '' : 'Non ci sono lezioni previste da chiudere.';
+    if (!corrente) return;
+    titolo.textContent = `Prossima lezione: ${corrente.titolo}`;
+    mostraArgomenti();
+    mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione()));
   }
 
-  apri.addEventListener('click', () => {
-    corrente = prossimaLezione(lezioni);
-    if (!corrente) return;
-    selezione = new Set(corrente.argomenti.map(({ id }) => id));
-    titolo.textContent = `Chiudi «${corrente.titolo}»`;
-    filtro.value = '';
-    esito.textContent = '';
-    editor.hidden = false;
-    cambiaVista(true);
-    aggiornaPulsante();
-    mostraArgomenti();
-    mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione));
-    titolo.focus();
-  });
   filtro.addEventListener('input', mostraArgomenti);
   $('annulla-chiusura').addEventListener('click', () => {
-    esci();
-    apri.focus();
+    variazioni.clear();
+    aggiorna();
   });
   conferma.addEventListener('click', () => {
+    if (!corrente || conferma.disabled) return;
     const lezione = corrente;
-    const risultato = chiudiLezione(lezioni, programma, lezione, selezione);
+    const risultato = chiudiLezione(lezioni, programma, lezione, selezione());
     if (risultato.esito !== 'ok') {
       mostraRiepilogo(risultato);
       return;
     }
-    esci();
     conclusa(lezione);
-    esito.textContent = `«${lezione.titolo}» è svolta nella bozza. Copia per Esse3 e Markdown sono aggiornati.`;
+    aggiorna();
+    esito.textContent = `«${lezione.titolo}» è svolta nella bozza. La copia per Esse3 è aggiornata. Usa «Pubblica su GitHub» per salvare.`;
     esito.focus();
   });
-  aggiornaPulsante();
-  return aggiornaPulsante;
+  return aggiorna;
 }
