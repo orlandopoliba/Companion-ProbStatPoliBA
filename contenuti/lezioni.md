@@ -66,8 +66,15 @@
 
 ### Argomenti
 - [Percentili](schede/percentili.md)
-- [Quantili](schede/quantili.md)
 
 ### Richiami per la lezione
 - [Frequenza relativa e somma delle frequenze relative](schede/frequenza-relativa.md)
 - [Frequenza assoluta e somma delle frequenze assolute](schede/frequenza-assoluta.md)
+
+## Lezione 9 | prevista | 2026-12-12
+
+### Argomenti
+- [Quantili](schede/quantili.md)
+
+### Richiami per la lezione
+- [Percentili](schede/percentili.md)
