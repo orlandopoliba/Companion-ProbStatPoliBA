@@ -5,9 +5,13 @@ import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=5';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
 import { registroStudenti } from './registro.mjs?v=3';
+import { classi, leggiClasse } from './classi.mjs';
 
 const app = document.querySelector('#app');
 const sezioni = document.querySelector('#sezioni');
+const selettoreClasse = document.querySelector('#selettore-classe');
+const classe = leggiClasse(location.search);
+if (classe) document.querySelector('#classe-attiva').textContent = `Classe ${classe.nome}`;
 const pulsanteModalita = document.querySelector('#cambia-modalita');
 const spoiler = document.querySelector('#avviso-spoiler');
 const menu = new Map(['home', 'grafo', 'registro', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
@@ -228,7 +232,7 @@ function mostraContenuto(contenuto, focalizza) {
   app.replaceChildren(...contenuto);
   app.setAttribute('aria-busy', 'false');
   const titolo = app.querySelector('h1');
-  document.title = `${titolo.textContent} · Probabilità e Statistica`;
+  document.title = [titolo.textContent, classe?.nome, 'Probabilità e Statistica'].filter(Boolean).join(' · ');
   if (focalizza) {
     window.scrollTo(0, 0);
     titolo.tabIndex = -1;
@@ -240,8 +244,8 @@ async function mostra(focalizza = false) {
   if (!calendario) return;
   const richiesta = ++navigazione;
   bloccoMostrato = appBloccata(calendario);
-  sezioni.hidden = bloccoMostrato;
-  pulsanteModalita.hidden = bloccoMostrato;
+  sezioni.hidden = pulsanteModalita.hidden = bloccoMostrato || !classe;
+  selettoreClasse.hidden = !classe;
   if (bloccoMostrato) {
     if (spoiler.open) spoiler.close('annulla');
     mostraContenuto([
@@ -250,13 +254,23 @@ async function mostra(focalizza = false) {
     ], focalizza);
     return;
   }
+  if (!classe) {
+    const lista = elemento('ul', undefined, 'topic-list');
+    for (const { id, nome } of classi) {
+      const voce = elemento('li');
+      voce.append(link(nome, `?classe=${id}`));
+      lista.append(voce);
+    }
+    mostraContenuto([elemento('h1', 'Scegli la tua classe'), lista], focalizza);
+    return;
+  }
   app.setAttribute('aria-busy', 'true');
   const hash = location.hash || '#home';
   const mostraTutto = sbloccata;
   let vista = hash;
   let contenuto;
   try {
-    corso ??= leggiCorso(...await Promise.all([leggiFile('lezioni.md'), leggiFile('programma.md')]));
+    corso ??= leggiCorso(...await Promise.all([leggiFile(classe.registro), leggiFile('programma.md')]));
     vista = schermataConsultabile(hash, corso, mostraTutto);
     const argomenti = argomentiConsultabili(corso, mostraTutto);
     if (vista === '#grafo') contenuto = await paginaGrafo(argomenti, mostraTutto);
@@ -284,7 +298,7 @@ async function mostra(focalizza = false) {
 }
 
 function cambiaModalita(sblocca) {
-  if (!calendario || appBloccata(calendario)) return mostra(true);
+  if (!classe || !calendario || appBloccata(calendario)) return mostra(true);
   sbloccata = sblocca;
   pulsanteModalita.textContent = sblocca ? 'Torna alla modalità guidata' : 'Sblocca il programma';
   if (sblocca) {
@@ -300,7 +314,7 @@ function cambiaModalita(sblocca) {
 }
 
 pulsanteModalita.addEventListener('click', () => {
-  if (!calendario || appBloccata(calendario)) return mostra(true);
+  if (!classe || !calendario || appBloccata(calendario)) return mostra(true);
   if (sbloccata) cambiaModalita(false);
   else {
     spoiler.returnValue = '';
