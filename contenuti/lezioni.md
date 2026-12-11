@@ -53,14 +53,21 @@
 - [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
 - [Deviazione standard calcolata sui dati di un campione](schede/deviazione-standard.md)
 
-## Lezione 6 — Varianza nulla, quartili e mediana | prevista | 2026-12-10
+## Lezione 6 — Varianza nulla, quartili e mediana | svolta | 2026-12-10
 
 ### Argomenti
+- [Comportamento della varianza e della deviazione standard rispetto a trasformazioni affini](schede/varianza-trasformazione-affine.md)
 - [Quartili esclusivi ed inclusivi](schede/quartili.md)
 - [Differenza tra media e mediana](schede/media-e-mediana.md)
 
 ## Lezione 7 — Percentili e quantili | prevista | 2026-12-10
 
+## Lezione 8 | prevista | 2026-12-11
+
 ### Argomenti
 - [Percentili](schede/percentili.md)
 - [Quantili](schede/quantili.md)
+
+### Richiami per la lezione
+- [Frequenza relativa e somma delle frequenze relative](schede/frequenza-relativa.md)
+- [Frequenza assoluta e somma delle frequenze assolute](schede/frequenza-assoluta.md)
