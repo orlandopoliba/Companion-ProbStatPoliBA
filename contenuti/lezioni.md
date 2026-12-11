@@ -41,7 +41,7 @@
 - [Formula alternativa per la varianza](schede/varianza-formula-alternativa.md)
 - [Formula della varianza con frequenze relative](schede/varianza-frequenze.md)
 
-## Lezione 5 | prevista | 2026-12-10
+## Lezione 5 | svolta | 2026-12-10
 
 ### Argomenti
 - [Comportamento della media per trasformazioni affini](schede/media-trasformazione-affine.md)
