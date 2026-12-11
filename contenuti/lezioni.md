@@ -1,6 +1,6 @@
 # Lezioni
 
-## Lezione 1 | prevista
+## Lezione 1 | svolta | 2026-12-11
 
 ### Argomenti
 - Concetti di base della statistica descrittiva <!-- id: statistica-descrittiva -->
@@ -8,11 +8,11 @@
 - [Variabili qualitative e quantitative](schede/variabili.md)
 - [Campione](schede/campione.md)
 - [Dati di un campione](schede/dati-campione.md)
-- [Bias nella scelta di un campione](schede/bias-campione.md)
 
 ## Lezione 2 | prevista
 
 ### Argomenti
+- [Bias nella scelta di un campione](schede/bias-campione.md)
 - [Frequenza assoluta e somma delle frequenze assolute](schede/frequenza-assoluta.md)
 - [Tabella delle frequenze](schede/tabella-frequenze.md)
 - [Frequenza relativa e somma delle frequenze relative](schede/frequenza-relativa.md)
