@@ -1,6 +1,7 @@
 import { prossimaLezione } from './contenuti.mjs?v=5';
+import { dataValida } from './date.mjs';
 
-export function preparaChiusura(lezioni, programma, lezione, selezione) {
+export function preparaChiusura(lezioni, programma, lezione, selezione, data) {
   if (!lezione || lezione !== prossimaLezione(lezioni)) return { esito: 'non-disponibile' };
 
   const selezionati = new Set(selezione);
@@ -15,14 +16,12 @@ export function preparaChiusura(lezioni, programma, lezione, selezione) {
   const svolti = [...programma.values()].filter(({ id }) => selezionati.has(id))
     .map(voce => pianificati.get(voce.id) ?? voce);
   const anticipati = future.flatMap(futura => futura.argomenti.filter(({ id }) => selezionati.has(id)));
-  return {
-    esito: rinviati.length && !successiva ? 'manca-successiva' : 'ok',
-    svolti, rinviati, anticipati, successiva, future,
-  };
+  const esito = !dataValida(data) ? 'data-non-valida' : rinviati.length && !successiva ? 'manca-successiva' : 'ok';
+  return { esito, data, svolti, rinviati, anticipati, successiva, future };
 }
 
-export function chiudiLezione(lezioni, programma, lezione, selezione) {
-  const piano = preparaChiusura(lezioni, programma, lezione, selezione);
+export function chiudiLezione(lezioni, programma, lezione, selezione, data) {
+  const piano = preparaChiusura(lezioni, programma, lezione, selezione, data);
   if (piano.esito !== 'ok') return piano;
 
   const svolti = new Set(piano.svolti.map(({ id }) => id));
@@ -37,5 +36,6 @@ export function chiudiLezione(lezioni, programma, lezione, selezione) {
   }
   lezione.argomenti = piano.svolti;
   lezione.stato = 'svolta';
+  lezione.data = piano.data;
   return piano;
 }

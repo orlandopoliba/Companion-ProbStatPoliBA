@@ -1,6 +1,7 @@
 import { prossimaLezione } from './contenuti.mjs?v=5';
-import { assegnazioni } from './pianificazione.mjs?v=5';
-import { chiudiLezione, preparaChiusura } from './chiusura.mjs';
+import { assegnazioni } from './pianificazione.mjs?v=9';
+import { chiudiLezione, preparaChiusura } from './chiusura.mjs?v=9';
+import { giornoARoma } from './date.mjs';
 
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
@@ -9,6 +10,7 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
   const editor = $('editor-chiusura');
   const titolo = $('titolo-chiusura');
   const filtro = $('cerca-chiusura');
+  const data = $('data-chiusura');
   const elenco = $('argomenti-svolti');
   const riepilogo = $('riepilogo-chiusura');
   const conferma = $('conferma-chiusura');
@@ -38,6 +40,7 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
       rigaRiepilogo('La selezione non è più disponibile. Ripristina le spunte e riprova.');
       return;
     }
+    if (piano.esito === 'data-non-valida') rigaRiepilogo('Indica una data di svolgimento valida.');
     rigaRiepilogo(`Argomenti svolti: ${piano.svolti.length}.`);
     if (piano.rinviati.length) {
       const nomi = piano.rinviati.map(({ titolo: nome }) => nome).join('; ');
@@ -50,6 +53,10 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
     if (piano.anticipati.length) {
       rigaRiepilogo(`Da togliere dalle lezioni future: ${piano.anticipati.map(({ titolo: nome }) => nome).join('; ')}.`);
     }
+  }
+
+  function aggiornaRiepilogo() {
+    if (corrente) mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione(), data.value));
   }
 
   function mostraArgomenti() {
@@ -74,7 +81,7 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
       testo.append(dettaglio);
       spunta.addEventListener('change', () => {
         variazioni.set(id, spunta.checked);
-        mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione()));
+        aggiornaRiepilogo();
       });
       riga.append(spunta, testo);
       frammento.append(riga);
@@ -93,16 +100,18 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
       variazioni.clear();
       filtro.value = '';
       corrente = prossima;
+      data.value = corrente ? giornoARoma() : '';
     }
     editor.hidden = !corrente;
     $('stato-chiusura').textContent = corrente ? '' : 'Non ci sono lezioni previste da chiudere.';
     if (!corrente) return;
     titolo.textContent = `Prossima lezione: ${corrente.titolo}`;
     mostraArgomenti();
-    mostraRiepilogo(preparaChiusura(lezioni, programma, corrente, selezione()));
+    aggiornaRiepilogo();
   }
 
   filtro.addEventListener('input', mostraArgomenti);
+  data.addEventListener('input', aggiornaRiepilogo);
   $('annulla-chiusura').addEventListener('click', () => {
     variazioni.clear();
     aggiorna();
@@ -110,7 +119,7 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
   conferma.addEventListener('click', () => {
     if (!corrente || conferma.disabled) return;
     const lezione = corrente;
-    const risultato = chiudiLezione(lezioni, programma, lezione, selezione());
+    const risultato = chiudiLezione(lezioni, programma, lezione, selezione(), data.value);
     if (risultato.esito !== 'ok') {
       mostraRiepilogo(risultato);
       return;

@@ -1,10 +1,9 @@
-import { dataValida, giornoARoma } from './date.mjs';
+import { dataValida } from './date.mjs';
 
-export function nuovaLezione(lezioni, adesso = new Date()) {
+export function nuovaLezione(lezioni) {
   const numeri = lezioni.map(({ titolo }) => Number(titolo.match(/^Lezione (\d+)\b/i)?.[1] ?? 0));
   return {
     titolo: `Lezione ${Math.max(lezioni.length, ...numeri) + 1}`,
-    data: giornoARoma(adesso),
     stato: 'prevista',
     argomenti: [],
   };

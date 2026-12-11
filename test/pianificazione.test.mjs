@@ -20,10 +20,10 @@ const testoLezioni = `# Pilota
 const corso = () => leggiCorso(testoLezioni, testoProgramma);
 const ids = lezione => lezione.argomenti.map(({ id }) => id);
 
-test('la lezione nuova è prevista, ha data odierna a Roma e resta in coda', () => {
+test('la lezione nuova è prevista, non ha ancora una data e resta in coda', () => {
   const { lezioni } = corso();
-  const nuova = nuovaLezione(lezioni, new Date('2027-01-03T23:30:00Z'));
-  assert.deepEqual(nuova, { titolo: 'Lezione 4', data: '2027-01-04', stato: 'prevista', argomenti: [] });
+  const nuova = nuovaLezione(lezioni);
+  assert.deepEqual(nuova, { titolo: 'Lezione 4', stato: 'prevista', argomenti: [] });
   lezioni.push(nuova);
   assert.equal(prossimaLezione(lezioni).titolo, 'Lezione 2');
 });

@@ -28,21 +28,22 @@ const coda = `
 ## Lezione 4 | prevista
 - [Varianza](schede/varianza.md)`;
 const ids = voci => voci.map(({ id }) => id);
+const dataSvolgimento = '2027-01-21';
 
 test('la chiusura sostituisce il piano e rinvia nell’ordine del programma', () => {
   const { lezioni, programma: catalogo } = leggiCorso(primaParte + coda, programma);
   const [prima, prossima, dopo, ultima] = lezioni;
   const selezione = ['varianza', 'assoluta', 'esercizi', 'moda'];
   const primaDellaChiusura = scriviLezioni(lezioni);
-  const anteprima = preparaChiusura(lezioni, catalogo, prossima, selezione);
+  const anteprima = preparaChiusura(lezioni, catalogo, prossima, selezione, dataSvolgimento);
   assert.equal(anteprima.esito, 'ok');
   assert.deepEqual(ids(anteprima.rinviati), ['relativa']);
   assert.deepEqual(ids(anteprima.anticipati), ['moda', 'varianza']);
   assert.equal(scriviLezioni(lezioni), primaDellaChiusura, 'l’anteprima non modifica la bozza');
 
-  assert.equal(chiudiLezione(lezioni, catalogo, prossima, selezione).esito, 'ok');
+  assert.equal(chiudiLezione(lezioni, catalogo, prossima, selezione, dataSvolgimento).esito, 'ok');
   assert.equal(prossima.stato, 'svolta');
-  assert.equal(prossima.data, '2027-01-20');
+  assert.equal(prossima.data, dataSvolgimento);
   assert.deepEqual(ids(prossima.argomenti), ['esercizi', 'assoluta', 'moda', 'varianza']);
   assert.deepEqual(ids(prossima.richiami), ['campione']);
   assert.deepEqual(ids(dopo.argomenti), ['relativa', 'media']);
@@ -62,18 +63,28 @@ test('senza una lezione successiva non si chiude con argomenti rimandati', () =>
   const corrente = prossimaLezione(lezioni);
   const selezione = ['assoluta'];
   const primaDellaChiusura = scriviLezioni(lezioni);
-  assert.equal(chiudiLezione(lezioni, catalogo, corrente, selezione).esito, 'manca-successiva');
+  assert.equal(chiudiLezione(lezioni, catalogo, corrente, selezione, dataSvolgimento).esito, 'manca-successiva');
   assert.equal(scriviLezioni(lezioni), primaDellaChiusura);
-  const dopo = nuovaLezione(lezioni, new Date('2027-01-21T12:00:00Z'));
+  const dopo = nuovaLezione(lezioni);
   lezioni.push(dopo);
-  assert.equal(chiudiLezione(lezioni, catalogo, corrente, selezione).esito, 'ok');
+  assert.equal(chiudiLezione(lezioni, catalogo, corrente, selezione, dataSvolgimento).esito, 'ok');
   assert.deepEqual(ids(dopo.argomenti), ['relativa']);
+});
+
+test('senza una data di svolgimento valida la chiusura non modifica la lezione', () => {
+  const { lezioni, programma: catalogo } = leggiCorso(primaParte + coda, programma);
+  const corrente = prossimaLezione(lezioni);
+  const primaDellaChiusura = scriviLezioni(lezioni);
+  for (const data of ['', '2027-02-29']) {
+    assert.equal(chiudiLezione(lezioni, catalogo, corrente, ids(corrente.argomenti), data).esito, 'data-non-valida');
+    assert.equal(scriviLezioni(lezioni), primaDellaChiusura);
+  }
 });
 
 test('l’ultima lezione si può chiudere se non ci sono rinvii', () => {
   const { lezioni, programma: catalogo } = leggiCorso(primaParte, programma);
   const corrente = prossimaLezione(lezioni);
-  assert.equal(chiudiLezione(lezioni, catalogo, corrente, ids(corrente.argomenti)).esito, 'ok');
+  assert.equal(chiudiLezione(lezioni, catalogo, corrente, ids(corrente.argomenti), dataSvolgimento).esito, 'ok');
   assert.equal(prossimaLezione(lezioni), undefined);
   assert.equal(riepilogoCorso(lezioni, catalogo).corrente, corrente);
 });
@@ -81,8 +92,8 @@ test('l’ultima lezione si può chiudere se non ci sono rinvii', () => {
 test('si può chiudere solo la prossima e non si possono aggiungere argomenti già svolti o ignoti', () => {
   const { lezioni, programma: catalogo } = leggiCorso(primaParte + coda, programma);
   const primaDellaChiusura = scriviLezioni(lezioni);
-  assert.equal(chiudiLezione(lezioni, catalogo, lezioni[2], ['moda']).esito, 'non-disponibile');
-  assert.equal(chiudiLezione(lezioni, catalogo, lezioni[1], ['campione']).esito, 'non-disponibile');
-  assert.equal(chiudiLezione(lezioni, catalogo, lezioni[1], ['inesistente']).esito, 'non-disponibile');
+  assert.equal(chiudiLezione(lezioni, catalogo, lezioni[2], ['moda'], dataSvolgimento).esito, 'non-disponibile');
+  assert.equal(chiudiLezione(lezioni, catalogo, lezioni[1], ['campione'], dataSvolgimento).esito, 'non-disponibile');
+  assert.equal(chiudiLezione(lezioni, catalogo, lezioni[1], ['inesistente'], dataSvolgimento).esito, 'non-disponibile');
   assert.equal(scriviLezioni(lezioni), primaDellaChiusura);
 });

@@ -18,15 +18,15 @@ const prima = `# Lezioni
 
 test('una sola anteprima riunisce una nuova lezione, una chiusura e il rinvio', () => {
   const corso = leggiCorso(prima, programma);
-  const nuova = nuovaLezione(corso.lezioni, new Date('2027-01-03T11:00:00Z'));
+  const nuova = nuovaLezione(corso.lezioni);
   corso.lezioni.push(nuova);
   cambiaArgomentoPrevisto(corso.lezioni, corso.programma, nuova, 'quartili', true);
   cambiaRichiamo(nuova, corso.programma, 'campione', true);
-  assert.equal(chiudiLezione(corso.lezioni, corso.programma, corso.lezioni[1], ['media']).esito, 'ok');
+  assert.equal(chiudiLezione(corso.lezioni, corso.programma, corso.lezioni[1], ['media'], '2027-01-03').esito, 'ok');
   const riepilogo = riepilogaBozza(prima, scriviLezioni(corso.lezioni));
   assert.deepEqual(riepilogo, [
-    { titolo: 'Lezione 2', dettagli: ['Stato: prevista → svolta.', 'Argomenti rimossi: Varianza.'] },
-    { titolo: 'Lezione 3', dettagli: ['Nuova lezione (prevista).', 'Data: 2027-01-03.', 'Argomenti aggiunti: Varianza; Quartili.', 'Richiami: Campione.'] },
+    { titolo: 'Lezione 2', dettagli: ['Stato: prevista → svolta.', 'Data: non indicata → 2027-01-03.', 'Argomenti rimossi: Varianza.'] },
+    { titolo: 'Lezione 3', dettagli: ['Nuova lezione (prevista).', 'Argomenti aggiunti: Varianza; Quartili.', 'Richiami: Campione.'] },
   ]);
 });
 

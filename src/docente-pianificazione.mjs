@@ -1,5 +1,5 @@
 import { prossimaLezione } from './contenuti.mjs?v=5';
-import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo } from './pianificazione.mjs?v=5';
+import { nuovaLezione, assegnazioni, cambiaArgomentoPrevisto, cambiaRichiamo } from './pianificazione.mjs?v=9';
 
 const $ = id => document.getElementById(id);
 const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
@@ -7,7 +7,6 @@ const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLoca
 export function montaPianificazione({ lezioni, programma }, aggiornaBozza) {
   const scelta = $('scelta-piano');
   const titolo = $('titolo-lezione');
-  const data = $('data-lezione');
   const filtro = $('cerca-argomento');
   const esito = $('esito-piano');
   let attiva = prossimaLezione(lezioni);
@@ -93,7 +92,6 @@ export function montaPianificazione({ lezioni, programma }, aggiornaBozza) {
     $('stato-piano').textContent = attiva ? '' : 'Non ci sono lezioni previste. Puoi crearne una.';
     if (!attiva) return;
     titolo.value = attiva.titolo;
-    data.value = attiva.data ?? '';
     esito.textContent = '';
     aggiornaOpzioni();
     renderChecklist();
@@ -116,11 +114,6 @@ export function montaPianificazione({ lezioni, programma }, aggiornaBozza) {
     aggiornaBozza();
   });
   titolo.addEventListener('change', aggiornaOpzioni);
-  data.addEventListener('change', () => {
-    if (data.value) attiva.data = data.value;
-    else delete attiva.data;
-    aggiornaBozza();
-  });
   filtro.addEventListener('input', () => renderChecklist());
 
   return mostraLezione;

@@ -1,8 +1,8 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
-import { montaChiusura } from './docente-chiusura.mjs?v=8';
-import { montaPianificazione } from './docente-pianificazione.mjs?v=8';
+import { montaChiusura } from './docente-chiusura.mjs?v=9';
+import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
 import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=8';
-import { scriviLezioni } from './pianificazione.mjs?v=5';
+import { scriviLezioni } from './pianificazione.mjs?v=9';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
 const registro = document.querySelector('#registro');

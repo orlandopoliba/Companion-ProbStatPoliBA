@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente · Probabilità e Statistica</title>
   <link rel="stylesheet" href="../styles.css?v=8">
-  <script type="module" src="../src/docente.mjs?v=8"></script>
+  <script type="module" src="../src/docente.mjs?v=9"></script>
 </head>
 <body>
   <header class="site-header shell">
@@ -36,6 +36,8 @@
       <div id="editor-chiusura" class="registro-tools" hidden>
         <h2 id="titolo-chiusura"></h2>
         <p>Lascia spuntati gli argomenti svolti. Togli le spunte per rimandare gli argomenti previsti e spunta quelli trattati fuori programma.</p>
+        <label for="data-chiusura">Data di svolgimento</label>
+        <input type="date" id="data-chiusura" required>
         <label for="cerca-chiusura">Filtra gli argomenti non ancora svolti</label>
         <input type="search" id="cerca-chiusura" placeholder="es. varianza">
         <div id="argomenti-svolti" class="piano-lista" role="group" aria-label="Argomenti svolti in questa lezione"></div>
@@ -73,8 +75,6 @@
         <select id="scelta-piano"></select>
         <label for="titolo-lezione">Titolo</label>
         <input type="text" id="titolo-lezione">
-        <label for="data-lezione">Data per il registro</label>
-        <input type="date" id="data-lezione">
         <label for="cerca-argomento">Filtra il programma</label>
         <input type="search" id="cerca-argomento" placeholder="es. frequenza">
         <details class="piano-lista" open>
