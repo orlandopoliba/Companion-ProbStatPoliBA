@@ -11,7 +11,7 @@ Aiutare chi segue il corso a recuperare rapidamente una definizione, una formula
 
 ### Scelta della classe
 
-Le classi **A-K** e **L-Z** condividono programma, schede e dipendenze, ma hanno pianificazione e registro indipendenti. Il link generico chiede di scegliere una classe, senza preselezioni. Ogni classe ha anche un link diretto che salta la scelta. La classe attiva resta visibile e si può cambiare senza login. In modalità guidata, home, registro, glossario e grafo usano solo l’avanzamento della classe selezionata. Il registro resta della classe selezionata anche in modalità sbloccata; glossario e grafo completi mostrano invece il programma comune.
+Le classi **A-K** e **L-Z** condividono programma, schede e dipendenze, ma hanno pianificazione e registro indipendenti. Il link generico chiede di scegliere una classe, senza preselezioni. Ogni classe ha anche un link diretto da condividere (`/A-K/` e `/L-Z/` sotto l’indirizzo dell’app) che salta la scelta. La classe attiva resta visibile e si può cambiare senza login. In modalità guidata, home, registro, glossario e grafo usano solo l’avanzamento della classe selezionata. Il registro resta della classe selezionata anche in modalità sbloccata; glossario e grafo completi mostrano invece il programma comune.
 
 ### Home: prerequisiti per la lezione
 

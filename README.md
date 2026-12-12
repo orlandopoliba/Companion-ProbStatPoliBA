@@ -12,7 +12,7 @@ Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deplo
 
 ### Prova delle due classi
 
-Il [link generico](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/) chiede sempre la classe. I link diretti [A-K](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/?classe=a-k) e [L-Z](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/?classe=l-z) aprono la home della rispettiva classe; **Cambia classe** torna alla scelta. Il blocco esami vale su tutti e tre i link.
+Il [link generico](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/) chiede sempre la classe. I link diretti [A-K](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/A-K/) e [L-Z](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/L-Z/) aprono la home della rispettiva classe; **Cambia classe** torna alla scelta. Il blocco esami vale su tutti e tre i link.
 
 I registri studenti sono `contenuti/lezioni-a-k.md` e `contenuti/lezioni-l-z.md`. Per il collaudo i registri sono stati inizializzati con avanzamenti e date diversi. Confronta il **Registro** e il glossario guidato delle due classi.
 

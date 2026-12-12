@@ -16,6 +16,18 @@ test('la classe proviene solo da un valore esplicito riconosciuto nel link', () 
   }
 });
 
+test('i link brevi condivisibili rimandano alla classe giusta anche sotto il percorso di GitHub Pages', async () => {
+  for (const classe of classi) {
+    const pagina = await readFile(new URL(`../${classe.nome}/index.html`, import.meta.url), 'utf8');
+    const destinazione = pagina.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
+    assert.ok(destinazione);
+    assert.ok(pagina.includes(`href="${destinazione}"`));
+    const url = new URL(destinazione, `https://example.test/Companion-ProbStatPoliBA/${classe.nome}/`);
+    assert.equal(url.pathname, '/Companion-ProbStatPoliBA/');
+    assert.equal(leggiClasse(url.search), classe);
+  }
+});
+
 test('ogni classe ha una checklist distinta, leggibile con lo stesso programma', async () => {
   const programma = await leggi('programma.md');
   assert.equal(new Set(classi.map(({ registro }) => registro)).size, 2);
