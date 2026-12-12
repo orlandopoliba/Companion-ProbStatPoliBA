@@ -53,7 +53,7 @@ Per le prime prove si useranno pochi argomenti di esempio di probabilità e stat
 ## 4. Vincoli
 
 - **Mobile-first:** l’uso principale è su smartphone; su desktop va bene mantenere un layout stretto.
-- **Pubblicazione statica:** l’app studenti resta su GitHub Pages, senza backend. L’area docente autenticata resta sul Worker. L’installabilità come PWA è opzionale.
+- **Pubblicazione statica:** l’app studenti resta su GitHub Pages, senza backend. L’area docente autenticata resta sul Worker. L’app studenti è installabile come un’unica PWA: una nuova apertura parte dalla scelta A-K/L-Z. L’installazione non aggiunge una modalità offline; schede, registri e calendario non vengono salvati dal service worker.
 - **Privacy:** nessun login, raccolta dati o tracciamento degli studenti. Non serve `localStorage` per ripristinare lezione o modalità: la lezione iniziale viene dalla checklist e la modalità iniziale è sempre guidata.
 - **Esami:** ogni data in calendario blocca l’app da mezzanotte alla mezzanotte successiva nel fuso **Europe/Rome**. Il calendario e gli interventi manuali valgono per entrambe le classi: cambiare classe o usare un link diretto non riapre l’accesso. L’app mostra un avviso al posto della consultazione di schede, grafo, glossario e registro. Il docente può forzare l’apertura o la chiusura indicando una data nel file di configurazione su GitHub. L’intervento prevale sul calendario solo per quel giorno; a mezzanotte torna a valere il calendario. Le modifiche salvate su GitHub entrano in vigore dopo il deploy e una nuova apertura o ricarica dell’app. Il blocco è **dissuasivo**: non impedisce l’accesso diretto ai materiali pubblici o alle copie già salvate.
 
@@ -66,7 +66,7 @@ Per le prime prove si useranno pochi argomenti di esempio di probabilità e stat
 | **3. Consultazione completa** | Conferma spoiler, elenco delle schede, grafo completo e ritorno alla modalità guidata. | Annullo la conferma e resto dove sono; poi scelgo «Mostra tutto»: dalla home arrivo al glossario, dal grafo resto nel grafo. Apro una scheda futura sia dal glossario sia dal grafo. Tornando alla modalità guidata, resto nel grafo, nel glossario o in una scheda già trattata; da una scheda futura torno alla home. Alla riapertura l’app parte in modalità guidata. |
 | **4. Blocco esami** | Calendario giornaliero, intervento manuale a scadenza e avviso, da verificare prima della diffusione agli studenti. | Verifico che una data in calendario mostri l’avviso. Forzo l’apertura in un giorno d’esame e la chiusura fuori calendario. Dal giorno successivo torna a valere il calendario. |
 
-Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. La PWA resta opzionale e non è una condizione per iniziare.
+Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. L’installazione della PWA resta facoltativa per chi consulta l’app: i link funzionano anche senza installarla.
 
 ### Area docente: flusso e prossime tappe
 

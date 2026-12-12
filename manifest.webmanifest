@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Companion di Probabilità e Statistica",
+  "short_name": "ProbStat",
+  "description": "Ripasso, schede e registro delle lezioni di Probabilità e Statistica del Politecnico di Bari.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f3",
+  "theme_color": "#f6f7f3",
+  "icons": [
+    { "src": "./icone/probstat-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icone/probstat-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

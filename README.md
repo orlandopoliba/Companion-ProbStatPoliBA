@@ -10,6 +10,13 @@ Dalla cartella del progetto, avvia `python3 -m http.server 8000 --bind 127.0.0.1
 
 Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deploy from a branch**, il branch che contiene i file e la cartella **/ (root)**. Apri sul telefono l’URL indicato da Pages dopo il deploy. Dopo una modifica, aspetta che il nuovo deploy sia completato e ricarica la pagina.
 
+### Installare ProbStat sul telefono
+
+- **Android, Chrome:** apri il sito in Chrome e dal menu **⋮** scegli **Installa app** oppure **Aggiungi alla schermata Home → Installa** (il nome dipende dalla versione).
+- **iPhone, Safari:** apri **Condividi → Aggiungi alla schermata Home**. Se compare **Apri come app web**, lascialo attivo.
+
+L’icona **ProbStat** apre un’unica app con la scelta **A-K / L-Z**. Non serve installarla per usare i link. L’app installata richiede Internet e non conserva schede o registri per la consultazione offline.
+
 ### Prova delle due classi
 
 Il [link generico](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/) chiede sempre la classe. I link diretti [A-K](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/A-K/) e [L-Z](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/L-Z/) aprono la home della rispettiva classe; **Cambia classe** torna alla scelta. Il blocco esami vale su tutti e tre i link.
