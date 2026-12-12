@@ -43,20 +43,33 @@ export async function montaPianoComune() {
     for (const { id, titolo, soloRegistro } of destinazioni[0].corso.programma.values()) {
       if (tipo === 'richiamo' && soloRegistro) continue;
       const riga = nodo('div');
-      const scelta = nodo('select');
-      scelta.id = `comune-${tipo}-${id}`;
-      scelta.append(opzione('', 'Non modificare'), opzione('aggiungi', 'Aggiungi'), opzione('rimuovi', 'Rimuovi'));
-      const etichetta = nodo('label', titolo);
-      etichetta.htmlFor = scelta.id;
-      riga.append(etichetta, scelta);
+      riga.className = 'piano-voce-comune';
+      const scelte = nodo('div');
+      scelte.className = 'piano-azioni-voce';
+      const spunte = [['aggiungi', 'Aggiungi'], ['rimuovi', 'Rimuovi']].map(([valore, testo]) => {
+        const spunta = nodo('input');
+        spunta.type = 'checkbox';
+        spunta.id = `comune-${tipo}-${id}-${valore}`;
+        spunta.value = valore;
+        spunta.setAttribute('aria-label', `${testo} ${tipo}: ${titolo}`);
+        const etichetta = nodo('label');
+        etichetta.className = 'piano-argomento';
+        etichetta.append(spunta, nodo('span', testo));
+        scelte.append(etichetta);
+        return spunta;
+      });
+      for (const spunta of spunte) spunta.addEventListener('change', () => {
+        if (spunta.checked) for (const altra of spunte) if (altra !== spunta) altra.checked = false;
+      });
+      riga.append(nodo('strong', titolo), scelte);
       $(contenitore).append(riga);
-      azioni.push({ tipo, id, titolo, scelta, riga });
+      azioni.push({ tipo, id, titolo, riga, azione: () => spunte.find(spunta => spunta.checked)?.value });
     }
   }
   $('filtro-piano-comune').addEventListener('input', evento => {
     const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
     const filtro = normalizza(evento.target.value.trim());
-    for (const { titolo, scelta, riga } of azioni) riga.hidden = !scelta.value && !normalizza(titolo).includes(filtro);
+    for (const { titolo, azione, riga } of azioni) riga.hidden = !azione() && !normalizza(titolo).includes(filtro);
   });
 
   let richiesta;
@@ -70,8 +83,8 @@ export async function montaPianoComune() {
     else window.removeEventListener('beforeunload', avvisaUscita);
   });
   $('piano-comune').addEventListener('change', evento => {
-    if (!evento.target.matches('select')) return;
-    sporca = azioni.some(({ scelta }) => scelta.value);
+    if (!evento.target.matches('select, input[type="checkbox"]')) return;
+    sporca = azioni.some(({ azione }) => azione());
     if (sporca) window.addEventListener('beforeunload', avvisaUscita);
     else window.removeEventListener('beforeunload', avvisaUscita);
     richiesta = undefined;
@@ -82,8 +95,8 @@ export async function montaPianoComune() {
     evento.preventDefault();
     if (inCorso || bloccata) return;
     try {
-      const operazioni = azioni.filter(({ scelta }) => scelta.value)
-        .map(({ tipo, id, scelta }) => ({ tipo, id, azione: scelta.value }));
+      const operazioni = azioni.map(({ tipo, id, azione }) => ({ tipo, id, azione: azione() }))
+        .filter(({ azione }) => azione);
       const scelte = destinazioni.map(voce => {
         const valore = voce.scelta.value;
         if (!valore) throw new Error('Scegli una destinazione per entrambe le classi.');
