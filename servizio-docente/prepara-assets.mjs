@@ -9,6 +9,7 @@ const file = [
   'src/docente.mjs', 'src/docente-chiusura.mjs', 'src/docente-pianificazione.mjs',
   'src/docente-pubblicazione.mjs', 'src/docente-piano-comune.mjs', 'src/pianificazione-comune.mjs',
   'src/pianificazione.mjs', 'src/registro.mjs', 'src/riepilogo-bozza.mjs',
+  'src/docente-esse3.mjs', 'src/esse3-xls.mjs', 'vendor/cfb/cfb.mjs', 'vendor/cfb/LICENSE',
 ];
 
 await rm(build, { recursive: true, force: true });

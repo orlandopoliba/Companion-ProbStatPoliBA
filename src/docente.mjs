@@ -1,6 +1,7 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { montaChiusura } from './docente-chiusura.mjs?v=9';
 import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
+import { montaEsse3 } from './docente-esse3.mjs';
 import { montaPianoComune } from './docente-piano-comune.mjs?v=13';
 import { classi, leggiClasse } from './classi.mjs';
 import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=11';
@@ -69,7 +70,7 @@ function mostraVista(focalizza = false) {
   if (pianoComuneAttivo) return;
   const richiesta = location.hash.slice(1);
   const autenticata = Boolean(aggiornaChiusura && aggiornaPianificazione);
-  const vista = !autenticata ? 'accedi' : ['accedi', 'chiudi', 'gestisci'].includes(richiesta) ? richiesta : 'chiudi';
+  const vista = !autenticata ? 'accedi' : ['accedi', 'chiudi', 'gestisci', 'esse3'].includes(richiesta) ? richiesta : 'chiudi';
   if (vista === 'chiudi') aggiornaChiusura();
   if (vista === 'gestisci') aggiornaPianificazione();
   for (const voce of menu) {
@@ -132,6 +133,7 @@ async function avvia() {
     if (!classe) return;
     const corso = leggiCorso(pubblicazione.lezioni, pubblicazione.programma);
     lezioni = corso.lezioni;
+    montaEsse3(classe);
     function aggiornaBozza() {
       try { pubblicazione.aggiorna(scriviLezioni(lezioni, corso.titoloChecklist)); }
       catch (errore) { pubblicazione.aggiorna('', errore.message); }
