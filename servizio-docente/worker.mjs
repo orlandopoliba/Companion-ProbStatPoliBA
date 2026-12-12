@@ -304,6 +304,13 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
       await sessione(richiesta, env);
       return json({ ok: true });
     }
+    if (pathname === '/api/modello-esse3' && richiesta.method === 'GET') {
+      await sessione(richiesta, env);
+      const classe = classeRichiesta(url);
+      const riga = await env.SESSIONI.prepare('SELECT base64 FROM modelli_esse3 WHERE classe = ?').bind(classe.id).first();
+      if (!riga?.base64) throw new ErroreHTTP(503, `Il modello Esse3 di ${classe.nome} non è ancora configurato.`);
+      return json({ modello: riga.base64 });
+    }
     if (pathname === '/api/bozza' && richiesta.method === 'GET') {
       const { token } = await sessione(richiesta, env);
       const classe = classeRichiesta(url);

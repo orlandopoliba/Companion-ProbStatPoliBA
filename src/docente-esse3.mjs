@@ -5,7 +5,6 @@ const $ = id => document.getElementById(id);
 
 export function montaEsse3(classe) {
   const form = $('esporta-esse3');
-  const modello = $('modello-esse3');
   const prova = $('prova-esse3');
   const prepara = $('prepara-esse3');
   const azioni = $('azioni-esse3');
@@ -15,7 +14,6 @@ export function montaEsse3(classe) {
   let inCorso = false;
 
   $('titolo-vista-esse3').textContent = `Esse3 · ${classe.nome}`;
-  $('etichetta-modello-esse3').textContent = `Modello vuoto Esse3 di ${classe.nome} (.xls)`;
 
   function azzera() {
     if (url) URL.revokeObjectURL(url);
@@ -29,26 +27,16 @@ export function montaEsse3(classe) {
     evento.preventDefault();
     if (inCorso) return;
     azzera();
-    const file = modello.files[0];
-    if (!file || !/\.xls$/i.test(file.name)) {
-      esito.textContent = 'Scegli un modello originale in formato .xls.';
-      return;
-    }
-    const classeNelNome = file.name.match(/\b(A-K|L-Z)\b/i)?.[1]?.toLowerCase();
-    if (classeNelNome && classeNelNome !== classe.id) {
-      esito.textContent = `Il nome del file indica un’altra classe. Scegli il modello di ${classe.nome}.`;
-      return;
-    }
     const soloPrima = prova.checked;
-    inCorso = prepara.disabled = modello.disabled = prova.disabled = true;
+    inCorso = prepara.disabled = prova.disabled = true;
     esito.textContent = 'Caricamento delle lezioni pubblicate…';
     try {
-      const { compilaModelloEsse3, righeRegistroEsse3, LIMITE_MODELLO } = await import('./esse3-xls.mjs');
-      if (file.size > LIMITE_MODELLO) throw new Error('Il modello supera la dimensione prevista per un export vuoto di Esse3.');
+      const { compilaModelloEsse3, righeRegistroEsse3 } = await import('./esse3-xls.mjs');
       const { lezioni, programma } = await api(`bozza?classe=${classe.id}`);
       const righe = righeRegistroEsse3(leggiCorso(lezioni, programma).lezioni, soloPrima);
       if (!righe.length) throw new Error(`Non ci sono ancora lezioni svolte e pubblicate per ${classe.nome}.`);
-      const xls = compilaModelloEsse3(await file.arrayBuffer(), righe);
+      const { modello } = await api(`modello-esse3?classe=${classe.id}`);
+      const xls = compilaModelloEsse3(Uint8Array.from(atob(modello), c => c.charCodeAt(0)), righe);
       url = URL.createObjectURL(new Blob([xls], { type: 'application/vnd.ms-excel' }));
       scarica.href = url;
       scarica.download = `Registro-Esse3-${classe.nome}${soloPrima ? '-prova' : ''}.xls`;
@@ -58,7 +46,7 @@ export function montaEsse3(classe) {
     } catch (errore) {
       esito.textContent = errore.stato === 401 ? 'Sessione scaduta. Accedi di nuovo e riprova.' : errore.message;
     } finally {
-      inCorso = prepara.disabled = modello.disabled = prova.disabled = false;
+      inCorso = prepara.disabled = prova.disabled = false;
     }
   });
 }

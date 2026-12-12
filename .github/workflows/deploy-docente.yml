@@ -37,9 +37,13 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DOCENTE_D1_ID: ${{ vars.DOCENTE_D1_ID }}
+          ESSE3_MODELLO_A_K: ${{ secrets.ESSE3_MODELLO_A_K }}
+          ESSE3_MODELLO_L_Z: ${{ secrets.ESSE3_MODELLO_L_Z }}
         run: |
           : "${CLOUDFLARE_ACCOUNT_ID:?Configura la variabile CLOUDFLARE_ACCOUNT_ID}"
           : "${CLOUDFLARE_API_TOKEN:?Configura il secret CLOUDFLARE_API_TOKEN}"
           wrangler="$RUNNER_TEMP/wrangler-docente/node_modules/.bin/wrangler"
           "$wrangler" d1 migrations apply companion-probstat-docente --remote --config wrangler.docente.toml
+          node servizio-docente/carica-modelli-esse3.mjs
           "$wrangler" deploy --config wrangler.docente.toml --keep-vars

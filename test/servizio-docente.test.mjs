@@ -15,6 +15,8 @@ const datiFile = (testo, sha) => Response.json({ content: btoa(testo), encoding:
 function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false, esitoRef = 200 } = {}) {
   const sessioni = new Map();
   const chiamate = [];
+  const lettureModelli = [];
+  const modelli = new Map([['a-k', btoa('modello sintetico A-K')], ['l-z', btoa('modello sintetico L-Z')]]);
   const registri = new Map([
     ['a-k', { sha: shaIniziale, versione: markdownIniziale }],
     ['l-z', { sha: 'd'.repeat(40), versione: `# Lezioni L-Z\n\n${markdownIniziale}` }],
@@ -31,6 +33,10 @@ function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false, esi
             return {
               async first() {
                 assert.match(query, /^SELECT/);
+                if (query === 'SELECT base64 FROM modelli_esse3 WHERE classe = ?') {
+                  lettureModelli.push(chiave);
+                  return modelli.has(chiave) ? { base64: modelli.get(chiave) } : null;
+                }
                 const riga = sessioni.get(chiave);
                 return riga?.scade > valore ? riga : null;
               },
@@ -103,7 +109,7 @@ function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false, esi
   const pubblicaComune = (credenziale, dati) => richiesta('/api/pubblica-comune', {
     method: 'POST', headers: { Cookie: credenziale, Origin: origine, 'Content-Type': 'application/json' }, body: JSON.stringify(dati),
   });
-  return { richiesta, accesso, pubblica, pubblicaComune, chiamate, sessioni, scadi() { tempo += 3_600_001; }, cambiaSha() { registri.get('a-k').sha = shaNuova; } };
+  return { richiesta, accesso, pubblica, pubblicaComune, chiamate, sessioni, lettureModelli, modelli, scadi() { tempo += 3_600_001; }, cambiaSha() { registri.get('a-k').sha = shaNuova; } };
 }
 
 test('l’account del docente può accedere e pubblicare soltanto la checklist su main', async () => {
@@ -137,6 +143,24 @@ test('l’account del docente può accedere e pubblicare soltanto la checklist s
   assert.equal((await prova.pubblica(credenziale, { markdown: markdownNuovo, sha: shaNuova }, origine, '?classe=l-z')).status, 409);
   assert.equal((await prova.pubblica(credenziale, { markdown: markdownNuovo, sha: lz.sha }, origine, '?classe=l-z')).status, 200);
   assert.equal(prova.chiamate.filter(({ opzioni }) => opzioni.method === 'PUT').at(-1).indirizzo, `${api}contenuti/lezioni-l-z.md`);
+});
+
+test('i modelli Esse3 sono privati e selezionati solo in base alla classe autenticata', async () => {
+  const prova = simula();
+  assert.equal((await prova.richiesta('/api/modello-esse3?classe=a-k')).status, 401);
+  assert.deepEqual(prova.lettureModelli, []);
+  const { credenziale } = await prova.accesso();
+  const headers = { Cookie: credenziale };
+  for (const id of ['a-k', 'l-z']) {
+    const risposta = await prova.richiesta(`/api/modello-esse3?classe=${id}`, { headers });
+    assert.equal(risposta.status, 200);
+    assert.equal(risposta.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await risposta.json(), { modello: prova.modelli.get(id) });
+  }
+  assert.equal((await prova.richiesta('/api/modello-esse3?classe=altro', { headers })).status, 400);
+  assert.deepEqual(prova.lettureModelli, ['a-k', 'l-z']);
+  prova.modelli.delete('a-k');
+  assert.equal((await prova.richiesta('/api/modello-esse3?classe=a-k', { headers })).status, 503);
 });
 
 test('senza una classe valida ed esplicita non si accede a nessun registro', async () => {

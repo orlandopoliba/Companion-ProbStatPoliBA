@@ -1,7 +1,7 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { montaChiusura } from './docente-chiusura.mjs?v=9';
 import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
-import { montaEsse3 } from './docente-esse3.mjs';
+import { montaEsse3 } from './docente-esse3.mjs?v=15';
 import { montaPianoComune } from './docente-piano-comune.mjs?v=13';
 import { classi, leggiClasse } from './classi.mjs';
 import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=11';
