@@ -1,7 +1,8 @@
 import { classi } from './classi.mjs';
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { api } from './docente-pubblicazione.mjs?v=11';
-import { preparaPianoComune } from './pianificazione-comune.mjs';
+import { preparaPianoComune } from './pianificazione-comune.mjs?v=13';
+import { assegnazioni } from './pianificazione.mjs?v=9';
 import { riepilogaBozza } from './riepilogo-bozza.mjs';
 
 const $ = id => document.getElementById(id);
@@ -35,7 +36,7 @@ export async function montaPianoComune() {
     const etichetta = nodo('label', `Lezione per ${nome}`);
     etichetta.htmlFor = scelta.id;
     $('destinazioni-comuni').append(etichetta, scelta);
-    return { id, nome, corso, testo, sha, scelta };
+    return { id, nome, corso, testo, sha, scelta, valore: '', assegnate: assegnazioni(corso.lezioni), celle: [] };
   });
 
   const azioni = [];
@@ -45,32 +46,58 @@ export async function montaPianoComune() {
       const riga = nodo('div');
       riga.className = 'piano-voce-comune';
       const scelte = nodo('div');
-      scelte.className = 'piano-azioni-voce';
-      const spunte = [['aggiungi', 'Aggiungi'], ['rimuovi', 'Rimuovi']].map(([valore, testo]) => {
+      scelte.className = 'piano-classi-voce';
+      const celle = destinazioni.map(classe => {
         const spunta = nodo('input');
         spunta.type = 'checkbox';
-        spunta.id = `comune-${tipo}-${id}-${valore}`;
-        spunta.value = valore;
-        spunta.setAttribute('aria-label', `${testo} ${tipo}: ${titolo}`);
+        spunta.id = `comune-${tipo}-${id}-${classe.id}`;
+        spunta.setAttribute('aria-label', `${classe.nome}: ${titolo} (${tipo})`);
         const etichetta = nodo('label');
         etichetta.className = 'piano-argomento';
-        etichetta.append(spunta, nodo('span', testo));
+        const testo = nodo('span', classe.nome);
+        const dettaglio = nodo('small');
+        dettaglio.id = `${spunta.id}-stato`;
+        spunta.setAttribute('aria-describedby', dettaglio.id);
+        testo.append(dettaglio);
+        etichetta.append(spunta, testo);
         scelte.append(etichetta);
-        return spunta;
-      });
-      for (const spunta of spunte) spunta.addEventListener('change', () => {
-        if (spunta.checked) for (const altra of spunte) if (altra !== spunta) altra.checked = false;
+        const cella = { tipo, id, spunta, dettaglio, iniziale: false };
+        classe.celle.push(cella);
+        return cella;
       });
       riga.append(nodo('strong', titolo), scelte);
       $(contenitore).append(riga);
-      azioni.push({ tipo, id, titolo, riga, azione: () => spunte.find(spunta => spunta.checked)?.value });
+      azioni.push({ titolo, riga, celle });
     }
   }
-  $('filtro-piano-comune').addEventListener('input', evento => {
+  const modificata = ({ spunta, iniziale }) => !spunta.disabled && spunta.checked !== iniziale;
+  function mostraClasse(classe) {
+    const selezionata = classe.valore !== '';
+    const lezione = selezionata ? classe.corso.lezioni[classe.valore] : undefined;
+    for (const cella of classe.celle) {
+      const { tipo, id, spunta, dettaglio } = cella;
+      const origine = tipo === 'argomento' ? classe.assegnate.get(id) : undefined;
+      const richiami = tipo === 'richiamo' ? classe.corso.lezioni.filter(voce => voce !== lezione &&
+        voce.richiami?.some(argomento => argomento.id === id)) : [];
+      cella.iniziale = Boolean(lezione && (tipo === 'argomento' ? origine === lezione :
+        lezione.richiami?.some(voce => voce.id === id)));
+      spunta.checked = cella.iniziale;
+      spunta.disabled = !selezionata || origine?.stato === 'svolta';
+      const posizione = origine?.stato === 'svolta' ? `Già svolto · ${origine.titolo}` :
+        cella.iniziale ? 'In questa lezione' : origine ? `Previsto · ${origine.titolo}` : '';
+      const altrove = richiami.length ? `Richiamo in: ${richiami.map(({ titolo }) => titolo).join('; ')}` : '';
+      dettaglio.textContent = [posizione, altrove].filter(Boolean).join(' · ') ||
+        (selezionata ? 'Non in questa lezione' : 'Scegli una lezione');
+    }
+  }
+  const filtro = $('filtro-piano-comune');
+  function filtra() {
     const normalizza = testo => testo.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('it');
-    const filtro = normalizza(evento.target.value.trim());
-    for (const { titolo, azione, riga } of azioni) riga.hidden = !azione() && !normalizza(titolo).includes(filtro);
-  });
+    const query = normalizza(filtro.value.trim());
+    for (const { titolo, celle, riga } of azioni) riga.hidden = !celle.some(modificata) && !normalizza(titolo).includes(query);
+  }
+  for (const classe of destinazioni) mostraClasse(classe);
+  filtro.addEventListener('input', filtra);
 
   let richiesta;
   let inCorso = false;
@@ -83,8 +110,17 @@ export async function montaPianoComune() {
     else window.removeEventListener('beforeunload', avvisaUscita);
   });
   $('piano-comune').addEventListener('change', evento => {
-    if (!evento.target.matches('select, input[type="checkbox"]')) return;
-    sporca = azioni.some(({ azione }) => azione());
+    const classe = destinazioni.find(({ scelta }) => scelta === evento.target);
+    if (classe && classe.scelta.value !== classe.valore) {
+      if (classe.celle.some(modificata) && !window.confirm(`Cambiare lezione per ${classe.nome} e scartare le modifiche a quella destinazione?`)) {
+        classe.scelta.value = classe.valore;
+        return;
+      }
+      classe.valore = classe.scelta.value;
+      mostraClasse(classe);
+    } else if (!evento.target.matches('input[type="checkbox"]')) return;
+    sporca = destinazioni.some(({ celle }) => celle.some(modificata));
+    filtra();
     if (sporca) window.addEventListener('beforeunload', avvisaUscita);
     else window.removeEventListener('beforeunload', avvisaUscita);
     richiesta = undefined;
@@ -95,17 +131,18 @@ export async function montaPianoComune() {
     evento.preventDefault();
     if (inCorso || bloccata) return;
     try {
-      const operazioni = azioni.map(({ tipo, id, azione }) => ({ tipo, id, azione: azione() }))
-        .filter(({ azione }) => azione);
       const scelte = destinazioni.map(voce => {
-        const valore = voce.scelta.value;
+        const { valore, celle } = voce;
         if (!valore) throw new Error('Scegli una destinazione per entrambe le classi.');
         const indice = valore === 'nuova' ? 'nuova' : Number(valore);
-        return { ...voce, indice, piano: preparaPianoComune(voce.corso, indice, operazioni) };
+        const operazioni = celle.filter(modificata).map(({ tipo, id, spunta }) => ({
+          tipo, id, azione: spunta.checked ? 'aggiungi' : 'rimuovi',
+        }));
+        return { ...voce, indice, operazioni, piano: preparaPianoComune(voce.corso, indice, operazioni) };
       });
       richiesta = {
-        programma: programma.sha, operazioni,
-        destinazioni: Object.fromEntries(scelte.map(({ id, indice, sha }) => [id, { indice, sha }])),
+        programma: programma.sha,
+        destinazioni: Object.fromEntries(scelte.map(({ id, indice, sha, operazioni }) => [id, { indice, sha, operazioni }])),
       };
       const riepilogo = $('riepilogo-piano-comune');
       riepilogo.replaceChildren();

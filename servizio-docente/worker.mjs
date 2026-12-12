@@ -247,8 +247,9 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     try { body = JSON.parse(testo); }
     catch { throw new ErroreHTTP(400, 'Richiesta non valida.'); }
     const { programma, destinazioni, operazioni } = body ?? {};
+    const operazioniPerClasse = classi.map(({ id }) => destinazioni?.[id]?.operazioni ?? operazioni);
     if (!classi.every(({ id }) => typeof destinazioni?.[id]?.sha === 'string' && SHA.test(destinazioni[id].sha)) ||
-      typeof programma !== 'string' || !SHA.test(programma) || !Array.isArray(operazioni)) {
+      typeof programma !== 'string' || !SHA.test(programma) || !operazioniPerClasse.every(Array.isArray)) {
       throw new ErroreHTTP(400, 'Mancano le versioni iniziali del programma o dei registri.');
     }
     const foto = await fotografiaComune(env, token);
@@ -259,7 +260,7 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     try {
       tree = classi.flatMap(({ id, registro }, i) => {
         const corso = leggiCorso(foto.registri[i].testo, foto.programma.testo);
-        const { markdown } = preparaPianoComune(corso, destinazioni[id].indice, operazioni);
+        const { markdown } = preparaPianoComune(corso, destinazioni[id].indice, operazioniPerClasse[i]);
         return markdown === null ? [] : [{ path: `contenuti/${registro}`, mode: '100644', type: 'blob', content: markdown }];
       });
     } catch (errore) {

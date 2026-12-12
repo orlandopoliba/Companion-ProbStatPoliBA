@@ -241,6 +241,27 @@ test('il commit comune include solo i registri che cambiano', async () => {
   assert.deepEqual(JSON.parse(creazione.opzioni.body).tree.map(({ path }) => path), ['contenuti/lezioni-l-z.md']);
 });
 
+test('le spunte per classe inviano modifiche distinte e possono lasciare un registro invariato', async () => {
+  const prova = simula();
+  const { credenziale } = await prova.accesso();
+  const dati = {
+    programma: shaIniziale,
+    destinazioni: {
+      'a-k': { indice: 0, sha: shaIniziale, operazioni: [] },
+      'l-z': { indice: 0, sha: 'd'.repeat(40), operazioni: [
+        { tipo: 'argomento', id: 'media', azione: 'rimuovi' },
+        { tipo: 'argomento', id: 'mediana', azione: 'aggiungi' },
+      ] },
+    },
+  };
+  assert.equal((await prova.pubblicaComune(credenziale, dati)).status, 200);
+  const creazione = prova.chiamate.find(({ indirizzo }) => indirizzo.endsWith('/git/trees'));
+  const { tree } = JSON.parse(creazione.opzioni.body);
+  assert.deepEqual(tree.map(({ path }) => path), ['contenuti/lezioni-l-z.md']);
+  assert.match(tree[0].content, /\[Mediana\]/);
+  assert.doesNotMatch(tree[0].content, /\[Media\]/);
+});
+
 test('la pianificazione comune non aggiorna main con uno SHA superato o se il ramo avanza durante il commit', async () => {
   const prova = simula({ esitoRef: 422 });
   const { credenziale } = await prova.accesso();

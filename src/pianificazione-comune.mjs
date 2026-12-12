@@ -3,8 +3,8 @@ import { cambiaArgomentoPrevisto, cambiaRichiamo, nuovaLezione, scriviLezioni } 
 // Le operazioni sono modifiche puntuali, non una lista che sostituisce il piano esistente.
 export function preparaPianoComune(corso, indice, operazioni) {
   const { programma, titoloChecklist } = corso;
-  if (!Array.isArray(operazioni) || !operazioni.length || operazioni.length > programma.size * 2) {
-    throw new Error('Scegli almeno una modifica alla pianificazione.');
+  if (!Array.isArray(operazioni) || operazioni.length > programma.size * 2) {
+    throw new Error('Elenco delle modifiche non valido.');
   }
   const lezioni = corso.lezioni.map(lezione => ({ ...lezione }));
   const nuova = indice === 'nuova';

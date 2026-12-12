@@ -82,8 +82,9 @@ button {
 .piano-argomento input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .piano-argomento small { display: block; color: var(--muted); }
 .piano-voce-comune { padding-block-start: 0.6rem; border-top: 1px solid var(--border); }
-.piano-azioni-voce { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
-.piano-azioni-voce .piano-argomento { align-items: center; border: 0; cursor: pointer; }
+.piano-classi-voce { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.45rem; }
+.piano-classi-voce .piano-argomento { align-items: start; border: 0; cursor: pointer; }
+.piano-classi-voce label:has(input:disabled) { cursor: default; }
 .azioni-docente { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 #avviso-spoiler, #dialogo-pubblicazione {
   width: min(100% - 2rem, 26rem);

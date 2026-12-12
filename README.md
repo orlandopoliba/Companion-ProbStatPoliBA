@@ -38,7 +38,7 @@ Apri l’[area docente autenticata](https://companion-probstat-docente.gianluca-
 
 **Prova senza pubblicare:** scegli L-Z, apri **Chiudi lezione** e togli la spunta a «Frequenza relativa». Chiudi la lezione di prova e controlla che l’argomento sia rinviato alla Lezione 3 e non compaia nella copia per Esse3. Da una qualunque delle due schede premi **Pubblica su GitHub** per vedere il riepilogo di tutte le lezioni toccate. Il commit della sola checklist su `main` parte soltanto con **Conferma e pubblica**. Puoi usare **Indietro** e ricaricare per scartare la bozza.
 
-**Pianifica per entrambe:** scegli una lezione prevista o **Nuova lezione in coda** per A-K e L-Z. Per ogni argomento o richiamo spunta **Aggiungi** oppure **Rimuovi**. Senza spunta la voce resta invariata. Apri **Vedi anteprima per classe** per verificare le due destinazioni, gli spostamenti e gli argomenti già svolti che verranno ignorati. Solo **Conferma e pubblica su GitHub** aggiorna i registri, con un unico commit. I due piani rimangono indipendenti.
+**Pianifica per entrambe:** scegli una lezione prevista o **Nuova lezione in coda** per A-K e L-Z. Ogni argomento o richiamo ha una spunta per **A-K** e una per **L-Z**. Sono preselezionate le voci già presenti nelle due lezioni scelte. L’elenco indica anche dove è previsto o già svolto ogni argomento; cambiando una spunta modifichi solo la classe relativa. Apri **Vedi anteprima per classe** per verificare le due destinazioni, gli spostamenti e gli argomenti già svolti che verranno ignorati. Solo **Conferma e pubblica su GitHub** aggiorna i registri, con un unico commit. I due piani rimangono indipendenti.
 
 Per configurazione e deploy del Worker, vedi [servizio-docente/README.md](servizio-docente/README.md).
 
