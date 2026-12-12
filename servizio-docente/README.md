@@ -1,6 +1,6 @@
 # Pubblicazione autenticata — area docente
 
-L’app studenti resta su GitHub Pages. L’area autenticata usa un **indirizzo separato** su Cloudflare Workers (`/docente/`), così pagina docente, sessione e API sono sulla stessa origine. Il vecchio indirizzo `/docente/` su GitHub Pages rimanda al Worker. L’interfaccia è divisa in **Accedi**, **Chiudi lezione** e **Gestisci**. Le ultime due schede condividono una bozza e mostrano lo stesso riepilogo prima del commit. Il Markdown resta copiabile da **Confronta o copia il Markdown**.
+L’app studenti resta su GitHub Pages. L’area autenticata usa un **indirizzo separato** su Cloudflare Workers (`/docente/`), così pagina docente, sessione e API sono sulla stessa origine. Il vecchio indirizzo `/docente/` su GitHub Pages rimanda al Worker. L’interfaccia è divisa in **Accedi**, **Chiudi lezione** e **Gestisci**. Le ultime due schede condividono una bozza per la classe attiva (A-K o L-Z) e mostrano lo stesso riepilogo prima del commit. Il Markdown resta copiabile da **Confronta o copia il Markdown**.
 
 ## Prima prova locale, senza credenziali
 
@@ -40,5 +40,5 @@ Per una prova end-to-end che non tocchi il sito ufficiale, usa una GitHub App in
 
 - L’accesso usa il flusso di autorizzazione della GitHub App con `state` e PKCE; il Worker controlla l’ID numerico dell’account. Una sessione dura al massimo un’ora e si può chiudere con **Esci**.
 - Il cookie di sessione contiene solo un identificatore casuale (`Secure`, `HttpOnly`, `SameSite=Lax`). Il token GitHub viene conservato soltanto in D1 lato servizio. Il Worker verifica la sessione e l’origine delle richieste di modifica.
-- L’API valida il Markdown contro il programma attuale e scrive solo `contenuti/lezioni.md` su `main`. Repository, percorso e branch non sono parametri della richiesta. Se il file è cambiato dal caricamento della bozza, GitHub e il servizio rifiutano l’aggiornamento: copia la bozza, ricarica e verifica le differenze prima di riprovare.
-- Il permesso **Contents** della GitHub App vale per il repository installato; il limite al singolo file è imposto dal Worker. Il calendario degli esami resta modificabile soltanto dall’editor di GitHub.
+- L’API valida il Markdown contro il programma attuale e scrive su `main` unicamente il registro della classe richiesta. L’API accetta solo `a-k` e `l-z` come classe; repository, percorso e branch non sono parametri della richiesta. Se il file è cambiato dal caricamento della bozza, GitHub e il servizio rifiutano l’aggiornamento: copia la bozza, ricarica e verifica le differenze prima di riprovare.
+- Il permesso **Contents** della GitHub App vale per il repository installato; il limite ai due file dei registri è imposto dal Worker. Il calendario degli esami resta modificabile soltanto dall’editor di GitHub.

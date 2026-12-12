@@ -1,7 +1,8 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { montaChiusura } from './docente-chiusura.mjs?v=9';
 import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
-import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=8';
+import { classi, leggiClasse } from './classi.mjs';
+import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=10';
 import { scriviLezioni } from './pianificazione.mjs?v=9';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
@@ -84,10 +85,33 @@ function mostraVista(focalizza = false) {
   }
 }
 
+function mostraClassi(classe) {
+  const selettore = document.querySelector('#classi-docente');
+  const elenco = selettore.querySelector('nav');
+  for (const { id, nome } of classi) {
+    const voce = document.createElement('a');
+    voce.href = `?classe=${id}`;
+    voce.textContent = nome;
+    if (id === classe?.id) voce.setAttribute('aria-current', 'page');
+    elenco.append(voce);
+  }
+  selettore.hidden = false;
+  if (!classe) return;
+  document.querySelector('#classe-docente-attiva').textContent = `Classe ${classe.nome}`;
+  document.querySelector('#titolo-pubblicazione').textContent = `Riepilogo prima di pubblicare · ${classe.nome}`;
+  const correzione = document.querySelector('#correggi-registro');
+  correzione.href = `https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/${classe.registro}`;
+  correzione.textContent = `Correggi il registro ${classe.nome}`;
+  document.title = `Area docente · ${classe.nome} · Probabilità e Statistica`;
+}
+
 async function avvia() {
   try {
-    const pubblicazione = await preparaPubblicazione();
+    const classe = leggiClasse(location.search);
+    const pubblicazione = await preparaPubblicazione(classe);
     if (!pubblicazione) return;
+    mostraClassi(classe);
+    if (!classe) return;
     const corso = leggiCorso(pubblicazione.lezioni, pubblicazione.programma);
     lezioni = corso.lezioni;
     function aggiornaBozza() {

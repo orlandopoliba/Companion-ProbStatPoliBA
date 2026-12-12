@@ -15,7 +15,7 @@ async function api(percorso, dati) {
   return risultato;
 }
 
-export async function preparaPubblicazione() {
+export async function preparaPubblicazione(classe) {
   const stato = $('stato-accesso-docente');
   const accedi = $('accedi-docente');
   const esci = $('esci-docente');
@@ -27,10 +27,12 @@ export async function preparaPubblicazione() {
   const indietro = $('annulla-pubblicazione');
   const apri = [...document.querySelectorAll('[data-apri-pubblicazione]')];
   const statiBozza = [...document.querySelectorAll('[data-stato-bozza]')];
+  const query = classe ? `?classe=${classe.id}` : '';
   let bozza;
 
   try {
-    bozza = await api('bozza');
+    if (classe) bozza = await api(`bozza${query}`);
+    else await api('sessione');
   } catch (errore) {
     const motivo = new URLSearchParams(location.search).get('accesso');
     const messaggi = new Map([
@@ -51,7 +53,10 @@ export async function preparaPubblicazione() {
   let impedimento = '';
   let erroreBozza = '';
 
+  const avvisaUscita = evento => { evento.preventDefault(); evento.returnValue = ''; };
   function aggiornaPulsanti() {
+    if (inCorso || modifiche.length || erroreBozza) window.addEventListener('beforeunload', avvisaUscita);
+    else window.removeEventListener('beforeunload', avvisaUscita);
     for (const pulsante of apri) pulsante.disabled = inCorso || !modifiche.length || Boolean(erroreBozza);
     conferma.disabled = inCorso || Boolean(impedimento || erroreBozza) || !modifiche.length;
     indietro.disabled = inCorso;
@@ -78,6 +83,29 @@ export async function preparaPubblicazione() {
     }
   }
 
+  esci.addEventListener('click', async () => {
+    if ((modifiche.length || erroreBozza) && !window.confirm('Uscire e scartare la bozza non pubblicata?')) return;
+    esci.disabled = true;
+    try {
+      await api('esci', {});
+      window.removeEventListener('beforeunload', avvisaUscita);
+      location.assign('/docente/');
+    } catch (errore) {
+      stato.textContent = errore.message;
+      esci.disabled = false;
+    }
+  });
+  if (!classe) return {};
+
+  $('classi-docente').addEventListener('click', evento => {
+    if (!evento.target.closest('a') || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    if (inCorso || ((modifiche.length || erroreBozza) && !window.confirm('Cambiare classe e scartare la bozza non pubblicata?'))) {
+      evento.preventDefault();
+      return;
+    }
+    window.removeEventListener('beforeunload', avvisaUscita);
+  });
+
   for (const pulsante of apri) pulsante.addEventListener('click', () => {
     mostraRiepilogo();
     originale.value = bozza.lezioni;
@@ -100,17 +128,6 @@ export async function preparaPubblicazione() {
       esito.textContent = 'Copia automatica non disponibile. Copia manualmente il testo selezionato.';
     }
   });
-  esci.addEventListener('click', async () => {
-    if ((modifiche.length || erroreBozza) && !window.confirm('Uscire e scartare la bozza non pubblicata?')) return;
-    esci.disabled = true;
-    try {
-      await api('esci', {});
-      location.assign('/docente/');
-    } catch (errore) {
-      stato.textContent = errore.message;
-      esci.disabled = false;
-    }
-  });
   conferma.addEventListener('click', async () => {
     if (conferma.disabled) return;
     const daPubblicare = markdown;
@@ -118,7 +135,7 @@ export async function preparaPubblicazione() {
     esito.textContent = 'Pubblicazione in corso…';
     aggiornaPulsanti();
     try {
-      const risultato = await api('pubblica', { markdown: daPubblicare, sha: bozza.sha });
+      const risultato = await api(`pubblica${query}`, { markdown: daPubblicare, sha: bozza.sha });
       bozza.sha = risultato.sha;
       bozza.lezioni = daPubblicare;
       modifiche = [];

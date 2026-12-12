@@ -15,8 +15,10 @@ const datiFile = (testo, sha) => Response.json({ content: btoa(testo), encoding:
 function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = {}) {
   const sessioni = new Map();
   const chiamate = [];
-  let sha = shaIniziale;
-  let versione = markdownIniziale;
+  const registri = new Map([
+    ['a-k', { sha: shaIniziale, versione: markdownIniziale }],
+    ['l-z', { sha: 'd'.repeat(40), versione: `# Lezioni L-Z\n\n${markdownIniziale}` }],
+  ]);
   let tempo = 1700000000000;
   const env = {
     ORIGINE_DOCENTE: origine, GITHUB_REPOSITORY: 'orlandopoliba/Companion-ProbStatPoliBA', GITHUB_DOCENTE_ID: '79985574',
@@ -56,16 +58,18 @@ function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = 
     }
     assert.equal(opzioni.headers.Authorization, `Bearer ${token}`);
     if (indirizzo === 'https://api.github.com/user') return Response.json({ id: utente });
-    if (indirizzo === `${api}contenuti/lezioni.md?ref=main`) return datiFile(versione, sha);
     if (indirizzo === `${api}contenuti/programma.md?ref=main`) return datiFile('- [Media](schede/media.md)\n', shaIniziale);
-    if (indirizzo === `${api}contenuti/lezioni.md` && opzioni.method === 'PUT') {
+    for (const [id, registro] of registri) {
+      const file = `${api}contenuti/lezioni-${id}.md`;
+      if (indirizzo === `${file}?ref=main`) return datiFile(registro.versione, registro.sha);
+      if (indirizzo !== file || opzioni.method !== 'PUT') continue;
       if (scrittura !== 200) return new Response(null, { status: scrittura });
       const body = JSON.parse(opzioni.body);
       assert.equal(body.branch, 'main');
-      assert.equal(body.sha, sha);
-      sha = shaNuova;
-      versione = Buffer.from(body.content, 'base64').toString('utf8');
-      return Response.json({ commit: { sha: commit }, content: { sha } });
+      assert.equal(body.sha, registro.sha);
+      registro.sha = shaNuova;
+      registro.versione = Buffer.from(body.content, 'base64').toString('utf8');
+      return Response.json({ commit: { sha: commit }, content: { sha: registro.sha } });
     }
     assert.fail(`Chiamata inattesa: ${indirizzo}`);
   }
@@ -84,10 +88,10 @@ function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = 
     const cookieSessione = callback.headers.getSetCookie().find(c => c.startsWith('__Host-companion-docente='));
     return { callback, cookieSessione, credenziale: cookieSessione?.split(';')[0] };
   }
-  const pubblica = (credenziale, dati, da = origine) => richiesta('/api/pubblica', {
+  const pubblica = (credenziale, dati, da = origine, query = '?classe=a-k') => richiesta(`/api/pubblica${query}`, {
     method: 'POST', headers: { Cookie: credenziale, Origin: da, 'Content-Type': 'application/json' }, body: JSON.stringify(dati),
   });
-  return { richiesta, accesso, pubblica, chiamate, sessioni, scadi() { tempo += 3_600_001; }, cambiaSha() { sha = shaNuova; } };
+  return { richiesta, accesso, pubblica, chiamate, sessioni, scadi() { tempo += 3_600_001; }, cambiaSha() { registri.get('a-k').sha = shaNuova; } };
 }
 
 test('l’account del docente può accedere e pubblicare soltanto la checklist su main', async () => {
@@ -99,7 +103,9 @@ test('l’account del docente può accedere e pubblicare soltanto la checklist s
   assert.equal(prova.sessioni.size, 1);
   assert.ok(!prova.sessioni.has(credenziale.split('=')[1]));
 
-  const risposta = await prova.richiesta('/api/bozza', { headers: { Cookie: credenziale } });
+  const headers = { Cookie: credenziale };
+  assert.equal((await prova.richiesta('/api/sessione', { headers })).status, 200);
+  const risposta = await prova.richiesta('/api/bozza?classe=a-k', { headers });
   assert.equal(risposta.headers.get('Cache-Control'), 'no-store');
   const testo = await risposta.text();
   assert.doesNotMatch(testo, new RegExp(token));
@@ -111,8 +117,25 @@ test('l’account del docente può accedere e pubblicare soltanto la checklist s
   assert.equal(aggiornata.status, 200);
   assert.deepEqual(await aggiornata.json(), { commit, sha: shaNuova, url: `https://github.com/orlandopoliba/Companion-ProbStatPoliBA/commit/${commit}` });
   const [commitFatto] = prova.chiamate.filter(({ opzioni }) => opzioni.method === 'PUT');
-  assert.equal(commitFatto.indirizzo, `${api}contenuti/lezioni.md`);
+  assert.equal(commitFatto.indirizzo, `${api}contenuti/lezioni-a-k.md`);
   assert.equal(Buffer.from(JSON.parse(commitFatto.opzioni.body).content, 'base64').toString(), markdownNuovo);
+  const lz = await (await prova.richiesta('/api/bozza?classe=l-z', { headers })).json();
+  assert.match(lz.lezioni, /prevista/);
+  assert.notEqual(lz.sha, shaIniziale);
+  assert.equal((await prova.pubblica(credenziale, { markdown: markdownNuovo, sha: shaNuova }, origine, '?classe=l-z')).status, 409);
+  assert.equal((await prova.pubblica(credenziale, { markdown: markdownNuovo, sha: lz.sha }, origine, '?classe=l-z')).status, 200);
+  assert.equal(prova.chiamate.filter(({ opzioni }) => opzioni.method === 'PUT').at(-1).indirizzo, `${api}contenuti/lezioni-l-z.md`);
+});
+
+test('senza una classe valida ed esplicita non si accede a nessun registro', async () => {
+  const prova = simula();
+  const { credenziale } = await prova.accesso();
+  const chiamateLogin = prova.chiamate.length;
+  for (const query of ['', '?classe=altro', '?classe=a-k&classe=l-z']) {
+    assert.equal((await prova.richiesta(`/api/bozza${query}`, { headers: { Cookie: credenziale } })).status, 400);
+    assert.equal((await prova.pubblica(credenziale, { markdown: markdownNuovo, sha: shaIniziale }, origine, query)).status, 400);
+  }
+  assert.equal(prova.chiamate.length, chiamateLogin);
 });
 
 test('uno stato OAuth errato e un account non autorizzato non creano sessioni', async () => {

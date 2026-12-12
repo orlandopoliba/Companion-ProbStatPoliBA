@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const radice = new URL('../', import.meta.url);
 const build = new URL('.docente-build/', radice);
 const file = [
-  'styles.css', 'src/chiusura.mjs', 'src/contenuti.mjs', 'src/date.mjs',
+  'styles.css', 'src/chiusura.mjs', 'src/classi.mjs', 'src/contenuti.mjs', 'src/date.mjs',
   'src/docente.mjs', 'src/docente-chiusura.mjs', 'src/docente-pianificazione.mjs',
   'src/docente-pubblicazione.mjs', 'src/pianificazione.mjs', 'src/registro.mjs', 'src/riepilogo-bozza.mjs',
 ];

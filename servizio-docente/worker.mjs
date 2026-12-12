@@ -1,8 +1,13 @@
 import { leggiCorso } from '../src/contenuti.mjs';
+import { leggiClasse } from '../src/classi.mjs';
 
 const GITHUB = 'https://github.com';
 const API = 'https://api.github.com';
-const FILE_LEZIONI = 'contenuti/lezioni.md';
+function classeRichiesta(url) {
+  const classe = leggiClasse(url.search);
+  if (!classe) throw new ErroreHTTP(400, 'Scegli una classe: A-K o L-Z.');
+  return classe;
+}
 const FILE_PROGRAMMA = 'contenuti/programma.md';
 const RAMO = 'main';
 const COOKIE_LOGIN = '__Host-companion-oauth';
@@ -165,7 +170,8 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     return { chiave, token: riga.token };
   }
 
-  async function pubblica(richiesta, env, token) {
+  async function pubblica(richiesta, env, token, classe) {
+    const file = `contenuti/${classe.registro}`;
     if (!richiesta.headers.get('Content-Type')?.startsWith('application/json')) {
       throw new ErroreHTTP(415, 'Invia la bozza come JSON.');
     }
@@ -181,7 +187,7 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     if (bytes.length > LIMITE_FILE) throw new ErroreHTTP(413, 'Bozza troppo grande.');
 
     const [attuale, programma] = await Promise.all([
-      leggiFile(env, token, FILE_LEZIONI), leggiFile(env, token, FILE_PROGRAMMA),
+      leggiFile(env, token, file), leggiFile(env, token, FILE_PROGRAMMA),
     ]);
     const conflitto = 'La checklist è cambiata su GitHub. Copia la bozza per non perderla, ricarica e verifica le modifiche.';
     if (attuale.sha !== sha) throw new ErroreHTTP(409, conflitto);
@@ -189,9 +195,9 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     try { leggiCorso(markdown, programma.testo); }
     catch (errore) { throw new ErroreHTTP(422, `Checklist non valida: ${errore.message}`); }
 
-    const risposta = await richiestaGitHub(percorsoFile(env, FILE_LEZIONI), token, {
+    const risposta = await richiestaGitHub(percorsoFile(env, file), token, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Aggiorna la checklist delle lezioni', content: base64(bytes), sha, branch: RAMO }),
+      body: JSON.stringify({ message: `Aggiorna il registro ${classe.nome}`, content: base64(bytes), sha, branch: RAMO }),
     });
     if (risposta.status === 409) throw new ErroreHTTP(409, conflitto);
     if (risposta.status === 401) throw new ErroreHTTP(401, 'Accedi di nuovo con GitHub.');
@@ -224,16 +230,21 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
       }
       return json({ ok: true }, 200, { 'Set-Cookie': cookie(COOKIE_SESSIONE, '', 0) });
     }
+    if (pathname === '/api/sessione' && richiesta.method === 'GET') {
+      await sessione(richiesta, env);
+      return json({ ok: true });
+    }
     if (pathname === '/api/bozza' && richiesta.method === 'GET') {
       const { token } = await sessione(richiesta, env);
+      const classe = classeRichiesta(url);
       const [lezioni, programma] = await Promise.all([
-        leggiFile(env, token, FILE_LEZIONI), leggiFile(env, token, FILE_PROGRAMMA),
+        leggiFile(env, token, `contenuti/${classe.registro}`), leggiFile(env, token, FILE_PROGRAMMA),
       ]);
       return json({ lezioni: lezioni.testo, programma: programma.testo, sha: lezioni.sha });
     }
     if (pathname === '/api/pubblica' && richiesta.method === 'POST') {
       const { token } = await sessione(richiesta, env);
-      return pubblica(richiesta, env, token);
+      return pubblica(richiesta, env, token, classeRichiesta(url));
     }
     throw new ErroreHTTP(404, 'Funzione non disponibile.');
   }

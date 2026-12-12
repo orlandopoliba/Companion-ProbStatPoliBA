@@ -14,7 +14,7 @@ Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deplo
 
 Il [link generico](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/) chiede sempre la classe. I link diretti [A-K](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/?classe=a-k) e [L-Z](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/?classe=l-z) aprono la home della rispettiva classe; **Cambia classe** torna alla scelta. Il blocco esami vale su tutti e tre i link.
 
-I registri studenti sono `contenuti/lezioni-a-k.md` e `contenuti/lezioni-l-z.md`. Partono vuoti. Per una prova con avanzamenti diversi, usa un deploy di prova: segna una lezione `svolta` solo in A-K e inserisci una lezione successiva di esempio. Verifica che il ripasso e il glossario guidato seguano quel piano, mentre il registro di L-Z rimane vuoto.
+I registri studenti sono `contenuti/lezioni-a-k.md` e `contenuti/lezioni-l-z.md`. Per il collaudo ci sono due lezioni svolte in A-K e una in L-Z, con date diverse. Confronta il **Registro** e il glossario guidato: le frequenze compaiono solo in A-K.
 
 ### Prova della modalità sbloccata
 
@@ -28,7 +28,7 @@ Con almeno una lezione svolta nel registro di prova della classe, apri **Registr
 
 ## Area docente
 
-Durante la prima tappa della migrazione il Worker continua a leggere e pubblicare `contenuti/lezioni.md`. Le sue modifiche non alimentano ancora i due registri studenti; la scelta della classe nell’area docente arriverà alla tappa 2.
+Dopo l’accesso scegli **A-K** o **L-Z**. La classe attiva è indicata sopra le schede e nel riepilogo di pubblicazione. Passando a un’altra classe si apre una nuova pagina: pubblica prima la bozza se vuoi conservarla. Ogni commit aggiorna solo il registro della classe attiva, che gli studenti vedono dopo il deploy di Pages. La vecchia checklist non è più usata.
 
 Apri l’[area docente autenticata](https://companion-probstat-docente.gianluca-orlando.workers.dev/docente/). Il vecchio indirizzo `/docente/` su GitHub Pages rimanda qui; non esiste un secondo editor.
 
@@ -36,7 +36,7 @@ Apri l’[area docente autenticata](https://companion-probstat-docente.gianluca-
 - **Chiudi lezione:** indica la data effettiva di svolgimento (oggi è già selezionato, ma puoi cambiarla), poi rivedi e conferma gli argomenti svolti della prossima lezione. I rinviati passano alla successiva; se manca, creala in **Gestisci**. Qui trovi anche **Copia per Esse3**, che preseleziona la lezione appena chiusa, ma permette di scegliere qualsiasi lezione svolta.
 - **Gestisci:** crea una lezione o scegline una prevista da modificare. Puoi impostare argomenti e richiami; la data si indica solo alla chiusura. Lo spostamento da un’altra lezione prevista chiede conferma. Da qui puoi anche aprire l’editor di GitHub per correggere lezioni svolte o aggiornare il calendario degli esami.
 
-**Prova senza pubblicare:** crea una lezione in **Gestisci**, poi chiudi la prossima in **Chiudi lezione** con un rinvio. Da una qualunque delle due schede premi **Pubblica su GitHub** per vedere il riepilogo di tutte le lezioni toccate. Il commit della sola checklist su `main` parte soltanto con **Conferma e pubblica**. Puoi usare **Indietro** e ricaricare per scartare la bozza.
+**Prova senza pubblicare:** scegli L-Z, apri **Chiudi lezione** e togli la spunta a «Frequenza relativa». Chiudi la lezione di prova e controlla che l’argomento sia rinviato alla Lezione 3 e non compaia nella copia per Esse3. Da una qualunque delle due schede premi **Pubblica su GitHub** per vedere il riepilogo di tutte le lezioni toccate. Il commit della sola checklist su `main` parte soltanto con **Conferma e pubblica**. Puoi usare **Indietro** e ricaricare per scartare la bozza.
 
 Per configurazione e deploy del Worker, vedi [servizio-docente/README.md](servizio-docente/README.md).
 
@@ -64,7 +64,7 @@ Il controllo usa l’orologio del dispositivo e riguarda solo l’interfaccia: i
 ## Aggiornare i contenuti
 
 - **[`contenuti/programma.md`](contenuti/programma.md):** elenco fisso degli argomenti, nell’ordine del corso. Usa `- [Titolo](schede/id.md)` se esiste una scheda; altrimenti usa `- Titolo <!-- id: id-stabile -->`, come per «Concetti di base della statistica descrittiva». Entrambi i tipi si possono pianificare e copiare per Esse3. Solo le voci con scheda alimentano il glossario, il grafo e la scelta dei richiami.
-- **Checklist Markdown** (`lezioni-a-k.md`, `lezioni-l-z.md` e, fino alla tappa 2, `lezioni.md` per il Worker): intestazione del tipo `## Lezione 4 | prevista` oppure `## Lezione 4 | svolta | 2027-03-15`. La data di svolgimento si salva alla chiusura; le lezioni già nel file restano leggibili anche se hanno date nel vecchio formato o se non ne hanno. La prima `prevista` nel file è la prossima, indipendentemente dalle date. A fine lezione, lascia nella lista solo gli argomenti effettivamente svolti prima di segnare la lezione come `svolta`; sposta quelli rinviati nella lezione successiva.
+- **Checklist Markdown** (`lezioni-a-k.md` e `lezioni-l-z.md`): intestazione del tipo `## Lezione 4 | prevista` oppure `## Lezione 4 | svolta | 2027-03-15`. La data di svolgimento si salva alla chiusura; le lezioni già nel file restano leggibili anche se hanno date nel vecchio formato o se non ne hanno. La prima `prevista` nel file è la prossima, indipendentemente dalle date. A fine lezione, lascia nella lista solo gli argomenti effettivamente svolti prima di segnare la lezione come `svolta`; sposta quelli rinviati nella lezione successiva.
 - **Richiami manuali:** per una lezione puoi separare `### Argomenti` (la lista da copiare in Esse3) e `### Richiami per la lezione` (i link da mostrare nella home). La lista manuale sostituisce quella automatica e conserva l’ordine e i titoli scelti; le schede non ancora trattate restano nascoste. Senza link manuali, l’app usa i prerequisiti automatici.
 - **[`contenuti/schede/`](contenuti/schede/):** una scheda per argomento, con titolo `#`, spiegazione in testo semplice e sezioni facoltative `## Formula` e `## Prerequisiti`. Elenca solo i prerequisiti diretti come link relativi ai file delle altre schede. Il nome del file è il riferimento stabile: tienilo invariato se cambi il titolo. Se cambi anche il titolo in checklist, sarà quello nuovo ad apparire negli elenchi e nel testo da copiare in Esse3.
 - Usa la struttura degli esempi: l’app legge solo quel sottoinsieme di Markdown. Sotto `## Formula` inserisci un blocco LaTeX delimitato da `$$`, come nella [scheda della frequenza assoluta](contenuti/schede/frequenza-assoluta.md). L’app lo impagina con KaTeX 0.19.1, incluso in `vendor/katex/` con la sua licenza MIT: non servono CDN o richieste a servizi esterni. Nelle spiegazioni puoi usare Markdown inline (`**grassetto**`, `*corsivo*`, codice tra backtick e link) e LaTeX nel testo con `$...$`, per esempio `La **frequenza assoluta** $f_j$ conta le occorrenze di $v_j$.` Il Markdown inline è impaginato da markdown-it 15.0.3, incluso in `vendor/markdown-it/` con la licenza MIT. Non incollare comandi da preambolo, figure o ambienti dell’intero documento LaTeX.

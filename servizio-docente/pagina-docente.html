@@ -7,12 +7,16 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente · Probabilità e Statistica</title>
   <link rel="stylesheet" href="../styles.css?v=8">
-  <script type="module" src="../src/docente.mjs?v=9"></script>
+  <script type="module" src="../src/docente.mjs?v=10"></script>
 </head>
 <body>
   <header class="site-header shell">
     <a href="../">← App studenti</a>
     <span>Probabilità e Statistica · Politecnico di Bari</span>
+    <div id="classi-docente" hidden>
+      <p id="classe-docente-attiva">Scegli la classe prima di lavorare sul registro.</p>
+      <nav aria-label="Scegli la classe"></nav>
+    </div>
     <nav aria-label="Sezioni dell’area docente" id="menu-docente">
       <a href="#accedi" aria-current="page">Accedi</a>
       <a href="#chiudi" hidden>Chiudi lezione</a>
@@ -91,7 +95,7 @@
       <details class="piano-lista">
         <summary>Editor di GitHub</summary>
         <ul>
-          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni.md">Correggi la checklist</a></li>
+          <li><a id="correggi-registro">Correggi il registro</a></li>
           <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
         </ul>
       </details>
@@ -100,7 +104,7 @@
 
   <dialog id="dialogo-pubblicazione" aria-labelledby="titolo-pubblicazione">
     <h2 id="titolo-pubblicazione">Riepilogo prima di pubblicare</h2>
-    <p>Il commit su <code>main</code> include tutte le modifiche della bozza, da entrambe le schede.</p>
+    <p>Il commit su <code>main</code> include tutte le modifiche della bozza da entrambe le schede, solo per la classe attiva.</p>
     <ul id="riepilogo-bozza"></ul>
     <details class="piano-lista" id="dettagli-markdown">
       <summary>Confronta o copia il Markdown</summary>
