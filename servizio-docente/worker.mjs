@@ -1,5 +1,6 @@
 import { leggiCorso } from '../src/contenuti.mjs';
-import { leggiClasse } from '../src/classi.mjs';
+import { classi, leggiClasse } from '../src/classi.mjs';
+import { preparaPianoComune } from '../src/pianificazione-comune.mjs';
 
 const GITHUB = 'https://github.com';
 const API = 'https://api.github.com';
@@ -93,8 +94,8 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     return `/repos/${env.GITHUB_REPOSITORY}/contents/${file}`;
   }
 
-  async function leggiFile(env, token, file) {
-    const risposta = await richiestaGitHub(`${percorsoFile(env, file)}?ref=${RAMO}`, token);
+  async function leggiFile(env, token, file, ref = RAMO) {
+    const risposta = await richiestaGitHub(`${percorsoFile(env, file)}?ref=${ref}`, token);
     if (risposta.status === 401) throw new ErroreHTTP(401, 'Accedi di nuovo con GitHub.');
     if (!risposta.ok) throw new ErroreHTTP(502, `GitHub non ha restituito ${file} (HTTP ${risposta.status}).`);
     const dati = await risposta.json();
@@ -210,6 +211,74 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     return json({ commit, sha: dati.content.sha, url: `${GITHUB}/${env.GITHUB_REPOSITORY}/commit/${commit}` });
   }
 
+  async function git(env, token, path, method = 'GET', body) {
+    const risposta = await richiestaGitHub(`/repos/${env.GITHUB_REPOSITORY}/git/${path}`, token, {
+      method,
+      ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    });
+    if (risposta.status === 401) throw new ErroreHTTP(401, 'Accedi di nuovo con GitHub.');
+    if (method === 'PATCH' && [409, 422].includes(risposta.status)) {
+      throw new ErroreHTTP(409, 'GitHub ha rifiutato l’aggiornamento. Verifica lo stato di main e ricarica prima di riprovare.');
+    }
+    if (!risposta.ok) throw new ErroreHTTP(502, `Operazione GitHub non riuscita (HTTP ${risposta.status}).`);
+    return risposta.json();
+  }
+
+  function verificaSha(valore) {
+    if (typeof valore !== 'string' || !SHA.test(valore)) throw new ErroreHTTP(502, 'Versione inattesa restituita da GitHub.');
+    return valore;
+  }
+
+  async function fotografiaComune(env, token) {
+    const ramo = await git(env, token, `ref/heads/${RAMO}`);
+    const head = verificaSha(ramo.object?.sha);
+    const [programma, ...registri] = await Promise.all([
+      leggiFile(env, token, FILE_PROGRAMMA, head),
+      ...classi.map(({ registro }) => leggiFile(env, token, `contenuti/${registro}`, head)),
+    ]);
+    return { head, programma, registri };
+  }
+
+  async function pubblicaComune(richiesta, env, token) {
+    if (!richiesta.headers.get('Content-Type')?.startsWith('application/json')) throw new ErroreHTTP(415, 'Invia le modifiche come JSON.');
+    const testo = await richiesta.text();
+    if (testo.length > LIMITE_FILE) throw new ErroreHTTP(413, 'Richiesta troppo grande.');
+    let body;
+    try { body = JSON.parse(testo); }
+    catch { throw new ErroreHTTP(400, 'Richiesta non valida.'); }
+    const { programma, destinazioni, operazioni } = body ?? {};
+    if (!classi.every(({ id }) => typeof destinazioni?.[id]?.sha === 'string' && SHA.test(destinazioni[id].sha)) ||
+      typeof programma !== 'string' || !SHA.test(programma) || !Array.isArray(operazioni)) {
+      throw new ErroreHTTP(400, 'Mancano le versioni iniziali del programma o dei registri.');
+    }
+    const foto = await fotografiaComune(env, token);
+    if (foto.programma.sha !== programma || classi.some(({ id }, i) => foto.registri[i].sha !== destinazioni[id].sha)) {
+      throw new ErroreHTTP(409, 'Un registro o il programma è cambiato. Ricarica e controlla le destinazioni prima di riprovare.');
+    }
+    let tree;
+    try {
+      tree = classi.flatMap(({ id, registro }, i) => {
+        const corso = leggiCorso(foto.registri[i].testo, foto.programma.testo);
+        const { markdown } = preparaPianoComune(corso, destinazioni[id].indice, operazioni);
+        return markdown === null ? [] : [{ path: `contenuti/${registro}`, mode: '100644', type: 'blob', content: markdown }];
+      });
+    } catch (errore) {
+      throw new ErroreHTTP(422, errore.message);
+    }
+    if (!tree.length) throw new ErroreHTTP(400, 'Non ci sono modifiche da pubblicare.');
+    if (tree.some(voce => UTF8.encode(voce.content).length > LIMITE_FILE)) throw new ErroreHTTP(413, 'Registro troppo grande.');
+
+    const base = await git(env, token, `commits/${foto.head}`);
+    const albero = await git(env, token, 'trees', 'POST', { base_tree: verificaSha(base.tree?.sha), tree });
+    const commit = await git(env, token, 'commits', 'POST', {
+      message: 'Pubblica la pianificazione comune per A-K e L-Z', tree: verificaSha(albero.sha), parents: [foto.head],
+    });
+    const sha = verificaSha(commit.sha);
+    // Un solo avanzamento non forzato: nessuna classe resta pubblicata da sola se il ramo cambia.
+    await git(env, token, `refs/heads/${RAMO}`, 'PATCH', { sha, force: false });
+    return json({ commit: sha, url: `${GITHUB}/${env.GITHUB_REPOSITORY}/commit/${sha}` });
+  }
+
   async function gestisci(richiesta, env) {
     const url = new URL(richiesta.url);
     const { pathname, origin } = url;
@@ -241,6 +310,15 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
         leggiFile(env, token, `contenuti/${classe.registro}`), leggiFile(env, token, FILE_PROGRAMMA),
       ]);
       return json({ lezioni: lezioni.testo, programma: programma.testo, sha: lezioni.sha });
+    }
+    if (pathname === '/api/bozza-comune' && richiesta.method === 'GET') {
+      const { token } = await sessione(richiesta, env);
+      const { programma, registri } = await fotografiaComune(env, token);
+      return json({ programma, registri: Object.fromEntries(classi.map(({ id }, i) => [id, registri[i]])) });
+    }
+    if (pathname === '/api/pubblica-comune' && richiesta.method === 'POST') {
+      const { token } = await sessione(richiesta, env);
+      return pubblicaComune(richiesta, env, token);
     }
     if (pathname === '/api/pubblica' && richiesta.method === 'POST') {
       const { token } = await sessione(richiesta, env);

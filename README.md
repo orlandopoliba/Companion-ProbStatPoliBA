@@ -14,7 +14,7 @@ Dopo aver caricato i file su GitHub, in **Settings → Pages** seleziona **Deplo
 
 Il [link generico](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/) chiede sempre la classe. I link diretti [A-K](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/?classe=a-k) e [L-Z](https://orlandopoliba.github.io/Companion-ProbStatPoliBA/?classe=l-z) aprono la home della rispettiva classe; **Cambia classe** torna alla scelta. Il blocco esami vale su tutti e tre i link.
 
-I registri studenti sono `contenuti/lezioni-a-k.md` e `contenuti/lezioni-l-z.md`. Per il collaudo ci sono due lezioni svolte in A-K e una in L-Z, con date diverse. Confronta il **Registro** e il glossario guidato: le frequenze compaiono solo in A-K.
+I registri studenti sono `contenuti/lezioni-a-k.md` e `contenuti/lezioni-l-z.md`. Per il collaudo i registri sono stati inizializzati con avanzamenti e date diversi. Confronta il **Registro** e il glossario guidato delle due classi.
 
 ### Prova della modalità sbloccata
 
@@ -37,6 +37,8 @@ Apri l’[area docente autenticata](https://companion-probstat-docente.gianluca-
 - **Gestisci:** crea una lezione o scegline una prevista da modificare. Puoi impostare argomenti e richiami; la data si indica solo alla chiusura. Lo spostamento da un’altra lezione prevista chiede conferma. Da qui puoi anche aprire l’editor di GitHub per correggere lezioni svolte o aggiornare il calendario degli esami.
 
 **Prova senza pubblicare:** scegli L-Z, apri **Chiudi lezione** e togli la spunta a «Frequenza relativa». Chiudi la lezione di prova e controlla che l’argomento sia rinviato alla Lezione 3 e non compaia nella copia per Esse3. Da una qualunque delle due schede premi **Pubblica su GitHub** per vedere il riepilogo di tutte le lezioni toccate. Il commit della sola checklist su `main` parte soltanto con **Conferma e pubblica**. Puoi usare **Indietro** e ricaricare per scartare la bozza.
+
+**Pianifica per entrambe:** scegli una lezione prevista o **Nuova lezione in coda** per A-K e L-Z. Per ogni argomento o richiamo puoi indicare **Aggiungi**, **Rimuovi** o **Non modificare**. Apri **Vedi anteprima per classe** per verificare le due destinazioni, gli spostamenti e gli argomenti già svolti che verranno ignorati. Solo **Conferma e pubblica su GitHub** aggiorna i registri, con un unico commit. I due piani rimangono indipendenti.
 
 Per configurazione e deploy del Worker, vedi [servizio-docente/README.md](servizio-docente/README.md).
 

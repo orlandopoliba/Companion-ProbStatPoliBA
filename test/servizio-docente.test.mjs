@@ -12,7 +12,7 @@ const markdownIniziale = '## Lezione 1 | prevista\n- [Media](schede/media.md)\n'
 const markdownNuovo = '## Lezione 1 | svolta\n- [Media](schede/media.md)\n';
 const datiFile = (testo, sha) => Response.json({ content: btoa(testo), encoding: 'base64', sha });
 
-function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = {}) {
+function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false, esitoRef = 200 } = {}) {
   const sessioni = new Map();
   const chiamate = [];
   const registri = new Map([
@@ -58,10 +58,19 @@ function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = 
     }
     assert.equal(opzioni.headers.Authorization, `Bearer ${token}`);
     if (indirizzo === 'https://api.github.com/user') return Response.json({ id: utente });
-    if (indirizzo === `${api}contenuti/programma.md?ref=main`) return datiFile('- [Media](schede/media.md)\n', shaIniziale);
+    const git = api.replace(/contents\/$/, 'git/');
+    const head = 'e'.repeat(40);
+    if (indirizzo === `${git}ref/heads/main`) return Response.json({ object: { sha: head } });
+    if (indirizzo === `${git}commits/${head}`) return Response.json({ tree: { sha: 'f'.repeat(40) } });
+    if (indirizzo === `${git}trees`) return Response.json({ sha: '9'.repeat(40) });
+    if (indirizzo === `${git}commits` && opzioni.method === 'POST') return Response.json({ sha: commit });
+    if (indirizzo === `${git}refs/heads/main` && opzioni.method === 'PATCH') return Response.json({}, { status: esitoRef });
+    if ([`${api}contenuti/programma.md?ref=main`, `${api}contenuti/programma.md?ref=${head}`].includes(indirizzo)) {
+      return datiFile('- [Media](schede/media.md)\n- [Mediana](schede/mediana.md)\n', shaIniziale);
+    }
     for (const [id, registro] of registri) {
       const file = `${api}contenuti/lezioni-${id}.md`;
-      if (indirizzo === `${file}?ref=main`) return datiFile(registro.versione, registro.sha);
+      if (indirizzo === `${file}?ref=main` || indirizzo === `${file}?ref=${head}`) return datiFile(registro.versione, registro.sha);
       if (indirizzo !== file || opzioni.method !== 'PUT') continue;
       if (scrittura !== 200) return new Response(null, { status: scrittura });
       const body = JSON.parse(opzioni.body);
@@ -91,7 +100,10 @@ function simula({ utente = 79985574, scrittura = 200, redirectOAuth = false } = 
   const pubblica = (credenziale, dati, da = origine, query = '?classe=a-k') => richiesta(`/api/pubblica${query}`, {
     method: 'POST', headers: { Cookie: credenziale, Origin: da, 'Content-Type': 'application/json' }, body: JSON.stringify(dati),
   });
-  return { richiesta, accesso, pubblica, chiamate, sessioni, scadi() { tempo += 3_600_001; }, cambiaSha() { registri.get('a-k').sha = shaNuova; } };
+  const pubblicaComune = (credenziale, dati) => richiesta('/api/pubblica-comune', {
+    method: 'POST', headers: { Cookie: credenziale, Origin: origine, 'Content-Type': 'application/json' }, body: JSON.stringify(dati),
+  });
+  return { richiesta, accesso, pubblica, pubblicaComune, chiamate, sessioni, scadi() { tempo += 3_600_001; }, cambiaSha() { registri.get('a-k').sha = shaNuova; } };
 }
 
 test('l’account del docente può accedere e pubblicare soltanto la checklist su main', async () => {
@@ -193,4 +205,50 @@ test('il conflitto segnalato da GitHub durante il commit viene restituito senza 
   const conflitto = await prova.pubblica(credenziale, { markdown: markdownNuovo, sha: shaIniziale });
   assert.equal(conflitto.status, 409);
   assert.equal(prova.chiamate.filter(({ opzioni }) => opzioni.method === 'PUT').length, 1);
+});
+
+const modificaComune = {
+  programma: shaIniziale,
+  destinazioni: { 'a-k': { indice: 0, sha: shaIniziale }, 'l-z': { indice: 'nuova', sha: 'd'.repeat(40) } },
+  operazioni: [{ tipo: 'argomento', id: 'mediana', azione: 'aggiungi' }],
+};
+
+test('la pianificazione comune pubblica entrambi i registri con un unico avanzamento non forzato', async () => {
+  const prova = simula();
+  assert.equal((await prova.richiesta('/api/bozza-comune')).status, 401);
+  const { credenziale } = await prova.accesso();
+  const foto = await prova.richiesta('/api/bozza-comune', { headers: { Cookie: credenziale } });
+  assert.equal(foto.status, 200);
+  const dati = await foto.json();
+  assert.equal(dati.registri['l-z'].sha, 'd'.repeat(40));
+  assert.equal((await prova.pubblicaComune(credenziale, modificaComune)).status, 200);
+  const scritture = prova.chiamate.filter(({ opzioni }) => ['POST', 'PATCH'].includes(opzioni.method) && opzioni.headers.Authorization);
+  assert.deepEqual(scritture.map(({ indirizzo }) => indirizzo.split('/git/')[1]), ['trees', 'commits', 'refs/heads/main']);
+  const { tree } = JSON.parse(scritture[0].opzioni.body);
+  assert.deepEqual(tree.map(({ path }) => path), ['contenuti/lezioni-a-k.md', 'contenuti/lezioni-l-z.md']);
+  assert.match(tree[0].content, /Lezione 1.*Media.*Mediana/s);
+  assert.match(tree[1].content, /Lezione 2 \| prevista.*Mediana/s);
+  assert.deepEqual(JSON.parse(scritture[1].opzioni.body).parents, ['e'.repeat(40)]);
+  assert.deepEqual(JSON.parse(scritture[2].opzioni.body), { sha: commit, force: false });
+});
+
+test('il commit comune include solo i registri che cambiano', async () => {
+  const prova = simula();
+  const { credenziale } = await prova.accesso();
+  const dati = { ...modificaComune, operazioni: [{ tipo: 'argomento', id: 'media', azione: 'aggiungi' }] };
+  assert.equal((await prova.pubblicaComune(credenziale, dati)).status, 200);
+  const creazione = prova.chiamate.find(({ indirizzo }) => indirizzo.endsWith('/git/trees'));
+  assert.deepEqual(JSON.parse(creazione.opzioni.body).tree.map(({ path }) => path), ['contenuti/lezioni-l-z.md']);
+});
+
+test('la pianificazione comune non aggiorna main con uno SHA superato o se il ramo avanza durante il commit', async () => {
+  const prova = simula({ esitoRef: 422 });
+  const { credenziale } = await prova.accesso();
+  const dati = structuredClone(modificaComune);
+  dati.destinazioni['l-z'].sha = shaIniziale;
+  assert.equal((await prova.pubblicaComune(credenziale, dati)).status, 409);
+  assert.ok(!prova.chiamate.some(({ indirizzo }) => indirizzo.endsWith('/git/trees')));
+  assert.equal((await prova.pubblicaComune(credenziale, modificaComune)).status, 409);
+  assert.equal(prova.chiamate.filter(({ opzioni }) => opzioni.method === 'PATCH').length, 1);
+  assert.ok(!prova.chiamate.some(({ opzioni }) => opzioni.method === 'PUT'));
 });

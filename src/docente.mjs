@@ -1,8 +1,9 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { montaChiusura } from './docente-chiusura.mjs?v=9';
 import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
+import { montaPianoComune } from './docente-piano-comune.mjs';
 import { classi, leggiClasse } from './classi.mjs';
-import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=10';
+import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=11';
 import { scriviLezioni } from './pianificazione.mjs?v=9';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
@@ -17,6 +18,7 @@ const menu = [...document.querySelectorAll('#menu-docente a')];
 let lezioni;
 let aggiornaChiusura;
 let aggiornaPianificazione;
+let pianoComuneAttivo = false;
 
 function aggiornaRegistro() {
   const lezione = lezioni[Number(scelta.value)];
@@ -64,6 +66,7 @@ function mostraRegistro(chiusa) {
 }
 
 function mostraVista(focalizza = false) {
+  if (pianoComuneAttivo) return;
   const richiesta = location.hash.slice(1);
   const autenticata = Boolean(aggiornaChiusura && aggiornaPianificazione);
   const vista = !autenticata ? 'accedi' : ['accedi', 'chiudi', 'gestisci'].includes(richiesta) ? richiesta : 'chiudi';
@@ -85,7 +88,7 @@ function mostraVista(focalizza = false) {
   }
 }
 
-function mostraClassi(classe) {
+function mostraClassi(classe, comune) {
   const selettore = document.querySelector('#classi-docente');
   const elenco = selettore.querySelector('nav');
   for (const { id, nome } of classi) {
@@ -95,6 +98,11 @@ function mostraClassi(classe) {
     if (id === classe?.id) voce.setAttribute('aria-current', 'page');
     elenco.append(voce);
   }
+  const insieme = document.createElement('a');
+  insieme.href = '?piano=entrambe';
+  insieme.textContent = 'Pianifica per entrambe';
+  if (comune) insieme.setAttribute('aria-current', 'page');
+  elenco.append(insieme);
   selettore.hidden = false;
   if (!classe) return;
   document.querySelector('#classe-docente-attiva').textContent = `Classe ${classe.nome}`;
@@ -108,9 +116,19 @@ function mostraClassi(classe) {
 async function avvia() {
   try {
     const classe = leggiClasse(location.search);
+    const comune = !classe && new URLSearchParams(location.search).get('piano') === 'entrambe';
     const pubblicazione = await preparaPubblicazione(classe);
     if (!pubblicazione) return;
-    mostraClassi(classe);
+    mostraClassi(classe, comune);
+    if (comune) {
+      await montaPianoComune();
+      pianoComuneAttivo = true;
+      document.querySelector('#vista-accedi').hidden = true;
+      document.querySelector('#menu-docente').hidden = true;
+      document.querySelector('#vista-piano-comune').hidden = false;
+      document.querySelector('#classe-docente-attiva').textContent = 'Pianificazione per A-K e L-Z';
+      return;
+    }
     if (!classe) return;
     const corso = leggiCorso(pubblicazione.lezioni, pubblicazione.programma);
     lezioni = corso.lezioni;

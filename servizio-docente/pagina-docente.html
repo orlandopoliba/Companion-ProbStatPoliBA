@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente · Probabilità e Statistica</title>
   <link rel="stylesheet" href="../styles.css?v=8">
-  <script type="module" src="../src/docente.mjs?v=10"></script>
+  <script type="module" src="../src/docente.mjs?v=11"></script>
 </head>
 <body>
   <header class="site-header shell">
@@ -99,6 +99,34 @@
           <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
         </ul>
       </details>
+    </section>
+
+    <section id="vista-piano-comune" aria-labelledby="titolo-piano-comune" hidden>
+      <h1 id="titolo-piano-comune">Pianifica per entrambe</h1>
+      <p>Scegli le destinazioni e indica solo le voci da aggiungere o rimuovere. Il resto di ciascun piano non cambia.</p>
+      <form id="piano-comune">
+        <fieldset class="registro-tools" id="campi-piano-comune">
+          <legend>Modifica comune</legend>
+          <div class="registro-tools" id="destinazioni-comuni"></div>
+          <label for="filtro-piano-comune">Filtra argomenti e richiami</label>
+          <input type="search" id="filtro-piano-comune" placeholder="es. frequenza">
+          <details class="piano-lista" open>
+            <summary>Argomenti</summary>
+            <div class="registro-tools" id="operazioni-argomenti"></div>
+          </details>
+          <details class="piano-lista">
+            <summary>Richiami manuali</summary>
+            <div class="registro-tools" id="operazioni-richiami"></div>
+          </details>
+          <button type="submit">Vedi anteprima per classe</button>
+        </fieldset>
+      </form>
+      <p id="stato-piano-comune" role="status" tabindex="-1"></p>
+      <section id="anteprima-piano-comune" aria-labelledby="titolo-anteprima-comune" hidden>
+        <h2 id="titolo-anteprima-comune" tabindex="-1">Riepilogo prima di pubblicare</h2>
+        <div id="riepilogo-piano-comune"></div>
+        <button type="button" id="pubblica-piano-comune">Conferma e pubblica su GitHub</button>
+      </section>
     </section>
   </main>
 

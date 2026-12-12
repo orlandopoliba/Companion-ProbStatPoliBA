@@ -2,7 +2,7 @@ import { riepilogaBozza } from './riepilogo-bozza.mjs';
 
 const $ = id => document.getElementById(id);
 
-async function api(percorso, dati) {
+export async function api(percorso, dati) {
   const opzioni = { cache: 'no-store', credentials: 'same-origin' };
   if (dati !== undefined) {
     opzioni.method = 'POST';
