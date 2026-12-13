@@ -1,12 +1,13 @@
 const formatoRegistro = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' });
 
 export function registroStudenti(lezioni) {
-  return lezioni.filter(({ stato }) => stato === 'svolta').map(({ titolo, data, argomenti }) => ({
+  return lezioni.flatMap(({ titolo, data, argomenti, stato }, indice) => stato !== 'svolta' ? [] : [{
+    numeroPercorso: indice + 1,
     titolo,
     data,
     dataLeggibile: data ? formatoRegistro.format(new Date(`${data}T00:00:00Z`)) : '',
     argomenti,
-  }));
+  }]);
 }
 
 export function lezionePreselezionata(lezioni) {

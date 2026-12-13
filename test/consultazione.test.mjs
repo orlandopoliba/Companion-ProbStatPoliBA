@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { leggiLezioni, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili } from '../src/contenuti.mjs';
-import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from '../src/consultazione.mjs';
+import { argomentiConsultabili, percorsoConsultabile, schermataConsultabile, schermataDopoSblocco } from '../src/consultazione.mjs';
 import { caricaGrafo } from '../src/grafo.mjs';
 
 const corso = riepilogoCorso(leggiLezioni(`## Lezione 1 | svolta
@@ -51,6 +51,38 @@ test('il glossario resta aperto passando tra le modalità e mostra solo le sched
   assert.equal(schermataConsultabile('#schede', corso, true), '#schede');
   assert.equal(argomentiConsultabili(corso, false).has('varianza'), false);
   assert.equal(argomentiConsultabili(corso, true).has('varianza'), true);
+});
+
+test('il ritorno dalla scheda conserva la lezione di origine in entrambe le modalità', () => {
+  const lezioni = leggiLezioni('## Lezione 1 | svolta\n## Lezione 2 | prossima\n## Lezione 3 | prevista');
+  const classe = { ...corso, lezioni, corrente: lezioni[1] };
+  for (const sbloccata of [false, true]) {
+    for (const i of [1, 2]) {
+      const scheda = percorsoConsultabile(`#scheda/media?lezione=${i}`, classe, sbloccata);
+      assert.equal(scheda.vista, '#scheda/media');
+      assert.equal(scheda.lezione, lezioni[i - 1]);
+      assert.equal(percorsoConsultabile(`#home${scheda.contesto}`, classe, sbloccata).lezione, lezioni[i - 1]);
+    }
+  }
+  assert.equal(percorsoConsultabile('#scheda/media?lezione=3', classe, true).lezione, undefined);
+  assert.equal(percorsoConsultabile('#scheda/varianza?lezione=1', classe, false).vista, '#home');
+});
+
+test('il contesto glossario si conserva solo per schede consultabili', () => {
+  for (const sbloccata of [false, true]) {
+    const percorso = percorsoConsultabile('#scheda/media?da=glossario', corso, sbloccata);
+    assert.equal(percorso.vista, '#scheda/media');
+    assert.equal(percorso.contesto, '?da=glossario');
+  }
+  const futura = percorsoConsultabile('#scheda/varianza?da=glossario', corso, false);
+  assert.equal(futura.vista, '#home');
+  assert.equal(futura.contesto, '');
+});
+
+test('le schede aperte dal grafo conservano il tool di origine', () => {
+  const percorso = percorsoConsultabile('#scheda/media?da=grafo', corso, false);
+  assert.equal(percorso.vista, '#scheda/media');
+  assert.equal(percorso.contesto, '?da=grafo');
 });
 
 test('una scheda futura in modalità guidata rimanda alla home', () => {

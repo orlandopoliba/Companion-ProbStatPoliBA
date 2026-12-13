@@ -1,7 +1,7 @@
 # PRD — Companion di Probabilità e Statistica
 
 **Corso:** Ingegneria Gestionale, Politecnico di Bari  
-**Stato:** prima bozza consolidata, da validare con prove progressive su smartphone
+**Stato:** prototipo funzionante con contenuti pilota e interfaccia provvisoria. Le prossime attività sono nella [sezione 6](#6-prossimi-passi).
 
 ## 1. Obiettivo
 
@@ -48,7 +48,7 @@ La **checklist** mantiene due registri, uno per **A-K** e uno per **L-Z**. Ciasc
 
 Le **schede** contengono i testi e i riferimenti stabili ai propri prerequisiti diretti. Ogni dipendenza si dichiara una volta sola: lo stesso dato alimenta i prerequisiti automatici della home, i link e il grafo. Ritoccare il titolo di una scheda non deve rompere i collegamenti.
 
-Per le prime prove si useranno pochi argomenti di esempio di probabilità e statistica, sufficienti a mostrare una lezione, una formula e una catena di prerequisiti. Gli esempi serviranno anche da modello per i contenuti effettivi del corso. Il formato testuale esatto dei file sarà definito al momento dell’implementazione.
+Il prototipo contiene un primo blocco di statistica descrittiva. Il programma e le schede pilota in `contenuti/` fanno da modello per i contenuti effettivi del corso, da sviluppare secondo la sezione 6.
 
 ## 4. Vincoli
 
@@ -94,3 +94,13 @@ Nella scheda **Esse3** il modello vuoto `.xls` esportato da Esse3 viene selezion
 Alla tappa 2 il Worker smette di usare `contenuti/lezioni.md`. Per il collaudo si inseriscono lezioni di prova con date e avanzamenti diversi nei due registri. Non si importano automaticamente le lezioni della vecchia checklist. Prima dell’uso effettivo si rimuovono i dati di collaudo.
 
 **Pianifica per entrambe** evita di preparare due volte lo stesso piano, ma non crea un legame permanente tra le lezioni: dopo la conferma ogni classe continua in modo indipendente. Per un argomento già assegnato a un’altra lezione prevista valgono le normali conferme di spostamento, nella classe interessata. Il riepilogo prima del commit indica cosa cambia per ciascuna classe, compresi spostamenti ed eventuali voci ignorate. Solo la conferma pubblica su `main`, con un unico commit dei registri che cambiano: se un registro o il programma è cambiato dal caricamento, la pubblicazione non parte. Un avanzamento concorrente del ramo durante il commit non viene sovrascritto.
+
+## 6. Prossimi passi
+
+La base dell’app è già funzionante. La prossima fase riguarda i contenuti e l’esperienza di consultazione degli studenti, senza riscrivere i flussi già implementati.
+
+1. **Sostituire il mockup con contenuti e strumenti del corso.** Usare la scaletta in `raw/dettaglio_argomenti.md` per organizzare il programma e gli appunti del docente per verificare notazione, formule e terminologia. Completare il materiale un blocco alla volta: distinguere le voci solo da registro da quelle con scheda, scrivere le schede e verificare i prerequisiti diretti. Per ogni blocco decidere quali strumenti interattivi servono e a quale domanda didattica rispondono. Collaudare su telefono un primo blocco reale, comprese le schede e gli strumenti previsti per quel blocco.
+2. **Scegliere e applicare uno stile visivo.** Lo stile definitivo è ancora da scegliere. Valutare le proposte sulle stesse schermate campione — Ripasso e una scheda con formula — su smartphone. Dopo la scelta, applicarla alle viste studenti, mantenendo leggibili titoli, formule, navigazione e stato della modalità guidata o sbloccata.
+3. **Migliorare la leggibilità del grafo dopo la scelta dello stile.** Verificare su smartphone sia il grafo guidato sia quello completo, usando contenuti reali. Dare priorità alla leggibilità dei titoli, alla direzione delle frecce e alla possibilità di seguire un prerequisito senza perdersi nello scorrimento. Conservare l’apertura diretta della scheda al tocco e le regole di visibilità delle due modalità. La soluzione di layout resta da decidere dopo la prova.
+
+La preparazione dei contenuti può procedere in parallelo alla scelta dello stile. Il lavoro di revisione del grafo viene dopo quella scelta.

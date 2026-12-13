@@ -10,6 +10,9 @@ const file = [
   'src/docente-pubblicazione.mjs', 'src/docente-piano-comune.mjs', 'src/pianificazione-comune.mjs',
   'src/pianificazione.mjs', 'src/registro.mjs', 'src/riepilogo-bozza.mjs',
   'src/docente-esse3.mjs', 'src/esse3-xls.mjs', 'vendor/cfb/cfb.mjs', 'vendor/cfb/LICENSE',
+  'vendor/fonts/poppins-latin-400.woff2', 'vendor/fonts/poppins-latin-400-italic.woff2',
+  'vendor/fonts/poppins-latin-500.woff2', 'vendor/fonts/poppins-latin-600.woff2',
+  'vendor/fonts/poppins-latin-700.woff2', 'vendor/fonts/OFL-Poppins.txt',
 ];
 
 await rm(build, { recursive: true, force: true });

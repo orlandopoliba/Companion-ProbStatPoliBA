@@ -22,6 +22,7 @@ test('il registro studenti mostra solo lezioni svolte e argomenti, non i richiam
   assert.equal(registro[1].dataLeggibile, '');
   assert.deepEqual(registro[1].argomenti.map(({ id }) => id), ['frequenza-assoluta', 'frequenza-relativa']);
   assert.deepEqual(registroStudenti([lezioni[2]]), []);
+  assert.deepEqual(registroStudenti([lezioni[0], lezioni[2], lezioni[1]]).map(v => v.numeroPercorso), [1, 3]);
 });
 
 test('la pagina docente preseleziona l’ultima lezione svolta', () => {

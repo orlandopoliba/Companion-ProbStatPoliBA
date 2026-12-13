@@ -1,18 +1,74 @@
 import {
-  leggiCorso, leggiScheda, leggiGruppiGrafo, prerequisitiLezione, prerequisitiVisibili,
+  leggiCorso, leggiScheda, leggiGruppiGrafo, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs?v=6';
 import { caricaGrafo, disponiGrafo } from './grafo.mjs';
-import { argomentiConsultabili, schermataConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=5';
+import { argomentiConsultabili, percorsoConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=9';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
-import { registroStudenti } from './registro.mjs?v=3';
+import { registroStudenti } from './registro.mjs?v=4';
+import { preparaRicerca } from './ricerca-glossario.mjs?v=3';
 import { classi, leggiClasse } from './classi.mjs';
+import { abilitaSwipeStrumenti } from './swipe-strumenti.mjs?v=2';
 
 const app = document.querySelector('#app');
 const sezioni = document.querySelector('#sezioni');
-const selettoreClasse = document.querySelector('#selettore-classe');
 const classe = leggiClasse(location.search);
-if (classe) document.querySelector('#classe-attiva').textContent = `Classe ${classe.nome}`;
-const pulsanteModalita = document.querySelector('#cambia-modalita');
+if (classe) {
+  document.documentElement.dataset.classe = classe.id;
+  document.querySelector('#classe-attiva').textContent = `Classe ${classe.nome}`;
+  const header = document.querySelector('#intestazione-studenti');
+  header.hidden = false;
+  const misuraBarre = new ResizeObserver(voci => {
+    for (const { target } of voci) {
+      const proprieta = target === header ? '--altezza-intestazione' : '--altezza-toolbar';
+      document.documentElement.style.setProperty(proprieta, `${target.offsetHeight}px`);
+    }
+  });
+  misuraBarre.observe(header);
+  misuraBarre.observe(sezioni);
+  preparaRicercaCompatta();
+  abilitaSwipeStrumenti(app, sezioni);
+}
+
+// Alcuni browser riducono il layout; altri solo la parte visibile (visualViewport).
+function preparaRicercaCompatta() {
+  const root = document.documentElement;
+  const vista = window.visualViewport;
+  const altezza = () => vista?.height ?? window.innerHeight;
+  let iniziale = altezza();
+  function aggiorna() {
+    const inRicerca = document.activeElement?.closest('.barra-ricerca');
+    const compatta = Boolean(inRicerca && (!vista || vista.scale === 1) && iniziale - altezza() > 100);
+    root.toggleAttribute('data-tastiera-ricerca', compatta);
+    if (compatta) {
+      const coperto = Math.max(0, window.innerHeight - altezza() - (vista?.offsetTop ?? 0));
+      root.style.setProperty('--spazio-tastiera', `${coperto}px`);
+    } else {
+      root.style.removeProperty('--spazio-tastiera');
+      if (!inRicerca) iniziale = altezza();
+    }
+  }
+  document.addEventListener('focusin', aggiorna);
+  document.addEventListener('focusout', () => requestAnimationFrame(aggiorna));
+  window.addEventListener('resize', aggiorna);
+  vista?.addEventListener('resize', aggiorna);
+  vista?.addEventListener('scroll', aggiorna);
+}
+const opzioni = document.querySelector('#opzioni');
+const temaScuro = document.querySelector('#tema-scuro');
+function applicaTema(scuro) {
+  document.documentElement.dataset.tema = scuro ? 'scuro' : 'chiaro';
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).backgroundColor;
+  temaScuro.checked = scuro;
+}
+let preferenza;
+try { preferenza = localStorage.getItem('probstat-tema'); } catch { /* Memoria non disponibile. */ }
+applicaTema(preferenza ? preferenza === 'scuro' : matchMedia('(prefers-color-scheme: dark)').matches);
+temaScuro.addEventListener('change', () => {
+  applicaTema(temaScuro.checked);
+  try { localStorage.setItem('probstat-tema', document.documentElement.dataset.tema); } catch { /* Solo per questa apertura. */ }
+});
+const controlloModalita = document.querySelector('#controllo-modalita');
+const interruttoreModalita = document.querySelector('#cambia-modalita');
 const spoiler = document.querySelector('#avviso-spoiler');
 const menu = new Map(['home', 'grafo', 'registro', 'schede'].map(vista => [`#${vista}`, document.querySelector(`#nav-${vista}`)]));
 const base = new URL('../contenuti/', import.meta.url);
@@ -38,12 +94,18 @@ function link(testo, href, classe) {
   return nodo;
 }
 
-function elenco(argomenti, classe = 'topic-list') {
+function elenco(argomenti, classe = 'topic-list', contesto = '') {
   const lista = elemento('ul', undefined, classe);
   lista.setAttribute('role', 'list');
-  for (const { id, titolo, soloRegistro } of argomenti) {
+  for (const { id, titolo, soloRegistro, estratto } of argomenti) {
     const voce = elemento('li');
-    voce.append(soloRegistro ? elemento('span', titolo, 'argomento-solo-registro') : link(titolo, `#scheda/${id}`));
+    const contenuto = soloRegistro ? elemento('span', titolo, 'argomento-solo-registro') : link(titolo, `#scheda/${id}${contesto}`);
+    if (estratto) {
+      const testo = elemento('span', titolo);
+      testo.append(elemento('small', estratto, 'estratto-ricerca'));
+      contenuto.replaceChildren(testo);
+    }
+    voce.append(contenuto);
     lista.append(voce);
   }
   return lista;
@@ -67,19 +129,37 @@ function caricaScheda(id) {
   return schede.get(id);
 }
 
+let lezioneSelezionata;
+const contestoLezione = lezione => `?lezione=${corso.lezioni.indexOf(lezione) + 1}`;
 async function home() {
-  const { corrente } = corso;
-  const titolo = elemento('h1', 'Ripasso per la lezione');
-  if (!corrente) return [titolo, elemento('p', 'Non c’è ancora una lezione pubblicata.')];
-
-  const contesto = corrente.stato === 'prevista' ? 'Prossima lezione' : 'Ultima lezione svolta';
+  if (!corso.corrente) return [elemento('h1', 'Nessuna lezione pubblicata')];
+  const lezioni = corso.lezioni.filter(l => l.stato === 'svolta');
+  if (corso.corrente.stato === 'prevista') lezioni.push(corso.corrente);
+  const corrente = lezioneSelezionata ?? corso.corrente;
+  const indice = lezioni.indexOf(corrente);
+  const titolo = elemento('h1', corrente.titolo);
+  titolo.append(' ', elemento('span', corrente.stato === 'prevista' ? 'prossima' : 'svolta', 'stato-lezione'));
+  const barra = elemento('div', undefined, 'lezione-nav');
+  function freccia(passo) {
+    const avanti = passo === 1;
+    const bottone = elemento('button');
+    bottone.type = 'button';
+    bottone.setAttribute('aria-label', avanti ? 'Lezione successiva' : 'Lezione precedente');
+    if (!avanti) bottone.classList.add('precedente');
+    bottone.disabled = !lezioni[indice + passo];
+    bottone.addEventListener('click', () => {
+      history.replaceState(null, '', `#home${contestoLezione(lezioni[indice + passo])}`);
+      mostra(true);
+    });
+    return bottone;
+  }
+  barra.append(freccia(-1), titolo, freccia(1));
   const manuali = Boolean(corrente.richiami?.length);
-  const lista = await prerequisitiLezione(corso, caricaScheda);
+  const storico = riepilogoCorso(lezioni.slice(0, indice + 1), corso.programma);
+  const lista = await prerequisitiLezione(storico, caricaScheda);
   return [
-    elemento('p', `${contesto} · ${corrente.titolo}`, 'context'),
-    titolo,
-    elemento('h2', manuali ? 'Richiami per la lezione' : 'Prerequisiti diretti'),
-    lista.length ? elenco(lista) : elemento('p', manuali
+    barra,
+    lista.length ? elenco(lista, 'topic-list prerequisite-cards', contestoLezione(corrente)) : elemento('p', manuali
       ? 'Nessuno dei richiami indicati è già stato trattato.'
       : 'Nessun prerequisito già trattato da ripassare.'),
   ];
@@ -91,21 +171,57 @@ function elementoSvg(tag, attributi) {
   return nodo;
 }
 
-function paginaElenco(argomenti, mostraTutto) {
-  const titolo = elemento('h1', 'Glossario');
-  const contesto = elemento('p', mostraTutto ? 'Tutto il programma' : 'Solo argomenti trattati', 'context');
-  const vuoto = mostraTutto ? 'Non ci sono ancora schede pubblicate.' : 'Non ci sono ancora argomenti trattati.';
-  return [titolo, contesto, argomenti.size ? elenco(argomenti.values()) : elemento('p', vuoto)];
+const indiceGlossario = preparaRicerca(caricaScheda);
+let ricercaGlossario = '';
+async function paginaElenco(argomenti, mostraTutto) {
+  const titolo = elemento('h1', mostraTutto ? 'Lista di tutti gli strumenti' : 'Lista degli strumenti introdotti', 'titolo-elenco');
+  if (!argomenti.size) return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora schede pubblicate.' : 'Non ci sono ancora strumenti introdotti.')];
+
+  const cerca = await indiceGlossario(argomenti);
+  const campo = elemento('input', undefined, 'ricerca-glossario');
+  campo.type = 'search';
+  campo.placeholder = 'Cerca nei titoli e nelle spiegazioni…';
+  campo.setAttribute('aria-label', 'Cerca uno strumento nel glossario');
+  campo.value = ricercaGlossario;
+  const stato = elemento('p');
+  stato.setAttribute('role', 'status');
+  const risultati = elemento('div');
+  function aggiorna() {
+    ricercaGlossario = campo.value;
+    const voci = cerca(ricercaGlossario);
+    stato.className = voci.length ? 'visually-hidden' : '';
+    stato.textContent = !voci.length ? 'Nessun risultato. Prova con un’altra parola.' : `${voci.length} strumenti trovati.`;
+    risultati.replaceChildren(...(voci.length ? [elenco(voci, 'topic-list prerequisite-cards', '?da=glossario')] : []));
+  }
+  campo.addEventListener('input', aggiorna);
+  aggiorna();
+  const barra = elemento('form', undefined, 'barra-ricerca');
+  barra.setAttribute('role', 'search');
+  const conferma = elemento('button', undefined, 'conferma-ricerca');
+  conferma.type = 'submit';
+  conferma.setAttribute('aria-label', 'Conferma ricerca');
+  barra.append(campo, conferma);
+  barra.addEventListener('submit', evento => {
+    evento.preventDefault();
+    aggiorna();
+    titolo.tabIndex = -1;
+    titolo.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  });
+  return [titolo, barra, stato, risultati];
 }
 
 function paginaRegistro() {
-  const titolo = elemento('h1', 'Registro delle lezioni');
+  const titolo = elemento('h1', 'Registro', 'visually-hidden');
   const lezioni = registroStudenti(corso.lezioni);
   if (!lezioni.length) return [titolo, elemento('p', 'Non ci sono ancora lezioni svolte.')];
 
-  const sezioni = lezioni.map(({ titolo: nome, data, dataLeggibile, argomenti }, i) => {
+  const sezioni = lezioni.map(({ titolo: nome, numeroPercorso, data, dataLeggibile, argomenti }, i) => {
     const lezione = elemento('section', undefined, 'voce-registro');
-    const intestazione = elemento('h2', nome);
+    const intestazione = elemento('h2');
+    const apri = link(nome, `#home?lezione=${numeroPercorso}`, 'registro-lezione');
+    apri.append(elemento('small', 'Prerequisiti'));
+    intestazione.append(apri);
     intestazione.id = `registro-lezione-${i}`;
     lezione.setAttribute('aria-labelledby', intestazione.id);
     lezione.append(intestazione);
@@ -114,7 +230,7 @@ function paginaRegistro() {
       giorno.setAttribute('datetime', data);
       lezione.append(giorno);
     }
-    lezione.append(argomenti.length ? elenco(argomenti, 'argomenti-registro') : elemento('p', 'Nessun argomento registrato.'));
+    lezione.append(argomenti.length ? elenco(argomenti, 'topic-list prerequisite-cards', '?da=registro') : elemento('p', 'Nessun argomento registrato.'));
     return lezione;
   });
   return [titolo, ...sezioni];
@@ -173,7 +289,7 @@ async function paginaGrafo(argomenti, mostraTutto) {
     const { x, y, w, h } = posizioni.get(id);
     const voce = elemento('li');
     Object.assign(voce.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-    const nodo = link(nome, `#scheda/${id}`);
+    const nodo = link(nome, `#scheda/${id}?da=grafo`);
     const gruppo = gruppi.get(id);
     if (gruppo) {
       nodo.dataset.coloreGruppo = gruppo.colore;
@@ -210,8 +326,17 @@ async function formulaLaTeX(sorgente) {
   return contenitore;
 }
 
-async function paginaScheda(id, argomenti, mostraTutto) {
-  const indietro = mostraTutto ? link('← Glossario', '#schede', 'back') : link('← Ripasso per la lezione', '#home', 'back');
+function origineScheda(mostraTutto, lezione, contesto) {
+  const alGlossario = contesto === '?da=glossario' || mostraTutto;
+  return lezione ? [lezione.titolo, `#home${contesto}`]
+    : contesto === '?da=grafo' ? ['Grafo', '#grafo']
+    : contesto === '?da=registro' ? ['Registro', '#registro']
+    : alGlossario ? ['Glossario', '#schede'] : ['Prerequisiti', '#home'];
+}
+
+async function paginaScheda(id, argomenti, contesto, [nome, destinazione]) {
+  const indietro = link(nome, destinazione, 'back');
+  indietro.setAttribute('aria-label', `Indietro: ${nome}`);
   const scheda = await caricaScheda(id);
   const { impaginaInline } = await import('./markdown.mjs');
   const paragrafi = scheda.paragrafi.map(testo => {
@@ -224,19 +349,22 @@ async function paginaScheda(id, argomenti, mostraTutto) {
     contenuto.push(elemento('h2', 'Formula'), await formulaLaTeX(scheda.formula));
   }
   const prerequisiti = prerequisitiVisibili(scheda.prerequisiti, argomenti);
-  if (prerequisiti.length) contenuto.push(elemento('h2', 'Prerequisiti diretti'), elenco(prerequisiti));
+  if (prerequisiti.length) contenuto.push(elemento('h2', 'Prerequisiti diretti'), elenco(prerequisiti, 'topic-list prerequisite-cards', contesto));
   return contenuto;
 }
 
-function mostraContenuto(contenuto, focalizza) {
+function mostraContenuto(contenuto, focalizza, scheda = false) {
   app.replaceChildren(...contenuto);
   app.setAttribute('aria-busy', 'false');
   const titolo = app.querySelector('h1');
+  const voceAttiva = sezioni.querySelector('[aria-current="page"]');
+  document.querySelector('#titolo-sezione').textContent = sezioni.hidden ? titolo.textContent : scheda ? 'Scheda' : voceAttiva?.textContent.trim() || titolo.textContent;
   document.title = [titolo.textContent, classe?.nome, 'Probabilità e Statistica'].filter(Boolean).join(' · ');
   if (focalizza) {
     window.scrollTo(0, 0);
-    titolo.tabIndex = -1;
-    titolo.focus({ preventScroll: true });
+    const intestazione = titolo.classList.contains('visually-hidden') ? document.querySelector('#titolo-sezione') : titolo;
+    intestazione.tabIndex = -1;
+    intestazione.focus({ preventScroll: true });
   }
 }
 
@@ -244,8 +372,8 @@ async function mostra(focalizza = false) {
   if (!calendario) return;
   const richiesta = ++navigazione;
   bloccoMostrato = appBloccata(calendario);
-  sezioni.hidden = pulsanteModalita.hidden = bloccoMostrato || !classe;
-  selettoreClasse.hidden = !classe;
+  sezioni.hidden = controlloModalita.hidden = bloccoMostrato || !classe;
+  interruttoreModalita.checked = sbloccata;
   if (bloccoMostrato) {
     if (spoiler.open) spoiler.close('annulla');
     mostraContenuto([
@@ -255,29 +383,51 @@ async function mostra(focalizza = false) {
     return;
   }
   if (!classe) {
+    const intestazione = elemento('header', undefined, 'intestazione-ingresso');
+    intestazione.append(elemento('h1', 'Probabilità e Statistica'),
+      elemento('p', 'Ingegneria Gestionale · Politecnico di Bari'));
     const lista = elemento('ul', undefined, 'topic-list');
     for (const { id, nome } of classi) {
       const voce = elemento('li');
-      voce.append(link(nome, `?classe=${id}`));
+      const scelta = elemento('button', `Classe ${nome}`, 'scelta-classe');
+      scelta.type = 'submit';
+      scelta.name = 'classe';
+      scelta.value = id;
+      scelta.dataset.classe = id;
+      voce.append(scelta);
       lista.append(voce);
     }
-    mostraContenuto([elemento('h1', 'Scegli la tua classe'), lista], focalizza);
+    const selezione = elemento('form', undefined, 'selezione-classe');
+    selezione.method = 'get';
+    const titolo = elemento('h2', 'Scegli la tua classe');
+    titolo.id = 'titolo-scelta-classe';
+    selezione.setAttribute('aria-labelledby', titolo.id);
+    selezione.append(titolo, lista);
+    mostraContenuto([intestazione, selezione], focalizza);
     return;
   }
   app.setAttribute('aria-busy', 'true');
   const hash = location.hash || '#home';
   const mostraTutto = sbloccata;
   let vista = hash;
+  let contesto = '';
+  let lezione;
+  let origine;
   let contenuto;
   try {
     corso ??= leggiCorso(...await Promise.all([leggiFile(classe.registro), leggiFile('programma.md')]));
-    vista = schermataConsultabile(hash, corso, mostraTutto);
+    ({ vista, contesto, lezione } = percorsoConsultabile(hash, corso, mostraTutto));
     const argomenti = argomentiConsultabili(corso, mostraTutto);
     if (vista === '#grafo') contenuto = await paginaGrafo(argomenti, mostraTutto);
-    else if (vista === '#schede') contenuto = paginaElenco(argomenti, mostraTutto);
+    else if (vista === '#schede') contenuto = await paginaElenco(argomenti, mostraTutto);
     else if (vista === '#registro') contenuto = paginaRegistro();
-    else if (vista.startsWith('#scheda/')) contenuto = await paginaScheda(vista.slice(8), argomenti, mostraTutto);
-    else contenuto = await home();
+    else if (vista.startsWith('#scheda/')) {
+      origine = origineScheda(mostraTutto, lezione, contesto);
+      contenuto = await paginaScheda(vista.slice(8), argomenti, contesto, origine);
+    } else {
+      if (lezione) lezioneSelezionata = lezione;
+      contenuto = await home();
+    }
   } catch (errore) {
     console.error(errore);
     const avviso = elemento('p', 'Ricarica la pagina per riprovare.');
@@ -289,32 +439,35 @@ async function mostra(focalizza = false) {
   if (richiesta !== navigazione) return;
   if (appBloccata(calendario)) return mostra(focalizza);
 
-  if (vista !== hash) history.replaceState(null, '', vista);
+  if (vista + contesto !== hash) history.replaceState(null, '', vista + contesto);
+  // Anche nel dettaglio lo swipe parte dallo strumento indicato dal link Indietro.
+  const strumento = origine ? origine[1].split('?')[0] : vista;
   for (const [destinazione, voce] of menu) {
-    if (destinazione === vista) voce.setAttribute('aria-current', 'page');
+    if (destinazione === strumento) voce.setAttribute('aria-current', 'page');
     else voce.removeAttribute('aria-current');
   }
-  mostraContenuto(contenuto, focalizza);
+  mostraContenuto(contenuto, focalizza, Boolean(origine));
 }
 
 function cambiaModalita(sblocca) {
   if (!classe || !calendario || appBloccata(calendario)) return mostra(true);
   sbloccata = sblocca;
-  pulsanteModalita.textContent = sblocca ? 'Torna alla modalità guidata' : 'Sblocca il programma';
   if (sblocca) {
-    pulsanteModalita.removeAttribute('aria-haspopup');
     const destinazione = schermataDopoSblocco(location.hash);
     if (destinazione !== location.hash) history.pushState(null, '', destinazione);
   } else {
-    pulsanteModalita.setAttribute('aria-haspopup', 'dialog');
     // Non lasciare in vista contenuti futuri mentre si prepara la pagina guidata.
     app.replaceChildren(elemento('p', 'Caricamento dei contenuti…'));
   }
   mostra(true);
 }
 
-pulsanteModalita.addEventListener('click', () => {
+interruttoreModalita.addEventListener('change', () => {
+  // L’interruttore riflette la modalità confermata, non la richiesta in attesa.
+  interruttoreModalita.checked = sbloccata;
   if (!classe || !calendario || appBloccata(calendario)) return mostra(true);
+  opzioni.hidePopover();
+  document.querySelector('#apri-opzioni').focus();
   if (sbloccata) cambiaModalita(false);
   else {
     spoiler.returnValue = '';

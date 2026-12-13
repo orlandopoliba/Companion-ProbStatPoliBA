@@ -1,28 +1,35 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="area-docente">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f6f7f3">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#21558c">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#abcfff">
   <title>Area docente · Probabilità e Statistica</title>
-  <link rel="stylesheet" href="../styles.css?v=13">
+  <link rel="stylesheet" href="../styles.css?v=docente-blu-1">
   <script type="module" src="../src/docente.mjs?v=15"></script>
 </head>
 <body>
-  <header class="site-header shell">
-    <a href="../">← App studenti</a>
-    <span>Probabilità e Statistica · Politecnico di Bari</span>
-    <div id="classi-docente" hidden>
-      <p id="classe-docente-attiva">Scegli la classe prima di lavorare sul registro.</p>
-      <nav aria-label="Scegli la classe"></nav>
+  <header class="site-header">
+    <div class="testata-docente">
+      <div class="shell">
+        <div><strong>Area docente</strong><span>Probabilità e Statistica · Politecnico di Bari</span></div>
+        <a href="../">← App studenti</a>
+      </div>
     </div>
-    <nav aria-label="Sezioni dell’area docente" id="menu-docente">
-      <a href="#accedi" aria-current="page">Accedi</a>
-      <a href="#chiudi" hidden>Chiudi lezione</a>
-      <a href="#gestisci" hidden>Gestisci</a>
-      <a href="#esse3" hidden>Esse3</a>
-    </nav>
+    <div class="shell navigazione-docente">
+      <div id="classi-docente" hidden>
+        <p id="classe-docente-attiva">Scegli la classe prima di lavorare sul registro.</p>
+        <nav aria-label="Scegli la classe"></nav>
+      </div>
+      <nav aria-label="Sezioni dell’area docente" id="menu-docente">
+        <a href="#accedi" aria-current="page">Accedi</a>
+        <a href="#chiudi" hidden>Chiudi lezione</a>
+        <a href="#gestisci" hidden>Gestisci</a>
+        <a href="#esse3" hidden>Esse3</a>
+      </nav>
+    </div>
   </header>
   <main class="shell">
     <section id="vista-accedi" aria-labelledby="titolo-accesso-docente">

@@ -2,6 +2,10 @@
 
 Questa versione implementa le quattro tappe del [PRD](PRD.md): **ripasso in aula**, **grafo guidato**, **consultazione completa** e **blocco esami**. I contenuti del pilota sono ricavati dagli appunti del corso. La divisione in lezioni è provvisoria e all’inizio nessuna lezione risulta svolta.
 
+## Identità visiva delle classi
+
+L’accento identifica la classe, non la sezione: A-K e L-Z devono restare distinguibili a colpo d’occhio in ogni redesign, sia in tema chiaro sia in tema scuro. La scelta iniziale anticipa lo stesso accento che accompagna la classe nell’header e nella navigazione. Mantenere anche il nome della classe: il colore non deve essere l’unico segnale. Le palette sono centralizzate in `styles.css` tramite `data-classe`; i componenti usano `--accent` e `--highlight`. I colori dei gruppi del grafo hanno un significato separato.
+
 ## Prova in locale
 
 Dalla cartella del progetto, avvia `python3 -m http.server 8000 --bind 127.0.0.1` e apri <http://127.0.0.1:8000/> nel browser sullo stesso dispositivo. Non aprire `index.html` come file: la pagina carica i contenuti via HTTP. Non ci sono dipendenze da installare o comandi di build. Per i test dei contenuti: `node --test`.
@@ -26,6 +30,8 @@ I registri studenti sono `contenuti/lezioni-a-k.md` e `contenuti/lezioni-l-z.md`
 ### Prova della modalità sbloccata
 
 Per consultare le schede anche con un registro vuoto, dalla home della classe tocca **Sblocca il programma**. Scegli **Resta in modalità guidata** per verificare che la schermata non cambi, poi apri di nuovo l’avviso e scegli **Mostra tutto**: deve aprirsi il **Glossario**. Ripeti lo sblocco partendo dal **Grafo degli argomenti trattati**: devi restare nel grafo, che ora mostra tutti i contenuti del pilota. Apri «Media calcolata sui dati di un campione» sia dal glossario sia dal grafo completo.
+
+La ricerca nel Glossario usa MiniSearch 7.2.0, incluso localmente in `vendor/minisearch-7.2.0/`. Indicizza titolo e spiegazione delle sole schede consultabili al primo accesso a ciascuna modalità e riusa l’indice in memoria. Supporta prefissi e refusi; una corrispondenza nella sola spiegazione mostra un breve estratto nella card.
 
 Il **Glossario** è disponibile anche senza sbloccare il programma: verifica che mostri solo gli argomenti trattati. Prova **Torna alla modalità guidata** da grafo, glossario, scheda trattata e scheda futura: solo dalla scheda futura torni alla home; nel glossario e nel grafo resti dove sei e gli argomenti non ancora trattati scompaiono. Ricaricando l’app, riparti sempre dalla home in modalità guidata, anche se prima eri in una scheda futura.
 
