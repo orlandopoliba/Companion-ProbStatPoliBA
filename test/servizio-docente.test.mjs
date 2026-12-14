@@ -256,6 +256,19 @@ test('la pianificazione comune pubblica entrambi i registri con un unico avanzam
   assert.deepEqual(JSON.parse(scritture[2].opzioni.body), { sha: commit, force: false });
 });
 
+test('Gestisci esclude il registro senza lezione selezionata e rifiuta destinazioni vuote', async () => {
+  for (const id of ['a-k', 'l-z']) {
+    const prova = simula();
+    const { credenziale } = await prova.accesso();
+    const dati = { programma: shaIniziale, destinazioni: {} };
+    assert.equal((await prova.pubblicaComune(credenziale, dati)).status, 400);
+    dati.destinazioni[id] = { ...modificaComune.destinazioni[id], operazioni: modificaComune.operazioni };
+    assert.equal((await prova.pubblicaComune(credenziale, dati)).status, 200);
+    const creazione = prova.chiamate.find(({ indirizzo }) => indirizzo.endsWith('/git/trees'));
+    assert.deepEqual(JSON.parse(creazione.opzioni.body).tree.map(({ path }) => path), [`contenuti/lezioni-${id}.md`]);
+  }
+});
+
 test('il commit comune include solo i registri che cambiano', async () => {
   const prova = simula();
   const { credenziale } = await prova.accesso();

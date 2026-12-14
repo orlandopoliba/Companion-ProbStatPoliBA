@@ -13,7 +13,7 @@ export function preparaPianoComune(corso, indice, operazioni) {
   if (nuova) lezioni.push(lezione);
   const visti = new Set();
   const note = [];
-  let cambiata = false;
+  let cambiata = nuova;
   for (const operazione of operazioni) {
     const { tipo, id, azione } = operazione ?? {};
     const argomento = programma.get(id);

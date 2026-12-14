@@ -40,6 +40,8 @@ test('l’argomento già svolto in una classe si aggiunge solo all’altra', () 
 });
 
 test('nuova lezione in coda, rimozione puntuale e rifiuto delle destinazioni svolte', () => {
+  const vuota = preparaPianoComune(ak, 'nuova', []);
+  assert.equal(leggiCorso(vuota.markdown, programma).lezioni.at(-1).titolo, 'Lezione 9');
   const nuova = preparaPianoComune(ak, 'nuova', [aggiungi('quantili')]);
   const lezioni = leggiCorso(nuova.markdown, programma).lezioni;
   assert.equal(lezioni.at(-1).titolo, 'Lezione 9');
