@@ -427,6 +427,72 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   border-radius: 0.55rem;
   background: #fff;
 }
+/* Prova locale: un livello di rami per lato, schede a larghezza leggibile. */
+#app.shell:has(.grafo-locale) { width: min(100%, 70rem); }
+.guida-grafo, .etichetta-rami { text-align: center; font-size: .9rem; color: var(--muted); }
+.guida-grafo { margin: 0 1rem .75rem; }
+.graph-scroll.grafo-locale {
+  display: block;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overscroll-behavior-x: contain;
+}
+.etichetta-rami { position: sticky; left: 0; font-weight: 600; color: var(--accent); }
+.etichetta-rami:empty, .rami:empty { display: none; }
+.albero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rem;
+  min-width: 100%;
+  width: max-content;
+  padding: 1rem;
+}
+.albero svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rami { display: flex; gap: .875rem; }
+.ramo, .centro-grafo {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  min-height: 3.75rem;
+  padding: .875rem;
+  border-radius: var(--raggio-card);
+  box-shadow: var(--ombra-card);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.ramo {
+  width: clamp(9.25rem, 42vw, 13rem);
+  font-size: .9375rem;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+  color: var(--testo);
+}
+.ramo:only-child, .centro-grafo { width: min(17rem, 80vw); }
+.ramo:is(:hover, :focus-visible, :active) { background: var(--highlight); border-color: var(--accent); }
+.centro-grafo {
+  background: var(--accent);
+  color: var(--su-accento);
+  text-decoration: none;
+  scroll-margin-block: 6rem;
+}
 .graph-surface { position: relative; }
 .graph-surface svg { position: absolute; inset: 0; color: var(--accent); pointer-events: none; }
 .graph-nodes { margin: 0; padding: 0; list-style: none; }

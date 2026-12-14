@@ -76,6 +76,8 @@ const versione = new URL(import.meta.url).search;
 const schede = new Map();
 let corso;
 let gruppiGrafo;
+const provaGrafo = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+let schedaAperta;
 let calendario;
 let bloccoMostrato;
 let sbloccata = false;
@@ -240,6 +242,11 @@ async function paginaGrafo(argomenti, mostraTutto) {
   const titolo = elemento('h1', mostraTutto ? 'Grafo completo degli argomenti' : 'Grafo degli argomenti trattati');
   if (!argomenti.size) {
     return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora argomenti pubblicati.' : 'Non c’è ancora nessun argomento trattato.')];
+  }
+  if (provaGrafo) {
+    const { grafoLocale } = await import('./grafo-locale.mjs?v=2');
+    const centro = schedaAperta ?? app.querySelector('.grafo-locale')?.dataset.centro;
+    return grafoLocale(argomenti, corso, caricaScheda, centro);
   }
   const [grafo, gruppi] = await Promise.all([
     caricaGrafo(argomenti, caricaScheda),
@@ -446,6 +453,7 @@ async function mostra(focalizza = false) {
     if (destinazione === strumento) voce.setAttribute('aria-current', 'page');
     else voce.removeAttribute('aria-current');
   }
+  schedaAperta = origine ? vista.slice(8) : undefined;
   mostraContenuto(contenuto, focalizza, Boolean(origine));
 }
 
