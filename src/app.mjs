@@ -1,7 +1,6 @@
 import {
-  leggiCorso, leggiScheda, leggiGruppiGrafo, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
+  leggiCorso, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from './contenuti.mjs?v=6';
-import { caricaGrafo, disponiGrafo } from './grafo.mjs';
 import { argomentiConsultabili, percorsoConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=9';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
 import { registroStudenti } from './registro.mjs?v=4';
@@ -75,8 +74,6 @@ const base = new URL('../contenuti/', import.meta.url);
 const versione = new URL(import.meta.url).search;
 const schede = new Map();
 let corso;
-let gruppiGrafo;
-const provaGrafo = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 let schedaAperta;
 let calendario;
 let bloccoMostrato;
@@ -167,12 +164,6 @@ async function home() {
   ];
 }
 
-function elementoSvg(tag, attributi) {
-  const nodo = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [nome, valore] of Object.entries(attributi)) nodo.setAttribute(nome, valore);
-  return nodo;
-}
-
 const indiceGlossario = preparaRicerca(caricaScheda);
 let ricercaGlossario = '';
 async function paginaElenco(argomenti, mostraTutto) {
@@ -243,79 +234,9 @@ async function paginaGrafo(argomenti, mostraTutto) {
   if (!argomenti.size) {
     return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora argomenti pubblicati.' : 'Non c’è ancora nessun argomento trattato.')];
   }
-  if (provaGrafo) {
-    const { grafoLocale } = await import('./grafo-locale.mjs?v=11');
-    const centro = schedaAperta ?? app.querySelector('.grafo-locale')?.dataset.centro;
-    return grafoLocale(argomenti, corso, caricaScheda, centro);
-  }
-  const [grafo, gruppi] = await Promise.all([
-    caricaGrafo(argomenti, caricaScheda),
-    gruppiGrafo ??= leggiFile('gruppi-grafo.md').then(leggiGruppiGrafo).catch(errore => {
-      gruppiGrafo = undefined;
-      console.warn('Grafo mostrato senza gruppi:', errore);
-      return new Map();
-    }),
-  ]);
-  const { posizioni, tracciati, larghezza, altezza } = disponiGrafo(grafo);
-  const istruzioni = elemento('p', 'Le frecce vanno dal prerequisito all’argomento che ne dipende. Colori ed etichette indicano i gruppi. Tocca un nodo per aprire la scheda. Se il grafo è più largo dello schermo, scorri di lato.');
-  istruzioni.id = 'istruzioni-grafo';
-  const riquadro = elemento('div', undefined, 'graph-scroll');
-  riquadro.tabIndex = 0;
-  riquadro.setAttribute('role', 'region');
-  riquadro.setAttribute('aria-label', 'Diagramma delle dipendenze');
-  riquadro.setAttribute('aria-describedby', istruzioni.id);
-  const superficie = elemento('div', undefined, 'graph-surface');
-  superficie.style.width = `${larghezza}px`;
-  superficie.style.height = `${altezza}px`;
-
-  const frecce = elementoSvg('svg', { width: larghezza, height: altezza, 'aria-hidden': 'true' });
-  const defs = elementoSvg('defs', {});
-  const marker = elementoSvg('marker', {
-    id: 'freccia-prerequisito', markerWidth: 9, markerHeight: 8, refX: 9, refY: 4,
-    markerUnits: 'userSpaceOnUse', orient: 'auto',
-  });
-  marker.append(elementoSvg('path', { d: 'M 0 0 L 9 4 L 0 8 Z', fill: 'currentColor' }));
-  defs.append(marker);
-  frecce.append(defs);
-  for (const d of tracciati) {
-    frecce.append(elementoSvg('path', {
-      d, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'marker-end': 'url(#freccia-prerequisito)',
-    }));
-  }
-  superficie.append(frecce);
-
-  const lista = elemento('ul', undefined, 'graph-nodes');
-  lista.setAttribute('role', 'list');
-  // L’ordine di tastiera segue quello visivo, anche se la checklist ha un ordine diverso.
-  const ordinati = [...grafo.nodi].sort((a, b) => {
-    const p = posizioni.get(a.id);
-    const q = posizioni.get(b.id);
-    return p.y - q.y || p.x - q.x;
-  });
-  for (const { id, titolo: nome, prerequisiti } of ordinati) {
-    const { x, y, w, h } = posizioni.get(id);
-    const voce = elemento('li');
-    Object.assign(voce.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-    const nodo = link(nome, `#scheda/${id}?da=grafo`);
-    const gruppo = gruppi.get(id);
-    if (gruppo) {
-      nodo.dataset.coloreGruppo = gruppo.colore;
-      nodo.replaceChildren(elemento('span', nome), elemento('span', gruppo.nome, 'graph-group'));
-    }
-    if (prerequisiti.length) {
-      const nomi = prerequisiti.map(ref => argomenti.get(ref).titolo);
-      const descrizione = elemento('span', `Prerequisiti diretti: ${nomi.join(', ')}.`, 'visually-hidden');
-      descrizione.id = `dipendenze-${id}`;
-      nodo.setAttribute('aria-describedby', descrizione.id);
-      voce.append(nodo, descrizione);
-    } else {
-      voce.append(nodo);
-    }
-    lista.append(voce);
-  }
-  superficie.append(lista);
-  riquadro.append(superficie);
-  return [titolo, istruzioni, riquadro];
+  const { grafoLocale } = await import('./grafo-locale.mjs?v=11');
+  const centro = schedaAperta ?? app.querySelector('.grafo-locale')?.dataset.centro;
+  return grafoLocale(argomenti, corso, caricaScheda, centro);
 }
 
 async function formulaLaTeX(sorgente) {
