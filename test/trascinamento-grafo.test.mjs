@@ -18,18 +18,21 @@ function prepara() {
   const prima = nodo('media', 100, 0);
   const dopo = nodo('deviazione', 200, 300);
   const albero = nodo('grafo', 0, 0);
-  albero.querySelectorAll = () => [prima, dopo];
+  const secondoVicino = nodo('media-pesata', 250, 150);
+  albero.querySelectorAll = () => albero.classList.contains('panoramica')
+    ? [prima, dopo, secondoVicino] : [prima, dopo];
   albero.addEventListener = (tipo, fn) => { eventi[tipo] = fn; };
   albero.animate = () => ({ cancel() {} });
-  abilitaTrascinamento(albero, centro, id => scelte.push(id));
+  const livelli = [];
+  abilitaTrascinamento(albero, centro, id => scelte.push(id), livello => livelli.push(livello));
   function invia(tipo, x = 0, y = 0, opzioni = {}) {
     let bloccato = false;
-    eventi[tipo]({ pointerId: 1, target: centro, isPrimary: true, button: 0, detail: 1,
+    eventi[tipo]({ type: tipo, pointerId: 1, target: centro, isPrimary: true, button: 0, detail: 1,
       clientX: x, clientY: y, preventDefault() { bloccato = true; }, stopPropagation() {}, ...opzioni });
     return bloccato;
   }
   invia('pointerdown');
-  return { albero, scelte, invia, prima, dopo };
+  return { albero, scelte, livelli, invia, prima, dopo, secondoVicino };
 }
 
 test('il trascinamento segue i due assi ed evidenzia solo la candidata più vicina', () => {
@@ -44,6 +47,39 @@ test('il trascinamento segue i due assi ed evidenzia solo la candidata più vici
   assert.deepEqual(scelte, ['deviazione']);
   assert.ok(invia('click'));
   assert.ok(!invia('click', 0, 0, { detail: 0 }));
+});
+
+test('il pinch cambia livello una sola volta e non attiva la card', () => {
+  const { invia, albero, livelli, scelte } = prepara();
+  const secondo = { pointerId: 2, isPrimary: false };
+  invia('pointerdown', 100, 0, secondo);
+  invia('pointermove', 70, 0, secondo);
+  invia('pointerup', 70, 0, secondo);
+  invia('pointerup');
+  assert.deepEqual(livelli, [true]);
+  assert.ok(invia('click'));
+  albero.classList.add('panoramica');
+  invia('pointerdown');
+  invia('pointerdown', 100, 0, secondo);
+  invia('pointermove', 135, 0, secondo);
+  invia('pointerup');
+  invia('pointerup', 135, 0, secondo);
+  assert.deepEqual(livelli, [true, false]);
+  assert.deepEqual(scelte, []);
+});
+
+test('in panoramica evidenzia e aggancia anche un secondo vicino senza cambiare zoom', () => {
+  const { invia, albero, scelte, livelli, secondoVicino } = prepara();
+  invia('pointerup');
+  albero.classList.add('panoramica');
+  invia('pointerdown');
+  invia('pointermove', -135, 10);
+  assert.ok(secondoVicino.classList.contains('candidata'));
+  invia('pointerup', -135, 10);
+  assert.ok(!secondoVicino.classList.contains('candidata'));
+  assert.deepEqual(scelte, ['media-pesata']);
+  assert.deepEqual(livelli, []);
+  assert.ok(invia('click'));
 });
 
 test('un tocco poco preciso resta un click', () => {

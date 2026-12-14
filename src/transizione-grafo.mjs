@@ -17,12 +17,21 @@ function misura(albero) {
     });
   }
   const svg = albero.querySelector('svg');
-  const { left, top } = svg.getBoundingClientRect();
+  const { left, top, width } = svg.getBoundingClientRect();
+  const scala = width / svg.clientWidth;
+  const colori = getComputedStyle(svg);
   for (const linea of svg.querySelectorAll('path')) {
-    const tipo = linea.classList.contains('secondaria') ? 'ramo' : 'centro';
+    // Anteprime e frecce principali hanno la stessa sequenza di comandi SVG.
+    // Le curve laterali hanno un percorso diverso e restano in dissolvenza.
+    const grigia = linea.classList.contains('secondaria');
+    const tipo = grigia && !linea.classList.contains('anteprima') ? 'laterale' : 'diretta';
+    const { strokeWidth, opacity } = getComputedStyle(linea);
     elementi.set(`${tipo}/${linea.dataset.da}/${linea.dataset.a}`, {
       nodo: linea.cloneNode(false),
-      stile: { transform: `translate(${left}px, ${top}px)`, d: `path('${linea.getAttribute('d')}')` },
+      stile: {
+        transform: `translate(${left}px, ${top}px) scale(${scala})`, d: `path('${linea.getAttribute('d')}')`,
+        stroke: grigia ? colori.color : colori.stroke, strokeWidth, opacity,
+      },
     });
   }
   return elementi;

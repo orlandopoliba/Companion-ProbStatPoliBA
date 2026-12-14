@@ -1,7 +1,8 @@
 import { caricaGrafo } from './grafo.mjs';
-import { cambiaCentro } from './transizione-grafo.mjs?v=4';
-import { disegnaSecondari } from './rami-secondari.mjs';
-import { abilitaTrascinamento } from './trascinamento-grafo.mjs';
+import { cambiaCentro } from './transizione-grafo.mjs?v=6';
+import { disegnaSecondari } from './rami-secondari.mjs?v=3';
+import { abilitaTrascinamento } from './trascinamento-grafo.mjs?v=3';
+import { secondiVicini, collegaPanoramica } from './panoramica-grafo.mjs?v=2';
 import { prerequisitiLezione } from './contenuti.mjs?v=6';
 
 export async function centroIniziale(argomenti, corso, caricaScheda, aperta) {
@@ -10,13 +11,19 @@ export async function centroIniziale(argomenti, corso, caricaScheda, aperta) {
   return primo?.id ?? argomenti.keys().next().value;
 }
 
-export function vicini(nodi, id) {
-  const centro = nodi.find(nodo => nodo.id === id);
-  return {
-    centro,
-    prima: nodi.filter(nodo => centro.prerequisiti.includes(nodo.id)),
-    dopo: nodi.filter(nodo => nodo.prerequisiti.includes(id)),
-  };
+// Stesso ordine per le card e per le anteprime, anche se il Markdown elenca
+// i prerequisiti in un ordine diverso da quello del programma.
+export function indicizzaRighe(nodi) {
+  const righe = new Map(nodi.map((centro, indice) => [centro.id, { centro, indice, prima: [], dopo: [] }]));
+  for (const { centro, prima } of righe.values()) {
+    for (const id of centro.prerequisiti) {
+      const origine = righe.get(id);
+      origine.dopo.push(centro);
+      prima.push(origine.centro);
+    }
+    prima.sort((a, b) => righe.get(a.id).indice - righe.get(b.id).indice);
+  }
+  return righe;
 }
 
 function crea(tag, classe, testo = '') {
@@ -54,10 +61,7 @@ export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
     centroIniziale(argomenti, corso, caricaScheda, aperta),
   ]);
   const titolo = crea('h1', 'visually-hidden', 'Collegamenti diretti');
-  const uscite = new Map();
-  for (const nodo of nodi) {
-    for (const id of nodo.prerequisiti) uscite.set(id, (uscite.get(id) ?? 0) + 1);
-  }
+  const righe = indicizzaRighe(nodi);
   if (!customElements.get('grafo-locale')) {
     customElements.define('grafo-locale', class extends HTMLElement {
       connectedCallback() {
@@ -77,20 +81,33 @@ export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
   const card = crea('a', 'centro-grafo');
   const sopra = crea('div', 'rami');
   const sotto = crea('div', 'rami');
-  albero.append(svg, sopra, card, sotto);
   vista.append(albero);
 
+  let panoramica = false;
   function disegna() {
     svg.replaceChildren();
-    disegnaSecondari(svg, archi, card, albero.querySelectorAll('[data-id]'));
-    collega(svg, card, sopra, true);
-    collega(svg, card, sotto, false);
+    const elementi = albero.querySelectorAll('[data-id]');
+    if (panoramica) {
+      // Compensa le file di altezza diversa: il bersaglio del gesto resta al centro.
+      const [a, b, , d, e] = albero.querySelectorAll('.rami');
+      const scarto = a.offsetHeight + b.offsetHeight - d.offsetHeight - e.offsetHeight;
+      albero.style.paddingBlock = `calc(2rem + ${Math.max(0, -scarto)}px) calc(2rem + ${Math.max(0, scarto)}px)`;
+      collegaPanoramica(svg, archi, vista.dataset.centro, elementi, righe);
+    } else {
+      albero.style.paddingBlock = '';
+      disegnaSecondari(svg, archi, card, elementi, righe);
+      collega(svg, card, sopra, true);
+      collega(svg, card, sotto, false);
+    }
     vista.scrollLeft = (albero.offsetWidth - vista.clientWidth) / 2;
     vista.scrollTop = (albero.offsetHeight - vista.clientHeight) / 2;
   }
-  function seleziona(id) {
+  function seleziona(id, espandi = panoramica) {
     cambiaCentro(albero, () => {
       albero.style.transform = '';
+      panoramica = espandi;
+      albero.classList.toggle('panoramica', panoramica);
+      vista.setAttribute('aria-label', panoramica ? 'Collegamenti fino al secondo vicino' : 'Collegamenti diretti');
       mostra(id);
       disegna();
       card.focus({ preventScroll: true });
@@ -100,28 +117,47 @@ export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
     riga.setAttribute('role', 'group');
     riga.setAttribute('aria-label', nome);
     riga.replaceChildren(...elenco.map(({ id, titolo, prerequisiti }) => {
+      if (id === vista.dataset.centro) return card;
       const pulsante = crea('button', 'ramo', titolo);
       const entrano = prerequisiti.length;
-      const escono = uscite.get(id) ?? 0;
+      const escono = righe.get(id).dopo.length;
       pulsante.setAttribute('aria-label', `${titolo}. Collegamenti in entrata: ${entrano}, in uscita: ${escono}.`);
       pulsante.type = 'button';
       pulsante.dataset.id = id;
+      if (panoramica) pulsante.classList.add('miniatura');
       pulsante.addEventListener('click', () => seleziona(id));
       return pulsante;
     }));
   }
   function mostra(id) {
-    const gruppo = vicini(nodi, id);
+    const gruppo = righe.get(id);
     vista.dataset.centro = id;
     card.dataset.id = id;
     card.href = `#scheda/${id}?da=grafo`;
     card.textContent = gruppo.centro.titolo;
     card.setAttribute('aria-label', `Apri scheda: ${gruppo.centro.titolo}`);
+    card.classList.toggle('miniatura', panoramica);
+    if (panoramica) {
+      const nomi = ['Prerequisiti indiretti', 'Prerequisiti', 'Argomenti collegati', 'Serve per', 'Utilizzi indiretti'];
+      const file = secondiVicini(righe, id).map((elenco, i) => {
+        const fila = crea('div', 'rami');
+        rami(fila, elenco, nomi[i]);
+        return fila;
+      });
+      albero.replaceChildren(svg, ...file);
+      return;
+    }
+    albero.replaceChildren(svg, sopra, card, sotto);
     rami(sopra, gruppo.prima, 'Prerequisiti');
     rami(sotto, gruppo.dopo, 'Serve per');
   }
   mostra(iniziale);
-  abilitaTrascinamento(albero, card, seleziona);
+  const cambiaLivello = espandi => seleziona(vista.dataset.centro, espandi);
+  abilitaTrascinamento(albero, card, seleziona, cambiaLivello);
+  vista.addEventListener('keydown', evento => {
+    if (evento.ctrlKey || evento.metaKey || evento.altKey || evento.repeat) return;
+    if ((!panoramica && evento.key === '-') || (panoramica && evento.key === '+')) cambiaLivello(!panoramica);
+  });
   vista.disegna = disegna;
   return [titolo, vista];
 }

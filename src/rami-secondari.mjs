@@ -1,13 +1,17 @@
 // Le coordinate dei rettangoli sono relative alla superficie del grafo.
-export function ramiSecondari(archi, idCentro, rettangoli) {
+export function ramiSecondari(archi, idCentro, rettangoli, righe) {
   const centro = rettangoli.get(idCentro);
   const sopra = r => r.bottom <= centro.top;
   const medio = r => (r.left + r.right) / 2;
   const porte = new Map();
   const linee = [];
-  function attacco(r, alto, destinazione) {
+  function attacco(r, alto, destinazione, id, vicino) {
     if (!porte.has(r)) porte.set(r, [[], []]);
-    const punto = { y: alto ? r.top : r.bottom, verso: alto ? -1 : 1, destinazione };
+    // La posizione futura include tutti i vicini, non solo quelli fuori campo.
+    const fila = alto ? righe.get(id).prima : righe.get(id).dopo;
+    const direzione = destinazione ? Math.sign(medio(destinazione) - medio(r))
+      : (2 * fila.findIndex(n => n.id === vicino) + 1 - fila.length) / fila.length;
+    const punto = { y: alto ? r.top : r.bottom, verso: alto ? -1 : 1, direzione };
     porte.get(r)[Number(alto)].push(punto);
     return punto;
   }
@@ -18,8 +22,8 @@ export function ramiSecondari(archi, idCentro, rettangoli) {
     if (!origine && !fine) continue;
     const stessaRiga = origine && fine && sopra(origine) === sopra(fine);
     // Tra sorelle passiamo all'esterno della riga, senza attraversare altre card.
-    const inizio = origine && attacco(origine, stessaRiga ? sopra(origine) : false, fine);
-    const arrivo = fine && attacco(fine, stessaRiga ? sopra(fine) : true, origine);
+    const inizio = origine && attacco(origine, stessaRiga ? sopra(origine) : false, fine, da, a);
+    const arrivo = fine && attacco(fine, stessaRiga ? sopra(fine) : true, origine, a, da);
     linee.push({ da, a, inizio, arrivo, stessaRiga });
   }
   for (const [r, lati] of porte) {
@@ -28,16 +32,18 @@ export function ramiSecondari(archi, idCentro, rettangoli) {
       const x = medio(r);
       const interno = punti[0].verso === (sopra(r) ? 1 : -1);
       // Sul lato interno il punto centrale è già usato dalla freccia principale.
-      const direzione = p => p.destinazione ? medio(p.destinazione) : x;
-      punti.sort((p, q) => direzione(p) - direzione(q));
-      const n = punti.length + Number(interno);
-      const passo = Math.min(28, (r.right - r.left - 24) / n);
+      punti.sort((p, q) => p.direzione - q.direzione);
+      const sinistra = punti.filter(p => p.direzione < 0).length;
+      const destra = punti.filter(p => p.direzione > 0).length;
+      const centrali = punti.length - sinistra - destra;
+      const primaDelCentro = sinistra + (interno && sinistra < destra ? centrali : 0);
+      const spazioLaterale = (r.right - r.left) / 2 - 12;
+      const passo = Math.min(26, spazioLaterale / Math.max(1, primaDelCentro, punti.length - primaDelCentro));
       punti.forEach((p, i) => {
-        let indice = i - (n - 1) / 2;
-        if (interno && i >= Math.floor(n / 2)) indice++;
-        if (interno && punti.length === 1) indice = direzione(p) < x ? -1 : 1;
+        let indice = i - primaDelCentro;
+        if (indice >= 0 && (interno || !centrali)) indice++;
         p.x = x + indice * passo;
-        p.apertura = indice * 8;
+        p.apertura = p.direzione * 30;
         const spazio = sopra(r) ? centro.top - r.bottom : r.top - centro.bottom;
         p.lunghezza = interno ? Math.min(42, spazio * .66) : 64;
       });
@@ -72,7 +78,7 @@ export function ramiSecondari(archi, idCentro, rettangoli) {
   });
 }
 
-export function disegnaSecondari(svg, archi, card, elementi) {
+export function disegnaSecondari(svg, archi, card, elementi, righe) {
   const origine = svg.getBoundingClientRect();
   const rettangoli = new Map();
   for (const nodo of elementi) {
@@ -82,16 +88,21 @@ export function disegnaSecondari(svg, archi, card, elementi) {
       top: r.top - origine.top, bottom: r.bottom - origine.top,
     });
   }
+  disegnaLineeSecondarie(svg, ramiSecondari(archi, card.dataset.id, rettangoli, righe));
+}
+
+export function disegnaLineeSecondarie(svg, linee) {
   const crea = tag => document.createElementNS(svg.namespaceURI, tag);
   const defs = crea('defs');
   svg.append(defs);
-  for (const { da, a, d, sfumatura } of ramiSecondari(archi, card.dataset.id, rettangoli)) {
+  for (const { da, a, d, sfumatura } of linee) {
     const linea = crea('path');
     linea.dataset.da = da;
     linea.dataset.a = a;
     linea.classList.add('secondaria');
     linea.setAttribute('d', d);
     if (sfumatura) {
+      linea.classList.add('anteprima');
       const gradiente = crea('linearGradient');
       gradiente.id = `ramo-esterno-${defs.childElementCount}`;
       gradiente.setAttribute('gradientUnits', 'userSpaceOnUse');

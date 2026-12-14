@@ -94,9 +94,11 @@ body { margin: 0; }
   width: min(calc(100% - 2 * var(--margine-studente)), 34rem);
 }
 #app { padding-block-start: var(--spazio-sezione); }
+/* Nell’app studenti il pinch non deve ingrandire la pagina insieme alle barre. */
+:root:has(.student-nav) { touch-action: pan-x pan-y; }
 /* Riserviamo lo swipe laterale all’app, ma non dentro i riquadri scorrevoli. */
 .student-nav, #app:not(:has(.graph-scroll, .formula)),
-#app > :not(.graph-scroll, .formula, .barra-ricerca) { touch-action: pan-y pinch-zoom; }
+#app > :not(.graph-scroll, .formula, .barra-ricerca) { touch-action: pan-y; }
 #app > .context { margin-bottom: 1rem; }
 #app:has(> .intestazione-ingresso) {
   display: grid;
@@ -448,7 +450,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   min-width: 100%;
   width: max-content;
   padding: 1rem;
-  touch-action: pinch-zoom;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -519,6 +521,25 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   color: var(--su-accento);
   text-decoration: none;
   scroll-margin-block: 6rem;
+}
+.albero.panoramica {
+  grid-template-rows: repeat(5, max-content);
+  align-content: center;
+  gap: clamp(1.75rem, 4dvh, 2.5rem);
+  padding: 2rem 1rem;
+}
+.panoramica .rami { gap: .6rem; }
+.panoramica .miniatura { position: relative; }
+.panoramica .miniatura, .transizione-grafo .miniatura {
+  width: clamp(7rem, 29vw, 9rem);
+  padding: .5rem;
+  font-size: .75rem;
+  line-height: 1.25;
+  border-radius: .75rem;
+}
+.panoramica .rami:nth-child(4):has(> :last-child:nth-child(even))::before {
+  content: '';
+  width: clamp(7rem, 29vw, 9rem);
 }
 .graph-surface { position: relative; }
 .graph-surface svg { position: absolute; inset: 0; color: var(--accent); pointer-events: none; }
