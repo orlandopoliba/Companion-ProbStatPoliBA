@@ -1,5 +1,7 @@
 import { caricaGrafo } from './grafo.mjs';
-import { cambiaCentro } from './transizione-grafo.mjs?v=2';
+import { cambiaCentro } from './transizione-grafo.mjs?v=4';
+import { disegnaSecondari } from './rami-secondari.mjs';
+import { abilitaTrascinamento } from './trascinamento-grafo.mjs';
 import { prerequisitiLezione } from './contenuti.mjs?v=6';
 
 export async function centroIniziale(argomenti, corso, caricaScheda, aperta) {
@@ -47,12 +49,15 @@ function collega(svg, card, riga, ingresso) {
 }
 
 export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
-  const [{ nodi }, iniziale] = await Promise.all([
+  const [{ nodi, archi }, iniziale] = await Promise.all([
     caricaGrafo(argomenti, caricaScheda),
     centroIniziale(argomenti, corso, caricaScheda, aperta),
   ]);
   const titolo = crea('h1', 'visually-hidden', 'Collegamenti diretti');
-  const guida = crea('p', 'guida-grafo');
+  const uscite = new Map();
+  for (const nodo of nodi) {
+    for (const id of nodo.prerequisiti) uscite.set(id, (uscite.get(id) ?? 0) + 1);
+  }
   if (!customElements.get('grafo-locale')) {
     customElements.define('grafo-locale', class extends HTMLElement {
       connectedCallback() {
@@ -72,31 +77,36 @@ export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
   const card = crea('a', 'centro-grafo');
   const sopra = crea('div', 'rami');
   const sotto = crea('div', 'rami');
-  const prima = crea('div', 'etichetta-rami');
-  const dopo = crea('div', 'etichetta-rami');
   albero.append(svg, sopra, card, sotto);
-  vista.append(prima, albero, dopo);
+  vista.append(albero);
 
   function disegna() {
     svg.replaceChildren();
+    disegnaSecondari(svg, archi, card, albero.querySelectorAll('[data-id]'));
     collega(svg, card, sopra, true);
     collega(svg, card, sotto, false);
-    vista.scrollLeft = (vista.scrollWidth - vista.clientWidth) / 2;
+    vista.scrollLeft = (albero.offsetWidth - vista.clientWidth) / 2;
+    vista.scrollTop = (albero.offsetHeight - vista.clientHeight) / 2;
   }
-  function rami(riga, etichetta, elenco, nome) {
-    etichetta.textContent = elenco.length ? `${nome} · ${elenco.length}` : '';
+  function seleziona(id) {
+    cambiaCentro(albero, () => {
+      albero.style.transform = '';
+      mostra(id);
+      disegna();
+      card.focus({ preventScroll: true });
+    });
+  }
+  function rami(riga, elenco, nome) {
     riga.setAttribute('role', 'group');
     riga.setAttribute('aria-label', nome);
-    riga.replaceChildren(...elenco.map(({ id, titolo }) => {
+    riga.replaceChildren(...elenco.map(({ id, titolo, prerequisiti }) => {
       const pulsante = crea('button', 'ramo', titolo);
+      const entrano = prerequisiti.length;
+      const escono = uscite.get(id) ?? 0;
+      pulsante.setAttribute('aria-label', `${titolo}. Collegamenti in entrata: ${entrano}, in uscita: ${escono}.`);
       pulsante.type = 'button';
       pulsante.dataset.id = id;
-      pulsante.addEventListener('click', () => cambiaCentro(albero, () => {
-        mostra(id);
-        disegna();
-        card.focus({ preventScroll: true });
-        card.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
-      }));
+      pulsante.addEventListener('click', () => seleziona(id));
       return pulsante;
     }));
   }
@@ -107,12 +117,11 @@ export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
     card.href = `#scheda/${id}?da=grafo`;
     card.textContent = gruppo.centro.titolo;
     card.setAttribute('aria-label', `Apri scheda: ${gruppo.centro.titolo}`);
-    rami(sopra, prima, gruppo.prima, 'Prerequisiti');
-    rami(sotto, dopo, gruppo.dopo, 'Serve per');
-    guida.textContent = gruppo.prima.length || gruppo.dopo.length
-      ? 'Tocca un ramo per portarlo al centro.' : 'Nessun collegamento diretto disponibile.';
+    rami(sopra, gruppo.prima, 'Prerequisiti');
+    rami(sotto, gruppo.dopo, 'Serve per');
   }
   mostra(iniziale);
+  abilitaTrascinamento(albero, card, seleziona);
   vista.disegna = disegna;
-  return [titolo, guida, vista];
+  return [titolo, vista];
 }

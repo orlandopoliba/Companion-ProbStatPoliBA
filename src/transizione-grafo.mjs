@@ -18,8 +18,9 @@ function misura(albero) {
   }
   const svg = albero.querySelector('svg');
   const { left, top } = svg.getBoundingClientRect();
-  for (const linea of svg.children) {
-    elementi.set(`${linea.dataset.da}/${linea.dataset.a}`, {
+  for (const linea of svg.querySelectorAll('path')) {
+    const tipo = linea.classList.contains('secondaria') ? 'ramo' : 'centro';
+    elementi.set(`${tipo}/${linea.dataset.da}/${linea.dataset.a}`, {
       nodo: linea.cloneNode(false),
       stile: { transform: `translate(${left}px, ${top}px)`, d: `path('${linea.getAttribute('d')}')` },
     });
@@ -29,20 +30,19 @@ function misura(albero) {
 
 // Il contenitore cambia dimensioni, ma ciascun titolo conserva la propria impaginazione.
 function preparaTitoli(nodo, da, a) {
-  const titolo = nodo.textContent;
-  nodo.replaceChildren();
   nodo.style.overflow = 'hidden';
-  for (const stato of [da, a]) {
+  const titoli = [da, a].map(stato => {
     const testo = document.createElement('span');
-    testo.textContent = titolo;
+    testo.append(...stato.nodo.childNodes);
     Object.assign(testo.style, stato.testo, {
       position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
     });
-    nodo.append(testo);
     testo.animate({ opacity: stato === da ? [1, 0] : [0, 1] }, {
       delay: 100, duration: 110, fill: 'both',
     });
-  }
+    return testo;
+  });
+  nodo.replaceChildren(...titoli);
 }
 
 export function cambiaCentro(albero, aggiorna) {
