@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente</title>
-  <link rel="stylesheet" href="../styles.css?v=docente-16">
+  <link rel="stylesheet" href="../styles.css?v=docente-17">
   <script type="module" src="../src/docente.mjs?v=16"></script>
 </head>
 <body>
@@ -30,12 +30,14 @@
     <a href="#esse3"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/file-excel.svg')"></span>Esse3</a>
   </nav>
   <main class="shell">
-    <section id="vista-accedi" aria-labelledby="titolo-accesso-docente">
-      <h1 id="titolo-accesso-docente">Accedi</h1>
-      <p id="stato-accesso-docente" role="status">Verifica della sessione…</p>
-      <a id="accedi-docente" href="/auth/github" hidden>Accedi con GitHub</a>
-      <button id="esci-docente" type="button" hidden>Esci</button>
-      <noscript><p>Attiva JavaScript per accedere all’area docente.</p></noscript>
+    <section id="vista-accedi" class="selezione-classe" aria-labelledby="titolo-accesso-docente">
+      <header class="intestazione-ingresso">
+        <h1 id="titolo-accesso-docente">Accedi</h1>
+        <p id="stato-accesso-docente" role="status">Verifica della sessione…</p>
+        <noscript><p>Attiva JavaScript per accedere all’area docente.</p></noscript>
+      </header>
+      <a id="accedi-docente" class="scelta-classe" href="/auth/github" hidden>Accedi con GitHub</a>
+      <button id="esci-docente" class="scelta-classe" type="button" hidden>Esci</button>
     </section>
 
     <section id="vista-chiudi" aria-labelledby="titolo-vista-chiudi" hidden>
