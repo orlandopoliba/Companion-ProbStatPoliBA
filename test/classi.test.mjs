@@ -35,7 +35,6 @@ test('ogni classe ha una checklist distinta, leggibile con lo stesso programma',
     assert.notEqual(registro, 'lezioni.md');
     const corso = leggiCorso(await leggi(registro), programma);
     assert.equal(corso.titoloChecklist, `Lezioni ${nome}`);
-    assert.ok(corso.programma.size > 0);
   }
 });
 

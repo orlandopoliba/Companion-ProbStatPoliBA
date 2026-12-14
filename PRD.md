@@ -1,7 +1,7 @@
 # PRD — Companion di Probabilità e Statistica
 
 **Corso:** Ingegneria Gestionale, Politecnico di Bari  
-**Stato:** prototipo funzionante con contenuti pilota e interfaccia provvisoria. Le prossime attività sono nella [sezione 6](#6-prossimi-passi).
+**Stato:** app funzionante, in redazione dei contenuti definitivi. Lo stile di riferimento è implementato: Poppins, card arrotondate, verde per A-K e viola per L-Z. L’area docente usa il blu. La [priorità](#6-prossimi-passi) è la revisione dei contenuti, una lezione alla volta.
 
 ## 1. Obiettivo
 
@@ -36,19 +36,19 @@ Ogni scheda contiene una spiegazione breve, la formula quando serve e, in fondo,
 
 ### Spoiler e ritorno alla modalità guidata
 
-- Prima di sbloccare il programma, l’app mostra una conferma intitolata **Spoiler sul programma**: «Il grafo e le schede includeranno anche gli argomenti delle prossime lezioni. Vuoi continuare?» Sono sufficienti due pulsanti, senza quiz né caselle da spuntare.
-- **Resta in modalità guidata** chiude l’avviso e lascia lo studente nella schermata di partenza. **Mostra tutto** attiva la modalità sbloccata: chi è nel grafo rimane nel grafo e vede tutto il programma; dalle altre schermate si apre il **Glossario**.
-- Il comando **Torna alla modalità guidata** è disponibile anche dentro le schede e non chiede conferma. Dal grafo o dal glossario si rimane nella stessa vista, che torna a mostrare solo gli argomenti trattati. Si resta anche nel registro o in una scheda già trattata. Da una scheda futura si torna alla home normale: prima lezione prevista, altrimenti ultima svolta.
+- L’interruttore **Sblocca contenuti** nel menu apre la conferma **Spoiler sul programma**: «Verranno inclusi anche gli strumenti delle lezioni non ancora svolte. Vuoi continuare?» L’interruttore resta spento fino alla conferma.
+- **Resta sul percorso guidato** chiude l’avviso e lascia lo studente nella schermata di partenza. **Sblocca tutti i contenuti** attiva la modalità sbloccata: chi è nel grafo rimane nel grafo e vede tutto il programma; dalle altre schermate si apre il **Glossario**.
+- Spegnere **Sblocca contenuti** riporta alla modalità guidata senza conferma, anche dalle schede. Dal grafo o dal glossario si rimane nella stessa vista, che torna a mostrare solo gli argomenti trattati. Si resta anche nel registro o in una scheda già trattata. Da una scheda futura si torna alla home normale: prima lezione prevista, altrimenti ultima svolta.
 
 ## 3. Contenuti e lavoro del docente
 
 Il **programma** è una lista ordinata e fissata nel Markdown. L’area docente consente di selezionare le voci del programma con caselle di spunta, non di crearle o modificarle. Gli argomenti di una lezione si presentano nell’ordine del programma. Ogni voce può avere una scheda consultabile oppure comparire solo nel registro e nella copia per Esse3. Le voci senza scheda si possono pianificare e segnare come svolte, ma non entrano nel glossario, nel grafo o nei richiami e non generano prerequisiti automatici.
 
-La **checklist** mantiene due registri, uno per **A-K** e uno per **L-Z**. Ciascuno conserva, per ogni lezione, data, stato (`prevista` o `svolta`), elenco degli argomenti e, separatamente, gli eventuali richiami manuali. Alla migrazione si parte con due registri vuoti: la checklist attuale è di prova e sarà sostituita senza rimuovere programma, schede o dipendenze. Prima della chiusura l’elenco contiene gli argomenti previsti; dopo la chiusura contiene solo quelli effettivamente svolti. La data effettiva di svolgimento si indica alla chiusura: è precompilata con oggi, si può cambiare e serve solo al registro. Una nuova lezione prevista non ha una data e l’ordine delle lezioni non cambia in base alle date. **Copia per Esse3** usa l’elenco definitivo dei titoli, senza formule, link o richiami.
+La **checklist** mantiene due registri, uno per **A-K** e uno per **L-Z**. Ciascuno conserva, per ogni lezione, data, stato (`prevista` o `svolta`), elenco degli argomenti e, separatamente, gli eventuali richiami manuali. La redazione definitiva parte da due registri vuoti e sostituisce anche il programma, le schede e i gruppi del grafo di prova. Prima della chiusura l’elenco contiene gli argomenti previsti; dopo la chiusura contiene solo quelli effettivamente svolti. La data effettiva di svolgimento si indica alla chiusura: è precompilata con oggi, si può cambiare e serve solo al registro. Una nuova lezione prevista non ha una data e l’ordine delle lezioni non cambia in base alle date. **Copia per Esse3** usa l’elenco definitivo dei titoli, senza formule, link o richiami.
 
 Le **schede** contengono i testi e i riferimenti stabili ai propri prerequisiti diretti. Ogni dipendenza si dichiara una volta sola: lo stesso dato alimenta i prerequisiti automatici della home, i link e il grafo. Ritoccare il titolo di una scheda non deve rompere i collegamenti.
 
-Il prototipo contiene un primo blocco di statistica descrittiva. Il programma e le schede pilota in `contenuti/` fanno da modello per i contenuti effettivi del corso, da sviluppare secondo la sezione 6.
+Il materiale in `contenuti/` cresce solo con la lezione in revisione e quelle già approvate. Il registro storico guida la sequenza didattica: date e stati storici non diventano lezioni svolte nei registri correnti.
 
 ## 4. Vincoli
 
@@ -63,7 +63,7 @@ Il prototipo contiene un primo blocco di statistica descrittiva. Il programma e 
 |---|---|---|
 | **1. Ripasso in aula** | Home sulla lezione corrente, poche schede di esempio e link ai prerequisiti. | Apro l’app, trovo la varianza e passo alla media. La home non mostra argomenti futuri e, se non c’è una prossima lezione, torna all’ultima svolta. |
 | **2. Grafo guidato** | Grafo cumulativo dei soli argomenti trattati, con accesso diretto alle schede. | Segno una lezione come svolta e verifico che, dopo la pubblicazione, i suoi argomenti compaiano nel grafo. Tocco un nodo e si apre subito la scheda. |
-| **3. Consultazione completa** | Conferma spoiler, elenco delle schede, grafo completo e ritorno alla modalità guidata. | Annullo la conferma e resto dove sono; poi scelgo «Mostra tutto»: dalla home arrivo al glossario, dal grafo resto nel grafo. Apro una scheda futura sia dal glossario sia dal grafo. Tornando alla modalità guidata, resto nel grafo, nel glossario o in una scheda già trattata; da una scheda futura torno alla home. Alla riapertura l’app parte in modalità guidata. |
+| **3. Consultazione completa** | Conferma spoiler, elenco delle schede, grafo completo e ritorno alla modalità guidata. | Annullo la conferma e resto dove sono; poi scelgo «Sblocca tutti i contenuti»: dalla home arrivo al glossario, dal grafo resto nel grafo. Apro una scheda futura sia dal glossario sia dal grafo. Tornando alla modalità guidata, resto nel grafo, nel glossario o in una scheda già trattata; da una scheda futura torno alla home. Alla riapertura l’app parte in modalità guidata. |
 | **4. Blocco esami** | Calendario giornaliero, intervento manuale a scadenza e avviso, da verificare prima della diffusione agli studenti. | Verifico che una data in calendario mostri l’avviso. Forzo l’apertura in un giorno d’esame e la chiusura fuori calendario. Dal giorno successivo torna a valere il calendario. |
 
 Ogni tappa si ferma per una prova del docente prima di passare alla successiva. Nelle prime tappe checklist e blocco si aggiornano direttamente su GitHub, anche da smartphone. L’installazione della PWA resta facoltativa per chi consulta l’app: i link funzionano anche senza installarla.
@@ -91,16 +91,21 @@ Nella scheda **Esse3** il modello vuoto `.xls` esportato da Esse3 viene selezion
 | **2. Registri indipendenti lato docente** | Scelta della classe nella pagina docente. Pianificazione, chiusura, data, rinvii e **Copia per Esse3** riguardano il registro attivo. | Chiudo una lezione di L-Z rinviando «Mediana». Verifico che il rinvio compaia solo nel piano di L-Z, che A-K resti invariata e che la copia per Esse3 dell’una non includa argomenti o lezioni dell’altra. |
 | **3. Pianifica per entrambe** | Preparo una nuova lezione per entrambe oppure applico modifiche puntuali a due lezioni ancora previste, scelte esplicitamente anche se hanno numeri diversi. La checklist mostra due spunte per voce, preseleziona le voci delle lezioni scelte e indica eventuali assegnazioni ad altre lezioni. Il riepilogo è separato per classe. | Aggiungo un argomento scegliendo **A-K → Lezione 8** e **L-Z → Lezione 7**. Verifico che i richiami e i rinvii già presenti non vengano cancellati. Se A-K ha già svolto l’argomento, l’app propone l’aggiunta solo a L-Z e applica il risultato solo dopo conferma. |
 
-Alla tappa 2 il Worker smette di usare `contenuti/lezioni.md`. Per il collaudo si inseriscono lezioni di prova con date e avanzamenti diversi nei due registri. Non si importano automaticamente le lezioni della vecchia checklist. Prima dell’uso effettivo si rimuovono i dati di collaudo.
+Il Worker usa solo i due registri di classe. I dati di collaudo dei registri non fanno parte dei contenuti definitivi.
 
 **Pianifica per entrambe** evita di preparare due volte lo stesso piano, ma non crea un legame permanente tra le lezioni: dopo la conferma ogni classe continua in modo indipendente. Per un argomento già assegnato a un’altra lezione prevista valgono le normali conferme di spostamento, nella classe interessata. Il riepilogo prima del commit indica cosa cambia per ciascuna classe, compresi spostamenti ed eventuali voci ignorate. Solo la conferma pubblica su `main`, con un unico commit dei registri che cambiano: se un registro o il programma è cambiato dal caricamento, la pubblicazione non parte. Un avanzamento concorrente del ramo durante il commit non viene sovrascritto.
 
 ## 6. Prossimi passi
 
-La base dell’app è già funzionante. La prossima fase riguarda i contenuti e l’esperienza di consultazione degli studenti, senza riscrivere i flussi già implementati.
+### Priorità: redigere e approvare i contenuti lezione per lezione
 
-1. **Sostituire il mockup con contenuti e strumenti del corso.** Usare la scaletta in `raw/dettaglio_argomenti.md` per organizzare il programma e gli appunti del docente per verificare notazione, formule e terminologia. Completare il materiale un blocco alla volta: distinguere le voci solo da registro da quelle con scheda, scrivere le schede e verificare i prerequisiti diretti. Per ogni blocco decidere quali strumenti interattivi servono e a quale domanda didattica rispondono. Collaudare su telefono un primo blocco reale, comprese le schede e gli strumenti previsti per quel blocco.
-2. **Scegliere e applicare uno stile visivo.** Lo stile definitivo è ancora da scegliere. Valutare le proposte sulle stesse schermate campione — Ripasso e una scheda con formula — su smartphone. Dopo la scelta, applicarla alle viste studenti, mantenendo leggibili titoli, formule, navigazione e stato della modalità guidata o sbloccata.
-3. **Migliorare la leggibilità del grafo dopo la scelta dello stile.** Verificare su smartphone sia il grafo guidato sia quello completo, usando contenuti reali. Dare priorità alla leggibilità dei titoli, alla direzione delle frecce e alla possibilità di seguire un prerequisito senza perdersi nello scorrimento. Conservare l’apertura diretta della scheda al tocco e le regole di visibilità delle due modalità. La soluzione di layout resta da decidere dopo la prova.
+1. Seguire l’ordine del registro dell’ultimo anno (`raw/A-K - Registro lezioni.md`), senza anticipare argomenti delle lezioni successive. Usare `raw/dettaglio_argomenti.md` per scomporre la lezione nelle voci del programma e segnalare eventuali accorpamenti o differenze rispetto al registro.
+2. Per ogni voce decidere se basta una voce di solo registro o serve una scheda. **Ogni scheda deve basarsi sugli appunti del docente in `raw/md.zip`** per definizioni, notazione, formule ed esempi. Se manca un riscontro negli appunti, segnalarlo al docente prima di completare la scheda. Dichiarare solo i prerequisiti diretti, collegati a schede esistenti o della stessa lezione; tenere stabili gli identificativi.
+3. Preparare le voci selezionabili nel programma e la checklist di revisione come `prevista`, senza data storica. Il riferimento A-K non popola automaticamente il registro L-Z. Verificare che schede, gruppi e collegamenti siano coerenti; non introdurre nuovi strumenti interattivi in questa fase senza accordo col docente.
+4. Consegnare un report con fonti, voci create, schede, collegamenti diretti e scelte da confermare. Il docente può modificare i file e dare feedback. **Non iniziare la lezione successiva finché il docente non ha approvato esplicitamente quella corrente.** Le fonti in `raw/` restano locali.
 
-La preparazione dei contenuti può procedere in parallelo alla scelta dello stile. Il lavoro di revisione del grafo viene dopo quella scelta.
+### Collaudo del grafo su smartphone
+
+**Prima prova:** aprire il grafo della stessa classe prima in modalità guidata, poi a programma sbloccato. Scegliere una scheda con più prerequisiti e provare a seguire una freccia dal prerequisito all’argomento che ne dipende. Annotare dove il titolo diventa difficile da leggere, la direzione è ambigua o lo scorrimento fa perdere il nodo di partenza. Scegliere il layout dopo questa prova.
+
+**Criteri di verifica:** i titoli e le punte delle frecce sono distinguibili in tema chiaro e scuro; scorrere dentro il grafo non cambia strumento; un tocco sul nodo apre direttamente la scheda. Restano invariati i filtri per classe e modalità e il significato dei gruppi descritto nella sezione 2. Punti di partenza: `src/grafo.mjs` per la disposizione, `paginaGrafo` in `src/app.mjs` per la vista e `test/grafo.test.mjs` per le verifiche automatiche.

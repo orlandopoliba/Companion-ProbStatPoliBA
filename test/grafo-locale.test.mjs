@@ -1,27 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { leggiCorso, leggiScheda, prerequisitiLezione } from '../src/contenuti.mjs';
+import { leggiCorso, prerequisitiLezione } from '../src/contenuti.mjs';
 import { caricaGrafo } from '../src/grafo.mjs';
 import { lineePanoramica, secondiVicini } from '../src/panoramica-grafo.mjs';
 import { centroIniziale, indicizzaRighe } from '../src/grafo-locale.mjs';
 
-const leggi = file => readFile(new URL(`../contenuti/${file}.md`, import.meta.url), 'utf8');
-const scheda = async id => leggiScheda(await leggi(`schede/${id}`));
-const programma = await leggi('programma');
+import { programmaGrafo, schedaGrafo as scheda } from './fixtures/grafo.mjs';
 
-for (const classe of ['a-k', 'l-z']) {
-  test(`il centro automatico segue la home ${classe} anche se la scheda non è più visibile`, async () => {
-    const corso = leggiCorso(await leggi(`lezioni-${classe}`), programma);
-    const [primo] = await prerequisitiLezione(corso, scheda);
-    const atteso = primo?.id ?? corso.trattati.keys().next().value;
-    assert.equal(await centroIniziale(corso.trattati, corso, scheda), atteso);
-    assert.equal(await centroIniziale(corso.trattati, corso, scheda, 'non-visibile'), atteso);
-  });
-}
+const registro = `## Lezione 1 | svolta
+- [Popolazione](schede/popolazione.md)
+- [Campione](schede/campione.md)
+## Lezione 2 | prevista
+- [Dati di un campione](schede/dati-campione.md)`;
+const corso = leggiCorso(registro, programmaGrafo);
+
+test('il centro automatico segue la home anche se la scheda non è più visibile', async () => {
+  const [primo] = await prerequisitiLezione(corso, scheda);
+  assert.equal(primo.id, 'campione');
+  assert.equal(await centroIniziale(corso.trattati, corso, scheda), primo.id);
+  assert.equal(await centroIniziale(corso.trattati, corso, scheda, 'non-visibile'), primo.id);
+});
+
+test('senza richiami visibili il centro è la prima scheda trattata, se esiste', async () => {
+  const senzaRichiami = leggiCorso(registro.split('\n## Lezione 2')[0], programmaGrafo);
+  assert.equal(await centroIniziale(senzaRichiami.trattati, senzaRichiami, scheda), 'popolazione');
+  const vuoto = leggiCorso('', programmaGrafo);
+  assert.equal(await centroIniziale(vuoto.trattati, vuoto, scheda), undefined);
+});
 
 test('la panoramica comprende anche i vicini laterali, senza duplicati o terzi vicini', async () => {
-  const corso = leggiCorso(await leggi('lezioni-a-k'), programma);
   const { nodi, archi } = await caricaGrafo(corso.schedeProgramma, scheda);
   const righe = indicizzaRighe(nodi);
   for (const { id } of nodi) {
@@ -42,7 +49,6 @@ test('la panoramica comprende anche i vicini laterali, senza duplicati o terzi v
 });
 
 test('la panoramica sfuma solo i collegamenti fra secondo e terzo vicino, anche nella riga centrale', async () => {
-  const corso = leggiCorso(await leggi('lezioni-a-k'), programma);
   const { nodi, archi } = await caricaGrafo(corso.schedeProgramma, scheda);
   const righe = indicizzaRighe(nodi);
   for (const { id } of nodi) {
@@ -65,7 +71,6 @@ test('la panoramica sfuma solo i collegamenti fra secondo e terzo vicino, anche 
 });
 
 test('la scheda aperta prevale e il grafo mostra un solo livello nei due versi', async () => {
-  const corso = leggiCorso(await leggi('lezioni-a-k'), programma);
   const id = await centroIniziale(corso.schedeProgramma, corso, scheda, 'varianza-dati');
   assert.equal(id, 'varianza-dati');
   const { nodi } = await caricaGrafo(corso.schedeProgramma, scheda);

@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { leggiCorso, leggiScheda } from '../src/contenuti.mjs';
+import { leggiProgramma } from '../src/contenuti.mjs';
 import { caricaGrafo } from '../src/grafo.mjs';
 import { ramiSecondari } from '../src/rami-secondari.mjs';
 import { indicizzaRighe } from '../src/grafo-locale.mjs';
 
-const leggi = file => readFile(new URL(`../contenuti/${file}.md`, import.meta.url), 'utf8');
-const corso = leggiCorso(await leggi('lezioni-a-k'), await leggi('programma'));
-const { nodi, archi } = await caricaGrafo(corso.schedeProgramma, async id => leggiScheda(await leggi(`schede/${id}`)));
+import { programmaGrafo, schedaGrafo } from './fixtures/grafo.mjs';
+
+const { nodi, archi } = await caricaGrafo(leggiProgramma(programmaGrafo), schedaGrafo);
 
 const righe = indicizzaRighe(nodi);
 

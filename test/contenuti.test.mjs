@@ -8,10 +8,8 @@ import {
 } from '../src/contenuti.mjs';
 
 const base = new URL('../contenuti/', import.meta.url);
-const [checklistDelCorso, testoProgramma] = await Promise.all(['lezioni.md', 'programma.md'].map(
-  nome => readFile(new URL(nome, base), 'utf8'),
-));
-const corsoReale = leggiCorso(checklistDelCorso, testoProgramma);
+const testoProgramma = await readFile(new URL('programma.md', base), 'utf8');
+const corsoReale = leggiCorso('', testoProgramma);
 async function scheda(id) {
   return leggiScheda(await readFile(new URL(`schede/${id}.md`, base), 'utf8'));
 }
