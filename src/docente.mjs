@@ -129,7 +129,7 @@ function mostraClassi() {
     const voce = document.createElement('a');
     voce.dataset.classe = id;
     voce.className = 'scelta-classe';
-    voce.textContent = nome;
+    voce.textContent = `Classe ${nome}`;
     if (id === classe?.id) voce.setAttribute('aria-current', 'page');
     selettore.append(voce);
   }
