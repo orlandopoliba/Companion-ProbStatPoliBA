@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente</title>
-  <link rel="stylesheet" href="../styles.css?v=docente-20">
+  <link rel="stylesheet" href="../styles.css?v=docente-21">
   <script type="module" src="../src/docente.mjs?v=20"></script>
 </head>
 <body>
@@ -48,13 +48,11 @@
       <p id="stato-chiusura" class="registro-note" role="status"></p>
       <div id="editor-chiusura" class="registro-tools" hidden>
         <h2 id="titolo-chiusura"></h2>
-        <p>Lascia spuntati gli argomenti svolti. Togli le spunte per rimandare gli argomenti previsti e spunta quelli trattati fuori programma.</p>
-        <label for="data-chiusura">Data di svolgimento</label>
+        <label for="data-chiusura">Data</label>
         <input type="date" id="data-chiusura" required>
-        <label for="cerca-chiusura">Filtra gli argomenti non ancora svolti</label>
-        <input type="search" id="cerca-chiusura" placeholder="es. varianza">
+        <input type="search" id="cerca-chiusura" aria-label="Cerca argomenti" placeholder="es. varianza">
         <div id="argomenti-svolti" class="piano-lista" role="group" aria-label="Argomenti svolti in questa lezione"></div>
-        <button type="button" id="annulla-chiusura">Ripristina spunte</button>
+        <button type="button" id="annulla-chiusura" class="scelta-classe">Ripristina argomenti previsti</button>
         <div id="riepilogo-chiusura" role="status" class="piano-lista"></div>
         <button type="button" id="conferma-chiusura" class="scelta-classe">Salva bozza</button>
       </div>
