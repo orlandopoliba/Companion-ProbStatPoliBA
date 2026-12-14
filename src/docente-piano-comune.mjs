@@ -20,6 +20,7 @@ function opzione(valore, testo) {
 export async function montaPianoComune() {
   const { programma, registri } = await api('bozza-comune');
   const stato = $('stato-piano-comune');
+  const anteprima = $('anteprima-bozza-comune');
   const dialogo = $('anteprima-piano-comune');
   const esito = $('esito-piano-comune');
   const salva = $('salva-piano-comune');
@@ -105,6 +106,7 @@ export async function montaPianoComune() {
       mostraClasse(classe);
     }
     bozza = undefined;
+    anteprima.hidden = true;
     apri.disabled = true;
     salva.disabled = !destinazioni.some(({ valore, celle }) => valore === 'nuova' || celle.some(modificata));
     if (salva.disabled) window.removeEventListener('beforeunload', avvisaUscita);
@@ -124,8 +126,7 @@ export async function montaPianoComune() {
         return { ...voce, indice, operazioni, piano: preparaPianoComune(voce.corso, indice, operazioni) };
       }).filter(({ piano }) => piano.markdown !== null);
       if (!scelte.length) throw new Error('Nessuna modifica da pubblicare.');
-      const riepilogo = $('riepilogo-piano-comune');
-      riepilogo.replaceChildren();
+      const riepilogo = document.createDocumentFragment();
       for (const { nome, testo, piano } of scelte) {
         riepilogo.append(nodo('h3', `${nome} → ${piano.titolo}`));
         for (const nota of piano.note) riepilogo.append(nodo('p', nota));
@@ -139,10 +140,13 @@ export async function montaPianoComune() {
         programma: programma.sha,
         destinazioni: Object.fromEntries(scelte.map(({ id, indice, sha, operazioni }) => [id, { indice, sha, operazioni }])),
       };
+      $('modifiche-bozza-comune').replaceChildren(riepilogo.cloneNode(true));
+      $('riepilogo-piano-comune').replaceChildren(riepilogo);
+      anteprima.hidden = false;
       salva.disabled = true;
       apri.disabled = false;
       stato.textContent = `Bozza salvata in questa pagina per ${scelte.map(({ nome }) => nome).join(' e ')}. Non ancora pubblicata.`;
-      apri.focus();
+      $('titolo-bozza-comune').focus();
     } catch (errore) {
       stato.textContent = errore.message;
       stato.focus();
@@ -166,6 +170,7 @@ export async function montaPianoComune() {
       const { commit, url } = await api('pubblica-comune', bozza);
       window.removeEventListener('beforeunload', avvisaUscita);
       bozza = undefined;
+      anteprima.hidden = true;
       campi.disabled = apri.disabled = true;
       dialogo.close();
       const link = nodo('a', `Commit ${commit.slice(0, 7)}`);
