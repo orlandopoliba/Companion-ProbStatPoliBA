@@ -1,10 +1,10 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { montaChiusura } from './docente-chiusura.mjs?v=9';
 import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
-import { montaEsse3 } from './docente-esse3.mjs?v=16';
+import { montaEsse3 } from './docente-esse3.mjs?v=18';
 import { montaPianoComune } from './docente-piano-comune.mjs?v=16';
 import { classi, leggiClasse } from './classi.mjs';
-import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=11';
+import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=18';
 import { scriviLezioni } from './pianificazione.mjs?v=9';
 import { lezionePreselezionata, testoPerEsse3 } from './registro.mjs';
 
@@ -25,6 +25,16 @@ const comune = !classe && new URLSearchParams(location.search).get('piano') === 
 const selettore = document.querySelector('#classi-docente');
 const tema = document.querySelector('#tema-scuro');
 const radice = document.documentElement;
+const titolo = document.querySelector('#titolo-sezione');
+const header = document.querySelector('.student-header');
+const misuraBarre = new ResizeObserver(voci => {
+  for (const { target } of voci) {
+    const proprieta = target === header ? '--altezza-intestazione' : '--altezza-toolbar';
+    radice.style.setProperty(proprieta, `${target.offsetHeight}px`);
+  }
+});
+misuraBarre.observe(header);
+misuraBarre.observe(document.querySelector('#menu-docente'));
 if (classe) radice.dataset.classe = classe.id;
 function applicaTema() {
   radice.dataset.tema = tema.checked ? 'scuro' : 'chiaro';
@@ -91,7 +101,7 @@ function mostraVista(focalizza = false) {
   if (vista === 'chiudi') aggiornaChiusura?.();
   if (vista === 'gestisci') aggiornaPianificazione?.();
   if (vista !== 'accedi') {
-    document.querySelector(`#vista-${vista} h1`).after(selettore);
+    document.getElementById(`vista-${vista}`).prepend(selettore);
     for (const link of selettore.querySelectorAll('a[data-classe]')) {
       link.href = `?classe=${link.dataset.classe}#${vista}`;
     }
@@ -105,9 +115,9 @@ function mostraVista(focalizza = false) {
     sezione.hidden = nome !== vista;
     if (nome === vista) {
       voce.setAttribute('aria-current', 'page');
+      titolo.textContent = voce.textContent.trim();
       if (focalizza) {
-        const titolo = sezione.querySelector('h1');
-        titolo.tabIndex = -1;
+        window.scrollTo(0, 0);
         titolo.focus();
       }
     } else voce.removeAttribute('aria-current');
@@ -144,6 +154,7 @@ async function avvia() {
       await montaPianoComune();
       autenticata = true;
       document.querySelector('#vista-accedi').hidden = true;
+      titolo.textContent = document.querySelector('#pianifica-entrambe').textContent;
       document.querySelector('#vista-piano-comune').hidden = false;
       for (const voce of menu) {
         if (voce.hash === '#gestisci') voce.setAttribute('aria-current', 'page');

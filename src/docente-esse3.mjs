@@ -1,5 +1,5 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
-import { api } from './docente-pubblicazione.mjs?v=11';
+import { api } from './docente-pubblicazione.mjs?v=18';
 
 const $ = id => document.getElementById(id);
 
@@ -13,8 +13,6 @@ export function montaEsse3(classe) {
   const esito = $('esito-esse3');
   let url;
   let inCorso = false;
-
-  $('titolo-vista-esse3').textContent = `Esse3 · ${classe.nome}`;
 
   function azzera() {
     if (url) URL.revokeObjectURL(url);
