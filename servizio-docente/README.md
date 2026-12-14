@@ -36,7 +36,11 @@ Wrangler non gira su Termux Android. Il workflow [Deploy area docente](../.githu
 
 Per una prova end-to-end che non tocchi il sito ufficiale, usa una GitHub App installata solo su un repository di prova con gli stessi file in `main` e imposta `GITHUB_REPOSITORY` di conseguenza.
 
-## Aggiornare i modelli Esse3
+## Modelli Esse3
+
+Il docente seleziona il modello `.xls` vuoto della classe direttamente nella scheda **Esse3**. Non serve configurare modelli sul server. La procedura seguente riguarda solo la vecchia API, non più usata dall’interfaccia.
+
+### Aggiornare i modelli della vecchia API
 
 I modelli vuoti `.xls` si salvano nei secret dell’ambiente `docente-production`, **mai** nel repository. Dalla radice del progetto, con i file originali in `raw/`:
 
@@ -45,7 +49,7 @@ base64 < raw/ExportRegistroDocente-A-K.xls | tr -d '\r\n' | gh secret set ESSE3_
 base64 < raw/ExportRegistroDocente-L-Z.xls | tr -d '\r\n' | gh secret set ESSE3_MODELLO_L_Z --env docente-production
 ```
 
-Avvia il workflow **Deploy area docente**: valida i due modelli e li aggiorna insieme nel database D1. Se non sono impostati entrambi e almeno uno è presente, il deploy si ferma; se entrambi mancano il deploy conserva i modelli già presenti in D1. L’API restituisce il modello della classe richiesta solo a una sessione docente valida. In seguito il browser compila il registro localmente.
+Avvia il workflow **Deploy area docente**: valida i due modelli e li aggiorna insieme nel database D1. Se non sono impostati entrambi e almeno uno è presente, il deploy si ferma; se entrambi mancano il deploy conserva i modelli già presenti in D1. L’API restituisce il modello della classe richiesta solo a una sessione docente valida.
 
 ## Cosa viene protetto
 

@@ -4,33 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#21558c">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#abcfff">
-  <title>Area docente · Probabilità e Statistica</title>
-  <link rel="stylesheet" href="../styles.css?v=docente-blu-1">
-  <script type="module" src="../src/docente.mjs?v=15"></script>
+  <meta name="theme-color" content="#f6f7f3">
+  <title>Area docente</title>
+  <link rel="stylesheet" href="../styles.css?v=docente-16">
+  <script type="module" src="../src/docente.mjs?v=16"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="testata-docente">
-      <div class="shell">
-        <div><strong>Area docente</strong><span>Probabilità e Statistica · Politecnico di Bari</span></div>
-        <a href="../">← App studenti</a>
+  <header class="student-header">
+    <div class="shell student-header-row">
+      <strong class="sezione-classe">Area docente</strong>
+      <button id="apri-opzioni" type="button" popovertarget="opzioni" aria-label="Opzioni"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div id="opzioni" popover>
+        <a href="../">Area studenti</a>
+        <label>Tema scuro
+          <input id="tema-scuro" class="visually-hidden" type="checkbox" role="switch">
+          <span class="interruttore" aria-hidden="true"></span>
+        </label>
       </div>
-    </div>
-    <div class="shell navigazione-docente">
-      <div id="classi-docente" hidden>
-        <p id="classe-docente-attiva">Scegli la classe prima di lavorare sul registro.</p>
-        <nav aria-label="Scegli la classe"></nav>
-      </div>
-      <nav aria-label="Sezioni dell’area docente" id="menu-docente">
-        <a href="#accedi" aria-current="page">Accedi</a>
-        <a href="#chiudi" hidden>Chiudi lezione</a>
-        <a href="#gestisci" hidden>Gestisci</a>
-        <a href="#esse3" hidden>Esse3</a>
-      </nav>
     </div>
   </header>
+  <nav class="student-nav" aria-label="Sezioni dell’area docente" id="menu-docente">
+    <a href="#accedi" aria-current="page"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/user-lock.svg')"></span>Accedi</a>
+    <a href="#chiudi"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/tasks.svg')"></span>Chiudi lezione</a>
+    <a href="#gestisci"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/edit.svg')"></span>Gestisci</a>
+    <a href="#esse3"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/file-excel.svg')"></span>Esse3</a>
+  </nav>
   <main class="shell">
     <section id="vista-accedi" aria-labelledby="titolo-accesso-docente">
       <h1 id="titolo-accesso-docente">Accedi</h1>
@@ -42,6 +40,8 @@
 
     <section id="vista-chiudi" aria-labelledby="titolo-vista-chiudi" hidden>
       <h1 id="titolo-vista-chiudi">Chiudi lezione</h1>
+      <nav id="classi-docente" aria-label="Scegli la classe"></nav>
+      <div data-registro-classe hidden>
       <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
       <p class="registro-note" data-stato-bozza role="status"></p>
       <p id="stato-chiusura" role="status"></p>
@@ -72,10 +72,13 @@
         </div>
         <p id="esito-copia" class="registro-note" role="status"></p>
       </details>
+      </div>
     </section>
 
     <section id="vista-gestisci" aria-labelledby="titolo-vista-gestisci" hidden>
       <h1 id="titolo-vista-gestisci">Gestisci</h1>
+      <a id="pianifica-entrambe" href="?piano=entrambe">Pianifica per entrambe</a>
+      <div data-registro-classe hidden>
       <div class="azioni-docente">
         <button id="nuova-lezione" type="button">Nuova lezione</button>
         <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
@@ -107,18 +110,23 @@
           <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
         </ul>
       </details>
+      </div>
     </section>
 
     <section id="vista-esse3" aria-labelledby="titolo-vista-esse3" hidden>
       <h1 id="titolo-vista-esse3">Esse3</h1>
-      <p>Il modello Esse3 della classe attiva viene selezionato automaticamente. Il registro cumulativo contiene solo le lezioni svolte e pubblicate su GitHub.</p>
+      <div data-registro-classe hidden>
+      <p>Seleziona il modello Esse3 della classe scelta. Il file viene compilato nel browser con le sole lezioni svolte e pubblicate su GitHub.</p>
       <form class="registro-tools" id="esporta-esse3">
+        <label for="modello-esse3">Modello Esse3 (.xls)</label>
+        <input id="modello-esse3" type="file" accept=".xls,application/vnd.ms-excel" required>
         <label class="piano-argomento"><input id="prova-esse3" type="checkbox"><span>File di prova: esporta solo la prima lezione</span></label>
         <button id="prepara-esse3" type="submit">Prepara Excel</button>
       </form>
       <p id="esito-esse3" role="status"></p>
       <p id="azioni-esse3" hidden><a id="scarica-esse3">Scarica registro Esse3 (.xls)</a></p>
       <p>Prima dell’importazione, compila ora d’inizio, ora di fine e ore accademiche. Il caricamento su Esse3 resta manuale.</p>
+      </div>
     </section>
 
     <section id="vista-piano-comune" aria-labelledby="titolo-piano-comune" hidden>
