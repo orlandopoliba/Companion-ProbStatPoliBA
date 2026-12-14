@@ -624,6 +624,20 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 }
 #vista-accedi header { align-self: end; }
 #stato-accesso-docente:empty { display: none; }
+#titolo-chiusura { margin: 0; }
+#annulla-chiusura { justify-self: center; }
+#vista-chiudi button.scelta-classe {
+  --accent: var(--mattone);
+  --su-accento: #fff;
+  display: block;
+  max-width: 24rem;
+  margin-inline: auto;
+  color: var(--su-accento);
+  border-color: var(--accent);
+}
+#vista-chiudi [data-apri-pubblicazione] { margin-top: var(--spazio-lista); }
+#vista-chiudi button.scelta-classe:disabled { opacity: .5; box-shadow: none; }
+#vista-chiudi .registro-note { text-align: center; }
 .area-docente #dialogo-pubblicazione {
   padding: clamp(1rem, 4vw, 2rem);
   border: 1px solid var(--border);
