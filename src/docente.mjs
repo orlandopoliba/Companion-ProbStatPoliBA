@@ -1,8 +1,8 @@
 import { leggiCorso } from './contenuti.mjs?v=5';
 import { montaChiusura } from './docente-chiusura.mjs?v=9';
 import { montaPianificazione } from './docente-pianificazione.mjs?v=9';
-import { montaEsse3 } from './docente-esse3.mjs?v=15';
-import { montaPianoComune } from './docente-piano-comune.mjs?v=13';
+import { montaEsse3 } from './docente-esse3.mjs?v=16';
+import { montaPianoComune } from './docente-piano-comune.mjs?v=16';
 import { classi, leggiClasse } from './classi.mjs';
 import { preparaPubblicazione } from './docente-pubblicazione.mjs?v=11';
 import { scriviLezioni } from './pianificazione.mjs?v=9';
@@ -19,7 +19,25 @@ const menu = [...document.querySelectorAll('#menu-docente a')];
 let lezioni;
 let aggiornaChiusura;
 let aggiornaPianificazione;
-let pianoComuneAttivo = false;
+let autenticata = false;
+const classe = leggiClasse(location.search);
+const comune = !classe && new URLSearchParams(location.search).get('piano') === 'entrambe';
+const selettore = document.querySelector('#classi-docente');
+const tema = document.querySelector('#tema-scuro');
+const radice = document.documentElement;
+if (classe) radice.dataset.classe = classe.id;
+function applicaTema() {
+  radice.dataset.tema = tema.checked ? 'scuro' : 'chiaro';
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(radice).backgroundColor;
+}
+let preferenza;
+try { preferenza = localStorage.getItem('probstat-tema'); } catch { /* Memoria non disponibile. */ }
+tema.checked = preferenza ? preferenza === 'scuro' : matchMedia('(prefers-color-scheme: dark)').matches;
+applicaTema();
+tema.addEventListener('change', () => {
+  applicaTema();
+  try { localStorage.setItem('probstat-tema', radice.dataset.tema); } catch { /* Solo per questa apertura. */ }
+});
 
 function aggiornaRegistro() {
   const lezione = lezioni[Number(scelta.value)];
@@ -67,16 +85,23 @@ function mostraRegistro(chiusa) {
 }
 
 function mostraVista(focalizza = false) {
-  if (pianoComuneAttivo) return;
+  if (comune && autenticata) return;
   const richiesta = location.hash.slice(1);
-  const autenticata = Boolean(aggiornaChiusura && aggiornaPianificazione);
   const vista = !autenticata ? 'accedi' : ['accedi', 'chiudi', 'gestisci', 'esse3'].includes(richiesta) ? richiesta : 'chiudi';
-  if (vista === 'chiudi') aggiornaChiusura();
-  if (vista === 'gestisci') aggiornaPianificazione();
+  if (vista === 'chiudi') aggiornaChiusura?.();
+  if (vista === 'gestisci') aggiornaPianificazione?.();
+  if (vista !== 'accedi') {
+    document.querySelector(`#vista-${vista} h1`).after(selettore);
+    for (const link of selettore.querySelectorAll('a[data-classe]')) {
+      link.href = `?classe=${link.dataset.classe}#${vista}`;
+    }
+    document.querySelector('#pianifica-entrambe').hidden = vista !== 'gestisci';
+  }
   for (const voce of menu) {
     const nome = voce.getAttribute('href').slice(1);
     const sezione = document.getElementById(`vista-${nome}`);
-    voce.hidden = !autenticata && nome !== 'accedi';
+    if (autenticata || nome === 'accedi') voce.removeAttribute('aria-disabled');
+    else voce.setAttribute('aria-disabled', 'true');
     sezione.hidden = nome !== vista;
     if (nome === vista) {
       voce.setAttribute('aria-current', 'page');
@@ -89,48 +114,49 @@ function mostraVista(focalizza = false) {
   }
 }
 
-function mostraClassi(classe, comune) {
-  const selettore = document.querySelector('#classi-docente');
-  const elenco = selettore.querySelector('nav');
+function mostraClassi() {
   for (const { id, nome } of classi) {
     const voce = document.createElement('a');
-    voce.href = `?classe=${id}`;
+    voce.dataset.classe = id;
+    voce.className = 'scelta-classe';
     voce.textContent = nome;
     if (id === classe?.id) voce.setAttribute('aria-current', 'page');
-    elenco.append(voce);
+    selettore.append(voce);
   }
-  const insieme = document.createElement('a');
-  insieme.href = '?piano=entrambe';
-  insieme.textContent = 'Pianifica per entrambe';
-  if (comune) insieme.setAttribute('aria-current', 'page');
-  elenco.append(insieme);
-  selettore.hidden = false;
+  selettore.append(document.querySelector('#pianifica-entrambe'));
   if (!classe) return;
-  document.querySelector('#classe-docente-attiva').textContent = `Classe ${classe.nome}`;
+  for (const pannello of document.querySelectorAll('[data-registro-classe]')) pannello.hidden = false;
   document.querySelector('#titolo-pubblicazione').textContent = `Riepilogo prima di pubblicare · ${classe.nome}`;
   const correzione = document.querySelector('#correggi-registro');
   correzione.href = `https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/${classe.registro}`;
   correzione.textContent = `Correggi il registro ${classe.nome}`;
-  document.title = `Area docente · ${classe.nome} · Probabilità e Statistica`;
+  selettore.querySelector('[aria-current]').addEventListener('click', evento => {
+    evento.preventDefault();
+    evento.stopPropagation();
+  });
 }
 
 async function avvia() {
   try {
-    const classe = leggiClasse(location.search);
-    const comune = !classe && new URLSearchParams(location.search).get('piano') === 'entrambe';
     const pubblicazione = await preparaPubblicazione(classe);
-    if (!pubblicazione) return;
-    mostraClassi(classe, comune);
+    if (!pubblicazione) return mostraVista();
     if (comune) {
       await montaPianoComune();
-      pianoComuneAttivo = true;
+      autenticata = true;
       document.querySelector('#vista-accedi').hidden = true;
-      document.querySelector('#menu-docente').hidden = true;
       document.querySelector('#vista-piano-comune').hidden = false;
-      document.querySelector('#classe-docente-attiva').textContent = 'Pianificazione per A-K e L-Z';
+      for (const voce of menu) {
+        if (voce.hash === '#gestisci') voce.setAttribute('aria-current', 'page');
+        else voce.removeAttribute('aria-current');
+        voce.href = `?${voce.hash}`;
+      }
       return;
     }
-    if (!classe) return;
+    mostraClassi();
+    if (!classe) {
+      autenticata = true;
+      return mostraVista();
+    }
     const corso = leggiCorso(pubblicazione.lezioni, pubblicazione.programma);
     lezioni = corso.lezioni;
     montaEsse3(classe);
@@ -144,6 +170,7 @@ async function avvia() {
       aggiornaBozza();
     });
     mostraRegistro();
+    autenticata = true;
     mostraVista();
   } catch (errore) {
     console.error(errore);
@@ -151,5 +178,8 @@ async function avvia() {
   }
 }
 
+document.querySelector('#menu-docente').addEventListener('click', evento => {
+  if (evento.target.closest('[aria-disabled="true"]')) evento.preventDefault();
+});
 window.addEventListener('hashchange', () => mostraVista(true));
 avvia();

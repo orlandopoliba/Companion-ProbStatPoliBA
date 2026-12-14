@@ -81,7 +81,7 @@ L’area docente è ospitata sul Worker, separata dall’app studenti. Il vecchi
 
 ### Export cumulativo per Esse3
 
-Nella scheda **Esse3** il modello vuoto `.xls` esportato da Esse3 viene selezionato automaticamente in base alla classe attiva. L’app genera nel browser una riga per ogni lezione `svolta` e pubblicata su GitHub, nell’ordine della checklist, compilando data, titolo, descrizione con i titoli degli argomenti e tipo `0001` (lezione). Conserva i marcatori e gli identificativi del modello e lascia vuoti gli orari e le ore accademiche, che il docente completa prima di caricare manualmente il file. I modelli sono conservati nel database privato e accessibili solo all’area docente autenticata; nessun file Excel entra nel repository pubblico. Si può scaricare un file di prova con la sola prima lezione per collaudare l’importazione.
+Nella scheda **Esse3** il docente seleziona il modello vuoto `.xls` esportato da Esse3 per la classe attiva. L’app genera nel browser una riga per ogni lezione `svolta` e pubblicata su GitHub, nell’ordine della checklist, compilando data, titolo, descrizione con i titoli degli argomenti e tipo `0001` (lezione). Conserva i marcatori e gli identificativi del modello e lascia vuoti gli orari e le ore accademiche, che il docente completa prima di caricare manualmente il file. Il modello resta nel browser e non viene inviato al server. Si può scaricare un file di prova con la sola prima lezione per collaudare l’importazione.
 
 ### Passaggio alle due classi: tappe da provare separatamente
 

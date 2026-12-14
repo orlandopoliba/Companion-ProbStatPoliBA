@@ -104,7 +104,7 @@ export async function montaPianoComune() {
   let bloccata = false;
   let sporca = false;
   const avvisaUscita = evento => { evento.preventDefault(); evento.returnValue = ''; };
-  $('classi-docente').addEventListener('click', evento => {
+  $('menu-docente').addEventListener('click', evento => {
     if (!evento.target.closest('a') || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
     if (inCorso || (sporca && !window.confirm('Uscire e scartare la pianificazione non pubblicata?'))) evento.preventDefault();
     else window.removeEventListener('beforeunload', avvisaUscita);
