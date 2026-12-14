@@ -1,4 +1,5 @@
 import { caricaGrafo } from './grafo.mjs';
+import { cambiaCentro } from './transizione-grafo.mjs?v=2';
 import { prerequisitiLezione } from './contenuti.mjs?v=6';
 
 export async function centroIniziale(argomenti, corso, caricaScheda, aperta) {
@@ -38,6 +39,8 @@ function collega(svg, card, riga, ingresso) {
     const fine = (ingresso ? centro.top : lato.top) - origine.top;
     const m = (y + fine) / 2;
     const linea = document.createElementNS(svg.namespaceURI, 'path');
+    linea.dataset.da = ingresso ? nodo.dataset.id : card.dataset.id;
+    linea.dataset.a = ingresso ? card.dataset.id : nodo.dataset.id;
     linea.setAttribute('d', `M ${da} ${y} C ${da} ${m}, ${a} ${m}, ${a} ${fine - 3} M ${a - 4} ${fine - 9} l 4 6 4 -6`);
     svg.append(linea);
   });
@@ -87,18 +90,20 @@ export async function grafoLocale(argomenti, corso, caricaScheda, aperta) {
     riga.replaceChildren(...elenco.map(({ id, titolo }) => {
       const pulsante = crea('button', 'ramo', titolo);
       pulsante.type = 'button';
-      pulsante.addEventListener('click', () => {
+      pulsante.dataset.id = id;
+      pulsante.addEventListener('click', () => cambiaCentro(albero, () => {
         mostra(id);
         disegna();
         card.focus({ preventScroll: true });
-        card.scrollIntoView({ block: 'nearest', inline: 'center' });
-      });
+        card.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+      }));
       return pulsante;
     }));
   }
   function mostra(id) {
     const gruppo = vicini(nodi, id);
     vista.dataset.centro = id;
+    card.dataset.id = id;
     card.href = `#scheda/${id}?da=grafo`;
     card.textContent = gruppo.centro.titolo;
     card.setAttribute('aria-label', `Apri scheda: ${gruppo.centro.titolo}`);

@@ -244,7 +244,7 @@ async function paginaGrafo(argomenti, mostraTutto) {
     return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora argomenti pubblicati.' : 'Non c’è ancora nessun argomento trattato.')];
   }
   if (provaGrafo) {
-    const { grafoLocale } = await import('./grafo-locale.mjs?v=2');
+    const { grafoLocale } = await import('./grafo-locale.mjs?v=4');
     const centro = schedaAperta ?? app.querySelector('.grafo-locale')?.dataset.centro;
     return grafoLocale(argomenti, corso, caricaScheda, centro);
   }

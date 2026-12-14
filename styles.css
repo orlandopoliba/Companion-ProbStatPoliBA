@@ -450,7 +450,21 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   width: max-content;
   padding: 1rem;
 }
-.albero svg {
+.albero.in-transizione { opacity: 0; pointer-events: none; }
+.transizione-grafo {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.transizione-grafo > :is(.ramo, .centro-grafo) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+.albero svg, .transizione-grafo svg {
   position: absolute;
   inset: 0;
   width: 100%;
