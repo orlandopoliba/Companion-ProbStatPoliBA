@@ -229,12 +229,12 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     return valore;
   }
 
-  async function fotografiaComune(env, token) {
+  async function fotografiaComune(env, token, selezionate = classi) {
     const ramo = await git(env, token, `ref/heads/${RAMO}`);
     const head = verificaSha(ramo.object?.sha);
     const [programma, ...registri] = await Promise.all([
       leggiFile(env, token, FILE_PROGRAMMA, head),
-      ...classi.map(({ registro }) => leggiFile(env, token, `contenuti/${registro}`, head)),
+      ...selezionate.map(({ registro }) => leggiFile(env, token, `contenuti/${registro}`, head)),
     ]);
     return { head, programma, registri };
   }
@@ -247,18 +247,22 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     try { body = JSON.parse(testo); }
     catch { throw new ErroreHTTP(400, 'Richiesta non valida.'); }
     const { programma, destinazioni, operazioni } = body ?? {};
-    const operazioniPerClasse = classi.map(({ id }) => destinazioni?.[id]?.operazioni ?? operazioni);
-    if (!classi.every(({ id }) => typeof destinazioni?.[id]?.sha === 'string' && SHA.test(destinazioni[id].sha)) ||
+    const selezionate = classi.filter(({ id }) => Object.hasOwn(destinazioni ?? {}, id));
+    if (!selezionate.length || selezionate.length !== Object.keys(destinazioni).length) {
+      throw new ErroreHTTP(400, 'Seleziona almeno una classe valida.');
+    }
+    const operazioniPerClasse = selezionate.map(({ id }) => destinazioni[id]?.operazioni ?? operazioni);
+    if (!selezionate.every(({ id }) => typeof destinazioni[id]?.sha === 'string' && SHA.test(destinazioni[id].sha)) ||
       typeof programma !== 'string' || !SHA.test(programma) || !operazioniPerClasse.every(Array.isArray)) {
       throw new ErroreHTTP(400, 'Mancano le versioni iniziali del programma o dei registri.');
     }
-    const foto = await fotografiaComune(env, token);
-    if (foto.programma.sha !== programma || classi.some(({ id }, i) => foto.registri[i].sha !== destinazioni[id].sha)) {
+    const foto = await fotografiaComune(env, token, selezionate);
+    if (foto.programma.sha !== programma || selezionate.some(({ id }, i) => foto.registri[i].sha !== destinazioni[id].sha)) {
       throw new ErroreHTTP(409, 'Un registro o il programma è cambiato. Ricarica e controlla le destinazioni prima di riprovare.');
     }
     let tree;
     try {
-      tree = classi.flatMap(({ id, registro }, i) => {
+      tree = selezionate.flatMap(({ id, registro }, i) => {
         const corso = leggiCorso(foto.registri[i].testo, foto.programma.testo);
         const { markdown } = preparaPianoComune(corso, destinazioni[id].indice, operazioniPerClasse[i]);
         return markdown === null ? [] : [{ path: `contenuti/${registro}`, mode: '100644', type: 'blob', content: markdown }];
@@ -272,7 +276,7 @@ export function creaWorker({ rete = (...args) => fetch(...args), ora = () => Dat
     const base = await git(env, token, `commits/${foto.head}`);
     const albero = await git(env, token, 'trees', 'POST', { base_tree: verificaSha(base.tree?.sha), tree });
     const commit = await git(env, token, 'commits', 'POST', {
-      message: 'Pubblica la pianificazione comune per A-K e L-Z', tree: verificaSha(albero.sha), parents: [foto.head],
+      message: `Pubblica la pianificazione per ${selezionate.map(({ nome }) => nome).join(' e ')}`, tree: verificaSha(albero.sha), parents: [foto.head],
     });
     const sha = verificaSha(commit.sha);
     // Un solo avanzamento non forzato: nessuna classe resta pubblicata da sola se il ramo cambia.

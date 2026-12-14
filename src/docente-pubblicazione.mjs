@@ -62,7 +62,7 @@ export async function preparaPubblicazione(classe) {
     conferma.disabled = inCorso || Boolean(impedimento || erroreBozza) || !modifiche.length;
     indietro.disabled = inCorso;
     esci.disabled = inCorso;
-    const messaggio = erroreBozza || (modifiche.length ? 'Bozza non pubblicata · condivisa tra le schede.' : 'Nessuna modifica da pubblicare.');
+    const messaggio = erroreBozza || (modifiche.length ? 'Bozza salvata in questa pagina, non ancora pubblicata.' : 'Nessuna modifica da pubblicare.');
     for (const nodo of statiBozza) nodo.textContent = messaggio;
   }
 

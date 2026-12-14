@@ -54,8 +54,8 @@
 /* Identità della classe: mantenere due accenti distinguibili in entrambi i temi. */
 [data-classe='a-k'] { --classe-chiaro: #205b40; --classe-scuro: #9de0b4; --tinta-chiara: #e0eee2; --tinta-scura: #304b3b; }
 [data-classe='l-z'] { --classe-chiaro: #633e99; --classe-scuro: #d3b5ff; --tinta-chiara: #efe7fc; --tinta-scura: #443254; }
-:root[data-classe], .scelta-classe[data-classe] { --accent: var(--classe-chiaro); --highlight: var(--tinta-chiara); }
-:root[data-tema='scuro'][data-classe], [data-tema='scuro'] .scelta-classe[data-classe] { --accent: var(--classe-scuro); --highlight: var(--tinta-scura); }
+:root[data-classe], :is(.scelta-classe, .piano-argomento)[data-classe] { --accent: var(--classe-chiaro); --highlight: var(--tinta-chiara); }
+:root[data-tema='scuro'][data-classe], [data-tema='scuro'] :is(.scelta-classe, .piano-argomento)[data-classe] { --accent: var(--classe-scuro); --highlight: var(--tinta-scura); }
 /* Anche le superfici e i colori secondari seguono la classe, non solo l’accento. */
 :root[data-classe='l-z'] {
   --testo-su-chiaro: #26232a;
@@ -318,11 +318,21 @@ button {
 .piano-argomento input[type='checkbox'] { min-height: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--accent); }
 .piano-argomento small { display: block; color: var(--muted); }
 .piano-voce-comune { padding-block-start: 0.6rem; border-top: 1px solid var(--border); }
-.piano-classi-voce { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 0.45rem; }
-.piano-classi-voce .piano-argomento { align-items: start; border: 0; cursor: pointer; }
+.piano-classi-voce { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-top: .5rem; }
+.piano-classi-voce .piano-argomento {
+  border: 0;
+  padding: .65rem;
+  gap: .45rem;
+  border-radius: .65rem;
+  background: var(--highlight);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.piano-classi-voce small { color: inherit; }
 .piano-classi-voce label:has(input:disabled) { cursor: default; }
 .azioni-docente { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-#avviso-spoiler, #dialogo-pubblicazione {
+#avviso-spoiler, #dialogo-pubblicazione, #anteprima-piano-comune {
   width: min(100% - 2rem, 26rem);
   padding: 1.2rem;
   border: 1px solid var(--border);
@@ -330,10 +340,10 @@ button {
   color: inherit;
   background: #fff;
 }
-#avviso-spoiler::backdrop, #dialogo-pubblicazione::backdrop { background: rgb(0 0 0 / 55%); }
+#avviso-spoiler::backdrop, #dialogo-pubblicazione::backdrop, #anteprima-piano-comune::backdrop { background: rgb(0 0 0 / 55%); }
 #avviso-spoiler { border-radius: var(--raggio-card); }
-#avviso-spoiler h2, #dialogo-pubblicazione h2 { margin-top: 0; }
-#dialogo-pubblicazione { width: min(100% - 2rem, 34rem); max-height: 85dvh; overflow-y: auto; }
+#avviso-spoiler h2, #dialogo-pubblicazione h2, #anteprima-piano-comune h2 { margin-top: 0; }
+#dialogo-pubblicazione, #anteprima-piano-comune { width: min(100% - 2rem, 34rem); max-height: 85dvh; overflow-y: auto; }
 #riepilogo-bozza { padding-inline-start: 1.2rem; }
 #riepilogo-bozza > li + li { margin-top: 0.6rem; }
 .spoiler-actions { display: grid; gap: var(--spazio-lista); }
@@ -625,7 +635,7 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
 #vista-accedi header { align-self: end; }
 #stato-accesso-docente:empty { display: none; }
 #titolo-chiusura { margin: 0; }
-#vista-chiudi button.scelta-classe {
+:is(#vista-chiudi, #vista-gestisci) button.scelta-classe {
   --accent: var(--mattone);
   --su-accento: #fff;
   display: block;
@@ -639,10 +649,10 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   color: var(--mattone);
 }
 [data-tema='scuro'] #vista-chiudi #annulla-chiusura { --mattone: #ffb4a5; }
-#vista-chiudi [data-apri-pubblicazione] { margin-top: var(--spazio-lista); }
-#vista-chiudi button.scelta-classe:disabled { opacity: .5; box-shadow: none; }
-#vista-chiudi .registro-note { text-align: center; }
-.area-docente #dialogo-pubblicazione {
+#vista-chiudi [data-apri-pubblicazione], #apri-piano-comune { margin-top: var(--spazio-lista); }
+:is(#vista-chiudi, #vista-gestisci) button.scelta-classe:disabled { opacity: .5; box-shadow: none; cursor: default; }
+:is(#vista-chiudi, #vista-gestisci) .registro-note { text-align: center; }
+.area-docente :is(#dialogo-pubblicazione, #anteprima-piano-comune) {
   padding: clamp(1rem, 4vw, 2rem);
   border: 1px solid var(--border);
   border-radius: var(--raggio-card);

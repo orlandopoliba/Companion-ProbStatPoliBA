@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente</title>
-  <link rel="stylesheet" href="../styles.css?v=docente-21">
-  <script type="module" src="../src/docente.mjs?v=20"></script>
+  <link rel="stylesheet" href="../styles.css?v=docente-22">
+  <script type="module" src="../src/docente.mjs?v=22"></script>
 </head>
 <body>
   <header class="student-header">
@@ -29,7 +29,7 @@
   <nav class="student-nav" aria-label="Sezioni dell’area docente" id="menu-docente">
     <a href="#accedi" aria-current="page"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/user-lock.svg')"></span>Accedi</a>
     <a href="#chiudi"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/tasks.svg')"></span>Chiudi lezione</a>
-    <a href="#gestisci"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/edit.svg')"></span>Gestisci</a>
+    <a href="?piano=entrambe#gestisci"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/edit.svg')"></span>Gestisci</a>
     <a href="#esse3"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/file-excel.svg')"></span>Esse3</a>
   </nav>
   <main class="shell">
@@ -62,43 +62,6 @@
       </div>
     </section>
 
-    <section id="vista-gestisci" aria-labelledby="titolo-sezione" hidden>
-      <a id="pianifica-entrambe" href="?piano=entrambe">Pianifica per entrambe</a>
-      <div data-registro-classe hidden>
-      <div class="azioni-docente">
-        <button id="nuova-lezione" type="button">Nuova lezione</button>
-        <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
-      </div>
-      <p class="registro-note" data-stato-bozza role="status"></p>
-      <p id="stato-piano" role="status"></p>
-      <div id="editor-lezione" class="registro-tools" hidden>
-        <label for="scelta-piano">Lezione prevista da modificare</label>
-        <select id="scelta-piano"></select>
-        <label for="titolo-lezione">Titolo</label>
-        <input type="text" id="titolo-lezione">
-        <label for="cerca-argomento">Filtra il programma</label>
-        <input type="search" id="cerca-argomento" placeholder="es. frequenza">
-        <details class="piano-lista" open>
-          <summary>Argomenti previsti <span id="conteggio-argomenti"></span></summary>
-          <div id="argomenti-previsti"></div>
-        </details>
-        <details class="piano-lista">
-          <summary>Richiami per la lezione <span id="conteggio-richiami"></span></summary>
-          <p>Senza selezione, i richiami sono automatici. Puoi scegliere anche argomenti futuri: saranno visibili agli studenti solo dopo averli svolti.</p>
-          <div id="richiami-previsti"></div>
-        </details>
-        <p id="esito-piano" role="status" class="registro-note"></p>
-      </div>
-      <details class="piano-lista">
-        <summary>Editor di GitHub</summary>
-        <ul>
-          <li><a id="correggi-registro">Correggi il registro</a></li>
-          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
-        </ul>
-      </details>
-      </div>
-    </section>
-
     <section id="vista-esse3" aria-labelledby="titolo-sezione" hidden>
       <div data-registro-classe hidden>
       <p>Seleziona il modello Esse3 della classe scelta. Il file viene compilato nel browser con le sole lezioni svolte e pubblicate su GitHub.</p>
@@ -114,37 +77,48 @@
       </div>
     </section>
 
-    <section id="vista-piano-comune" aria-labelledby="titolo-sezione" hidden>
-      <p>Scegli una lezione per classe. Le spunte mostrano ciò che è già previsto nelle due lezioni: aggiungi o togli una spunta nella classe che vuoi modificare. Gli eventuali spostamenti da altre lezioni si vedono nel riepilogo.</p>
+    <section id="vista-gestisci" aria-labelledby="titolo-sezione" hidden>
+      <p>Seleziona una lezione solo per le classi che vuoi modificare.</p>
       <form id="piano-comune">
         <fieldset class="registro-tools" id="campi-piano-comune">
-          <legend>Modifica comune</legend>
+          <legend class="visually-hidden">Pianificazione</legend>
           <div class="registro-tools" id="destinazioni-comuni"></div>
-          <label for="filtro-piano-comune">Filtra argomenti e richiami</label>
-          <input type="search" id="filtro-piano-comune" placeholder="es. frequenza">
           <details class="piano-lista" open>
             <summary>Argomenti</summary>
             <div class="registro-tools" id="operazioni-argomenti"></div>
           </details>
           <details class="piano-lista">
-            <summary>Richiami manuali</summary>
+            <summary>Richiami</summary>
             <div class="registro-tools" id="operazioni-richiami"></div>
           </details>
-          <button type="submit">Vedi anteprima per classe</button>
+          <button type="submit" id="salva-piano-comune" class="scelta-classe" disabled>Salva bozza</button>
         </fieldset>
       </form>
-      <p id="stato-piano-comune" role="status" tabindex="-1"></p>
-      <section id="anteprima-piano-comune" aria-labelledby="titolo-anteprima-comune" hidden>
-        <h2 id="titolo-anteprima-comune" tabindex="-1">Riepilogo prima di pubblicare</h2>
+      <button type="button" id="apri-piano-comune" class="scelta-classe" disabled>Pubblica su GitHub</button>
+      <p id="stato-piano-comune" class="registro-note" role="status" tabindex="-1"></p>
+      <details class="piano-lista">
+        <summary>Editor di GitHub</summary>
+        <ul>
+          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni-a-k.md">Correggi il registro A-K</a></li>
+          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/lezioni-l-z.md">Correggi il registro L-Z</a></li>
+          <li><a href="https://github.com/orlandopoliba/Companion-ProbStatPoliBA/edit/main/contenuti/esami.json">Modifica il calendario degli esami</a></li>
+        </ul>
+      </details>
+      <dialog id="anteprima-piano-comune" aria-labelledby="titolo-anteprima-comune">
+        <h2 id="titolo-anteprima-comune">Riepilogo prima di pubblicare</h2>
         <div id="riepilogo-piano-comune"></div>
-        <button type="button" id="pubblica-piano-comune">Conferma e pubblica su GitHub</button>
-      </section>
+        <p id="esito-piano-comune" role="status"></p>
+        <div class="azioni-docente">
+          <button type="button" id="indietro-piano-comune" autofocus>Indietro</button>
+          <button type="button" id="pubblica-piano-comune">Conferma e pubblica</button>
+        </div>
+      </dialog>
     </section>
   </main>
 
   <dialog id="dialogo-pubblicazione" aria-labelledby="titolo-pubblicazione">
     <h2 id="titolo-pubblicazione">Riepilogo prima di pubblicare</h2>
-    <p>Il commit su <code>main</code> include tutte le modifiche della bozza da entrambe le schede, solo per la classe attiva.</p>
+    <p>Il commit su <code>main</code> include le chiusure salvate nella bozza della classe attiva.</p>
     <ul id="riepilogo-bozza"></ul>
     <details class="piano-lista" id="dettagli-markdown">
       <summary>Confronta o copia il Markdown</summary>
