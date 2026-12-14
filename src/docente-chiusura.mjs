@@ -105,7 +105,7 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
     editor.hidden = !corrente;
     $('stato-chiusura').textContent = corrente ? '' : 'Non ci sono lezioni previste da chiudere.';
     if (!corrente) return;
-    titolo.textContent = `Prossima lezione: ${corrente.titolo}`;
+    titolo.textContent = `In chiusura: ${corrente.titolo}`;
     mostraArgomenti();
     aggiornaRiepilogo();
   }
@@ -124,9 +124,9 @@ export function montaChiusura({ lezioni, programma }, conclusa) {
       mostraRiepilogo(risultato);
       return;
     }
-    conclusa(lezione);
+    conclusa();
     aggiorna();
-    esito.textContent = `«${lezione.titolo}» è svolta nella bozza. La copia per Esse3 è aggiornata. Usa «Pubblica su GitHub» per salvare.`;
+    esito.textContent = `«${lezione.titolo}» è stata chiusa nella bozza. Per pubblicarla, scegli «Pubblica su GitHub».`;
     esito.focus();
   });
   return aggiorna;

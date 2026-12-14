@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente</title>
-  <link rel="stylesheet" href="../styles.css?v=docente-19">
-  <script type="module" src="../src/docente.mjs?v=19"></script>
+  <link rel="stylesheet" href="../styles.css?v=docente-20">
+  <script type="module" src="../src/docente.mjs?v=20"></script>
 </head>
 <body>
   <header class="student-header">
@@ -45,9 +45,7 @@
     <section id="vista-chiudi" aria-labelledby="titolo-sezione" hidden>
       <nav id="classi-docente" class="selezione-classe" aria-label="Scegli la classe"></nav>
       <div data-registro-classe hidden>
-      <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
-      <p class="registro-note" data-stato-bozza role="status"></p>
-      <p id="stato-chiusura" role="status"></p>
+      <p id="stato-chiusura" class="registro-note" role="status"></p>
       <div id="editor-chiusura" class="registro-tools" hidden>
         <h2 id="titolo-chiusura"></h2>
         <p>Lascia spuntati gli argomenti svolti. Togli le spunte per rimandare gli argomenti previsti e spunta quelli trattati fuori programma.</p>
@@ -56,25 +54,13 @@
         <label for="cerca-chiusura">Filtra gli argomenti non ancora svolti</label>
         <input type="search" id="cerca-chiusura" placeholder="es. varianza">
         <div id="argomenti-svolti" class="piano-lista" role="group" aria-label="Argomenti svolti in questa lezione"></div>
+        <button type="button" id="annulla-chiusura">Ripristina spunte</button>
         <div id="riepilogo-chiusura" role="status" class="piano-lista"></div>
-        <div class="azioni-docente">
-          <button type="button" id="conferma-chiusura">Chiudi lezione nella bozza</button>
-          <button type="button" id="annulla-chiusura">Ripristina spunte</button>
-        </div>
+        <button type="button" id="conferma-chiusura" class="scelta-classe">Salva bozza</button>
       </div>
+      <button type="button" class="scelta-classe" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
       <p id="esito-chiusura" role="status" class="registro-note" tabindex="-1"></p>
-      <details class="piano-lista" id="registro">
-        <summary>Copia per Esse3</summary>
-        <p id="stato-registro" class="registro-note" role="status"></p>
-        <div id="strumenti-registro" class="registro-tools" hidden>
-          <label for="scelta-lezione">Lezione svolta</label>
-          <select id="scelta-lezione"></select>
-          <label for="testo-registro">Argomenti</label>
-          <textarea id="testo-registro" rows="6" readonly></textarea>
-          <button id="copia-registro" type="button" disabled>Copia per Esse3</button>
-        </div>
-        <p id="esito-copia" class="registro-note" role="status"></p>
-      </details>
+      <p class="registro-note" data-stato-bozza role="status"></p>
       </div>
     </section>
 
