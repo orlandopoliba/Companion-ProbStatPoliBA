@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente</title>
   <link rel="stylesheet" href="../styles.css?v=docente-22">
-  <script type="module" src="../src/docente.mjs?v=22"></script>
+  <script type="module" src="../src/docente.mjs?v=23"></script>
 </head>
 <body>
   <header class="student-header">
@@ -94,6 +94,10 @@
           <button type="submit" id="salva-piano-comune" class="scelta-classe" disabled>Salva bozza</button>
         </fieldset>
       </form>
+      <section id="anteprima-bozza-comune" aria-labelledby="titolo-bozza-comune" hidden>
+        <h2 id="titolo-bozza-comune" tabindex="-1">Anteprima della bozza</h2>
+        <div id="modifiche-bozza-comune"></div>
+      </section>
       <button type="button" id="apri-piano-comune" class="scelta-classe" disabled>Pubblica su GitHub</button>
       <p id="stato-piano-comune" class="registro-note" role="status" tabindex="-1"></p>
       <details class="piano-lista">
