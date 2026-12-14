@@ -40,7 +40,8 @@ export async function preparaPubblicazione(classe) {
       ['non-valido', 'Accesso scaduto o annullato. Riprova.'],
       ['github', 'GitHub non ha completato l’accesso. Riprova.'],
     ]);
-    stato.textContent = messaggi.get(motivo) ?? errore.message;
+    const primoAccesso = errore.stato === 401 && errore.message === 'Accedi con GitHub per continuare.';
+    stato.textContent = messaggi.get(motivo) ?? (primoAccesso ? '' : errore.message);
     accedi.hidden = errore.stato !== 401;
     return;
   }

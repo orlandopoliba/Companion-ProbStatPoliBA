@@ -6,13 +6,16 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f6f7f3">
   <title>Area docente</title>
-  <link rel="stylesheet" href="../styles.css?v=docente-17">
-  <script type="module" src="../src/docente.mjs?v=16"></script>
+  <link rel="stylesheet" href="../styles.css?v=docente-18">
+  <script type="module" src="../src/docente.mjs?v=18"></script>
 </head>
 <body>
   <header class="student-header">
     <div class="shell student-header-row">
-      <strong class="sezione-classe">Area docente</strong>
+      <div class="sezione-classe">
+        <h1 id="titolo-sezione" tabindex="-1">Accedi</h1>
+        <span id="classe-attiva">Area docente</span>
+      </div>
       <button id="apri-opzioni" type="button" popovertarget="opzioni" aria-label="Opzioni"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div id="opzioni" popover>
         <a href="../">Area studenti</a>
@@ -30,9 +33,8 @@
     <a href="#esse3"><span class="nav-icon" aria-hidden="true" style="--icona: url('../vendor/fontawesome-5.15.4/file-excel.svg')"></span>Esse3</a>
   </nav>
   <main class="shell">
-    <section id="vista-accedi" class="selezione-classe" aria-labelledby="titolo-accesso-docente">
+    <section id="vista-accedi" class="selezione-classe" aria-labelledby="titolo-sezione">
       <header class="intestazione-ingresso">
-        <h1 id="titolo-accesso-docente">Accedi</h1>
         <p id="stato-accesso-docente" role="status">Verifica della sessione…</p>
         <noscript><p>Attiva JavaScript per accedere all’area docente.</p></noscript>
       </header>
@@ -40,8 +42,7 @@
       <button id="esci-docente" class="scelta-classe" type="button" hidden>Esci</button>
     </section>
 
-    <section id="vista-chiudi" aria-labelledby="titolo-vista-chiudi" hidden>
-      <h1 id="titolo-vista-chiudi">Chiudi lezione</h1>
+    <section id="vista-chiudi" aria-labelledby="titolo-sezione" hidden>
       <nav id="classi-docente" aria-label="Scegli la classe"></nav>
       <div data-registro-classe hidden>
       <button type="button" data-apri-pubblicazione disabled>Pubblica su GitHub</button>
@@ -77,8 +78,7 @@
       </div>
     </section>
 
-    <section id="vista-gestisci" aria-labelledby="titolo-vista-gestisci" hidden>
-      <h1 id="titolo-vista-gestisci">Gestisci</h1>
+    <section id="vista-gestisci" aria-labelledby="titolo-sezione" hidden>
       <a id="pianifica-entrambe" href="?piano=entrambe">Pianifica per entrambe</a>
       <div data-registro-classe hidden>
       <div class="azioni-docente">
@@ -115,8 +115,7 @@
       </div>
     </section>
 
-    <section id="vista-esse3" aria-labelledby="titolo-vista-esse3" hidden>
-      <h1 id="titolo-vista-esse3">Esse3</h1>
+    <section id="vista-esse3" aria-labelledby="titolo-sezione" hidden>
       <div data-registro-classe hidden>
       <p>Seleziona il modello Esse3 della classe scelta. Il file viene compilato nel browser con le sole lezioni svolte e pubblicate su GitHub.</p>
       <form class="registro-tools" id="esporta-esse3">
@@ -131,8 +130,7 @@
       </div>
     </section>
 
-    <section id="vista-piano-comune" aria-labelledby="titolo-piano-comune" hidden>
-      <h1 id="titolo-piano-comune">Pianifica per entrambe</h1>
+    <section id="vista-piano-comune" aria-labelledby="titolo-sezione" hidden>
       <p>Scegli una lezione per classe. Le spunte mostrano ciò che è già previsto nelle due lezioni: aggiungi o togli una spunta nella classe che vuoi modificare. Gli eventuali spostamenti da altre lezioni si vedono nel riepilogo.</p>
       <form id="piano-comune">
         <fieldset class="registro-tools" id="campi-piano-comune">
