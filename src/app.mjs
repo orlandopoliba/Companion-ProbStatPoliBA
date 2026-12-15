@@ -1,6 +1,6 @@
 import {
   leggiCorso, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
-} from './contenuti.mjs?v=6';
+} from './contenuti.mjs?v=7';
 import { argomentiConsultabili, percorsoConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=9';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
 import { registroStudenti } from './registro.mjs?v=4';
@@ -267,12 +267,16 @@ async function paginaScheda(id, argomenti, contesto, [nome, destinazione]) {
   indietro.setAttribute('aria-label', `Indietro: ${nome}`);
   const scheda = await caricaScheda(id);
   const { impaginaInline } = await import('./markdown.mjs');
-  const paragrafi = scheda.paragrafi.map(testo => {
-    const paragrafo = elemento('p', undefined, 'scheda-testo');
-    paragrafo.innerHTML = impaginaInline(testo);
-    return paragrafo;
-  });
-  const contenuto = [indietro, elemento('h1', scheda.titolo), ...paragrafi];
+  const contenuto = [indietro, elemento('h1', scheda.titolo)];
+  for (const blocco of scheda.blocchi) {
+    if ('formula' in blocco) {
+      contenuto.push(await formulaLaTeX(blocco.formula));
+    } else {
+      const paragrafo = elemento('p', undefined, 'scheda-testo');
+      paragrafo.innerHTML = impaginaInline(blocco.testo);
+      contenuto.push(paragrafo);
+    }
+  }
   if (scheda.formula) {
     contenuto.push(elemento('h2', 'Formula'), await formulaLaTeX(scheda.formula));
   }

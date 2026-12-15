@@ -1,6 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impaginaInline } from '../src/markdown.mjs';
+import { leggiScheda } from '../src/contenuti.mjs';
+
+test('la scheda alterna paragrafi e formule senza richiedere righe vuote', () => {
+  const scheda = leggiScheda(String.raw`# Dati
+Con $Q_1$:
+$$
+x < Q_1 - 3 \cdot IQR
+$$
+Con $Q_3$:
+$$x > Q_3 + 3 \cdot IQR$$
+
+Altro testo.
+## Formula
+$$
+IQR = Q_3 - Q_1
+$$
+## Prerequisiti
+- [Quartili](quartili.md)`);
+  assert.deepEqual(scheda.blocchi, [
+    { testo: 'Con $Q_1$:' }, { formula: String.raw`x < Q_1 - 3 \cdot IQR` },
+    { testo: 'Con $Q_3$:' }, { formula: String.raw`x > Q_3 + 3 \cdot IQR` },
+    { testo: 'Altro testo.' },
+  ]);
+  assert.deepEqual(scheda.paragrafi, ['Con $Q_1$:', 'Con $Q_3$:', 'Altro testo.']);
+  assert.equal(scheda.formula, 'IQR = Q_3 - Q_1');
+  assert.deepEqual(scheda.prerequisiti, ['quartili']);
+});
+
+test('un blocco non chiuso non nasconde il resto della descrizione', () => {
+  const scheda = leggiScheda('# Titolo\n$$\nx\n\nAltro testo.');
+  assert.deepEqual(scheda.paragrafi, ['$$\nx', 'Altro testo.']);
+});
 
 test('impagina grassetto, corsivo, codice e link Markdown', () => {
   const html = impaginaInline('**Frequenza** *relativa*, `MEDIA` e [appunti](https://example.org).');

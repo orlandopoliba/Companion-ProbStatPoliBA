@@ -99,6 +99,15 @@ export function leggiGruppiGrafo(markdown) {
   return gruppi;
 }
 
+function blocchiDescrizione(testo) {
+  // I delimitatori devono iniziare e finire su confini di riga.
+  const parti = testo.split(/^\$\$([\s\S]*?)\$\$$/m);
+  return parti.flatMap((parte, indice) => {
+    if (indice % 2) return [{ formula: parte.trim() }];
+    return parte.trim().split(/\n{2,}/).filter(Boolean).map(testo => ({ testo }));
+  });
+}
+
 export function leggiScheda(markdown) {
   const [primaRiga, ...righe] = markdown.trim().split(/\r?\n/);
   if (!primaRiga.startsWith('# ') || !primaRiga.slice(2).trim()) {
@@ -122,9 +131,11 @@ export function leggiScheda(markdown) {
       prerequisiti.push(match[2]);
     }
   }
+  const blocchi = blocchiDescrizione(descrizione.join('\n'));
   return {
     titolo: primaRiga.slice(2).trim(),
-    paragrafi: descrizione.join('\n').trim().split(/\n{2,}/).filter(Boolean),
+    blocchi,
+    paragrafi: blocchi.filter(blocco => blocco.testo).map(blocco => blocco.testo),
     formula: formula.join('\n').trim().replace(/^\$\$([\s\S]*?)\$\$$/, '$1').trim(),
     prerequisiti: [...new Set(prerequisiti)],
   };
