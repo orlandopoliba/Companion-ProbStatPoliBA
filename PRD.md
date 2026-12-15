@@ -48,7 +48,7 @@ La **checklist** mantiene due registri, uno per **A-K** e uno per **L-Z**. Ciasc
 
 Le **schede** contengono i testi e i riferimenti stabili ai propri prerequisiti diretti. Ogni dipendenza si dichiara una volta sola: lo stesso dato alimenta i prerequisiti automatici della home, i link e il grafo. Ritoccare il titolo di una scheda non deve rompere i collegamenti.
 
-Il materiale in `contenuti/` cresce solo con la lezione in revisione e quelle già approvate. Il registro storico guida la sequenza didattica: date e stati storici non diventano lezioni svolte nei registri correnti.
+Il programma completo in `contenuti/` è indipendente dall’avanzamento delle lezioni. Date e stati storici non diventano lezioni svolte nei registri correnti.
 
 ## 4. Vincoli
 
@@ -97,12 +97,15 @@ Il Worker usa solo i due registri di classe. I dati di collaudo dei registri non
 
 ## 6. Prossimi passi
 
-### Priorità: redigere e approvare i contenuti lezione per lezione
+### Redazione e revisione del programma completo
 
-1. Seguire l’ordine del registro dell’ultimo anno (`raw/A-K - Registro lezioni.md`), senza anticipare argomenti delle lezioni successive. Usare `raw/dettaglio_argomenti.md` per scomporre la lezione nelle voci del programma e segnalare eventuali accorpamenti o differenze rispetto al registro.
-2. Per ogni voce decidere se basta una voce di solo registro o serve una scheda. **Ogni scheda deve basarsi sugli appunti del docente in `raw/md.zip`** per definizioni, notazione, formule ed esempi. Se manca un riscontro negli appunti, segnalarlo al docente prima di completare la scheda. Dichiarare solo i prerequisiti diretti, collegati a schede esistenti o della stessa lezione; tenere stabili gli identificativi.
-3. Preparare le voci selezionabili nel programma e la checklist di revisione come `prevista`, senza data storica. Il riferimento A-K non popola automaticamente il registro L-Z. Verificare che schede, gruppi e collegamenti siano coerenti; non introdurre nuovi strumenti interattivi in questa fase senza accordo col docente.
-4. Consegnare un report con fonti, voci create, schede, collegamenti diretti e scelte da confermare. Il docente può modificare i file e dare feedback. **Non iniziare la lezione successiva finché il docente non ha approvato esplicitamente quella corrente.** Le fonti in `raw/` restano locali.
+`raw/dettaglio_argomenti_labeled.md` stabilisce ordine e granularità delle voci. Le etichette sono redazionali e non si mostrano nell’app:
+
+- `r`: voce selezionabile nella gestione della lezione e riportata come testo nel registro e in Esse3. Per ora non ha scheda, nodo, richiami o prerequisiti.
+- `o`: osservazione integrabile nella scheda pertinente, senza voce selezionabile o scheda autonoma.
+- `-`: argomento selezionabile con una propria scheda strumento.
+
+Usare esclusivamente gli appunti del docente in `raw/` (raccolta `md.zip`) per definizioni, notazione, formule ed esempi. Le schede sono promemoria sintetici, non sostituiscono il materiale del corso. Segnalare le lacune al docente. Dichiarare solo prerequisiti diretti fra schede, mantenere stabili gli identificativi e verificare gruppi, formule e assenza di cicli. Il docente rivede manualmente il programma e le dipendenze dopo la preparazione complessiva. Le fonti in `raw/` restano locali.
 
 ### Collaudo del grafo su smartphone
 
