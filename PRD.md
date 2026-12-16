@@ -105,7 +105,7 @@ Il Worker usa solo i due registri di classe. I dati di collaudo dei registri non
 - `o`: osservazione integrabile nella scheda pertinente, senza voce selezionabile o scheda autonoma.
 - `-`: argomento selezionabile con una propria scheda strumento.
 
-Usare esclusivamente gli appunti del docente in `raw/` (raccolta `md.zip`) per definizioni, notazione, formule ed esempi. Le schede sono promemoria sintetici, non sostituiscono il materiale del corso. Segnalare le lacune al docente. Dichiarare solo prerequisiti diretti fra schede, mantenere stabili gli identificativi e verificare gruppi, formule e assenza di cicli. Il docente rivede manualmente il programma e le dipendenze dopo la preparazione complessiva. Le fonti in `raw/` restano locali.
+Usare esclusivamente gli appunti del docente in `raw/` (raccolta `md.zip`) per definizioni, notazione, formule ed esempi. Le schede sono promemoria sintetici, non sostituiscono il materiale del corso. Nelle spiegazioni si usa la forma impersonale («si individua la classe», non «individua la classe»). Segnalare le lacune al docente. Dichiarare solo prerequisiti diretti fra schede, mantenere stabili gli identificativi e verificare gruppi, formule e assenza di cicli. Il docente rivede manualmente il programma e le dipendenze dopo la preparazione complessiva. Le fonti in `raw/` restano locali.
 
 ### Collaudo del grafo su smartphone
 

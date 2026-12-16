@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import katex from '../vendor/katex/katex.mjs';
 import { caricaGrafo, disponiGrafo } from '../src/grafo.mjs';
+import { impaginaInline } from '../src/markdown.mjs';
 import {
   leggiCorso, leggiLezioni, leggiScheda, riepilogoCorso, prerequisitiLezione, prerequisitiVisibili,
 } from '../src/contenuti.mjs';
@@ -103,9 +104,16 @@ test('la prossima è la prima prevista nel file, indipendentemente dalle date', 
   assert.throws(() => leggiLezioni('## Lezione 1 | prevista | 2027-02-29'), /Data della lezione non valida/);
 });
 
+test('ogni scheda su disco appartiene al programma e ha una spiegazione', async () => {
+  const file = (await readdir(new URL('schede/', base))).filter(nome => nome.endsWith('.md')).sort();
+  assert.deepEqual(file, [...corsoReale.schedeProgramma.keys()].map(id => `${id}.md`).sort());
+  for (const id of corsoReale.schedeProgramma.keys()) assert.ok((await scheda(id)).paragrafi.length, id);
+});
+
 test('KaTeX impagina tutte le formule del corso come HTML e MathML', async () => {
   for (const id of corsoReale.schedeProgramma.keys()) {
-    const { formula } = await scheda(id);
+    const { formula, paragrafi } = await scheda(id);
+    for (const paragrafo of paragrafi) assert.doesNotMatch(impaginaInline(paragrafo), /class="katex-error"/, id);
     if (!formula) continue;
     assert.ok(!formula.includes('$$'), id);
     const markup = katex.renderToString(formula, { displayMode: true, trust: false });
