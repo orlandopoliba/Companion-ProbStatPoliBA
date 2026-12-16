@@ -2,7 +2,7 @@
 
 ## Concetti di base | verde
 - [Popolazione](schede/001-popolazione.md)
-- [Variabili (quantitative discrete, quantitative continue, qualitative)](schede/002-variabili-quantitative-discrete-quantitative-continue-qualitative.md)
+- [Variabili (statistica descrittiva)](schede/002-variabili-statistica-descrittiva.md)
 - [Campione](schede/003-campione.md)
 - [Dati di un campione](schede/004-dati-di-un-campione.md)
 

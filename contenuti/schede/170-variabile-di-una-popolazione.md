@@ -5,4 +5,4 @@ Si rappresenta il carattere della popolazione con una variabile aleatoria $X$. L
 ## Prerequisiti
 
 - [Introduzione alla statistica inferenziale](169-introduzione-alla-statistica-inferenziale.md)
-- [Variabili (quantitative discrete, quantitative continue, qualitative)](002-variabili-quantitative-discrete-quantitative-continue-qualitative.md)
+- [Variabili (statistica descrittiva)](002-variabili-statistica-descrittiva.md)

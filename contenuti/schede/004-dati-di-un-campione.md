@@ -5,4 +5,4 @@ I **dati** sono i valori delle variabili osservate sugli elementi del campione. 
 ## Prerequisiti
 
 - [Campione](003-campione.md)
-- [Variabili (quantitative discrete, quantitative continue, qualitative)](002-variabili-quantitative-discrete-quantitative-continue-qualitative.md)
+- [Variabili (statistica descrittiva)](002-variabili-statistica-descrittiva.md)
