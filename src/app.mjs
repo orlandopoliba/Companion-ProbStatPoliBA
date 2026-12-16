@@ -4,7 +4,7 @@ import {
 import { argomentiConsultabili, percorsoConsultabile, schermataDopoSblocco } from './consultazione.mjs?v=9';
 import { appBloccata, leggiCalendarioEsami } from './esami.mjs?v=2';
 import { registroStudenti } from './registro.mjs?v=4';
-import { preparaRicerca } from './ricerca-glossario.mjs?v=3';
+import { preparaRicerca } from './ricerca-glossario.mjs?v=5';
 import { classi, leggiClasse } from './classi.mjs';
 import { abilitaSwipeStrumenti } from './swipe-strumenti.mjs?v=2';
 
@@ -166,24 +166,50 @@ async function home() {
 
 const indiceGlossario = preparaRicerca(caricaScheda);
 let ricercaGlossario = '';
+let ordineGlossario = 'programma';
 async function paginaElenco(argomenti, mostraTutto) {
   const titolo = elemento('h1', mostraTutto ? 'Lista di tutti gli strumenti' : 'Lista degli strumenti introdotti', 'titolo-elenco');
   if (!argomenti.size) return [titolo, elemento('p', mostraTutto ? 'Non ci sono ancora schede pubblicate.' : 'Non ci sono ancora strumenti introdotti.')];
 
-  const cerca = await indiceGlossario(argomenti);
+  const cerca = await indiceGlossario(argomenti, corso.programma);
   const campo = elemento('input', undefined, 'ricerca-glossario');
   campo.type = 'search';
   campo.placeholder = 'Cerca nei titoli e nelle spiegazioni…';
   campo.setAttribute('aria-label', 'Cerca uno strumento nel glossario');
   campo.value = ricercaGlossario;
-  const stato = elemento('p');
-  stato.setAttribute('role', 'status');
+  const conteggio = elemento('p', undefined, 'conteggio-glossario');
+  conteggio.setAttribute('role', 'status');
+  const nessunRisultato = elemento('p', 'Nessun risultato. Prova con un’altra parola.');
   const risultati = elemento('div');
+  const comandi = elemento('div', undefined, 'comandi-glossario');
+  const scelte = elemento('div', undefined, 'scelte-ordine-glossario');
+  scelte.setAttribute('role', 'radiogroup');
+  scelte.setAttribute('aria-label', 'Ordina per');
+  for (const [valore, testo] of [['alfabetico', 'Ordine alfabetico'], ['programma', 'Ordine di programma']]) {
+    const etichetta = elemento('label');
+    etichetta.title = testo;
+    const radio = elemento('input', undefined, 'visually-hidden');
+    radio.setAttribute('aria-label', testo);
+    radio.type = 'radio';
+    radio.name = 'ordine-glossario';
+    radio.value = valore;
+    radio.checked = ordineGlossario === valore;
+    radio.addEventListener('change', () => {
+      ordineGlossario = radio.value;
+      aggiorna();
+    });
+    const icona = elemento('span');
+    icona.setAttribute('aria-hidden', 'true');
+    etichetta.append(radio, icona);
+    scelte.append(etichetta);
+  }
+  comandi.append(conteggio, scelte);
   function aggiorna() {
     ricercaGlossario = campo.value;
-    const voci = cerca(ricercaGlossario);
-    stato.className = voci.length ? 'visually-hidden' : '';
-    stato.textContent = !voci.length ? 'Nessun risultato. Prova con un’altra parola.' : `${voci.length} strumenti trovati.`;
+    const voci = cerca(ricercaGlossario, ordineGlossario);
+    const testo = voci.length === 1 ? '1 strumento' : `${voci.length} strumenti`;
+    if (conteggio.textContent !== testo) conteggio.textContent = testo;
+    nessunRisultato.hidden = voci.length > 0;
     risultati.replaceChildren(...(voci.length ? [elenco(voci, 'topic-list prerequisite-cards', '?da=glossario')] : []));
   }
   campo.addEventListener('input', aggiorna);
@@ -201,7 +227,7 @@ async function paginaElenco(argomenti, mostraTutto) {
     titolo.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   });
-  return [titolo, barra, stato, risultati];
+  return [titolo, comandi, barra, nessunRisultato, risultati];
 }
 
 function paginaRegistro() {

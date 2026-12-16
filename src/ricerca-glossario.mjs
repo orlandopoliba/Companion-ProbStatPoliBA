@@ -15,15 +15,15 @@ function estratto(testo, termini) {
 // La chiave è la mappa consultabile: l’indice completo non serve mai la modalità guidata.
 export function preparaRicerca(caricaScheda) {
   const cache = new WeakMap();
-  return function indicePer(voci) {
+  return function indicePer(voci, programma) {
     if (!cache.has(voci)) {
-      cache.set(voci, creaIndice(voci, caricaScheda).catch(errore => { cache.delete(voci); throw errore; }));
+      cache.set(voci, creaIndice(voci, programma, caricaScheda).catch(errore => { cache.delete(voci); throw errore; }));
     }
     return cache.get(voci);
   };
 }
 
-async function creaIndice(voci, caricaScheda) {
+async function creaIndice(voci, programma, caricaScheda) {
   const indice = new MiniSearch({ fields: ['titolo', 'spiegazione'], storeFields: ['spiegazione'], tokenize: parole });
   const dizionario = new Set();
   const documenti = await Promise.all([...voci.values()].map(async ({ id, titolo }) => {
@@ -35,9 +35,11 @@ async function creaIndice(voci, caricaScheda) {
   indice.addAll(documenti);
   const ordine = new Intl.Collator('it', { sensitivity: 'base' });
   const alfabetico = [...voci.values()].sort((a, b) => ordine.compare(a.titolo, b.titolo));
-  return testo => {
+  const perProgramma = [...programma.keys()].filter(id => voci.has(id)).map(id => voci.get(id));
+  return (testo, ordinamento = 'programma') => {
+    const lista = ordinamento === 'programma' ? perProgramma : alfabetico;
     const termini = parole(testo);
-    if (!termini.length) return alfabetico;
+    if (!termini.length) return lista;
     const queries = termini.map(t => {
       const alternative = new Set();
       // MiniSearch conta uno scambio come due modifiche. Recupera anche «meida» → «media».
@@ -49,12 +51,13 @@ async function creaIndice(voci, caricaScheda) {
       }
       return alternative.size ? { combineWith: 'OR', queries: [t, { queries: [...alternative], prefix: false, fuzzy: false }] } : t;
     });
-    return indice.search({ combineWith: 'AND', queries }, {
-      boost: { titolo: 5 }, prefix: true, fuzzy: t => t.length >= 7 ? 2 : t.length >= 3 ? 1 : false,
-    }).map(({ id, match, spiegazione }) => {
-      const campi = Object.entries(match);
-      if (campi.some(([, fields]) => fields.includes('titolo'))) return voci.get(id);
-      return { ...voci.get(id), estratto: estratto(spiegazione, new Set(Object.keys(match))) };
+    const risultati = new Map(indice.search({ combineWith: 'AND', queries }, {
+      prefix: true, fuzzy: t => t.length >= 7 ? 2 : t.length >= 3 ? 1 : false,
+    }).map(risultato => [risultato.id, risultato]));
+    return lista.filter(({ id }) => risultati.has(id)).map(voce => {
+      const { match, spiegazione } = risultati.get(voce.id);
+      if (Object.values(match).some(fields => fields.includes('titolo'))) return voce;
+      return { ...voce, estratto: estratto(spiegazione, new Set(Object.keys(match))) };
     });
   };
 }

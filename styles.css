@@ -113,6 +113,47 @@ body { margin: 0; }
 #titolo-scelta-classe { margin-block: 0 var(--spazio-lista); text-align: center; }
 .titolo-elenco { font-size: clamp(1.1rem, 4vw, 1.4rem); margin-bottom: var(--spazio-sezione); }
 
+.titolo-elenco:has(+ .comandi-glossario) { margin-bottom: var(--spazio-lista); }
+.comandi-glossario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .625rem;
+  margin-bottom: var(--spazio-lista);
+  font-size: .875rem;
+}
+.conteggio-glossario { margin: 0; color: var(--muted); }
+.scelte-ordine-glossario {
+  display: inline-flex;
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .25rem;
+  border: 1px solid var(--border);
+  border-radius: .875rem;
+  background: var(--surface, #fff);
+}
+.scelte-ordine-glossario label span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: .625rem;
+  cursor: pointer;
+}
+.scelte-ordine-glossario label span::before {
+  content: '';
+  width: 1.125rem;
+  height: 1.125rem;
+  background: currentColor;
+  mask: var(--icona-ordine) center / contain no-repeat;
+}
+.scelte-ordine-glossario [value='alfabetico'] + span { --icona-ordine: url('./vendor/fontawesome-5.15.4/sort-alpha-down.svg'); }
+.scelte-ordine-glossario [value='programma'] + span { --icona-ordine: url('./vendor/fontawesome-5.15.4/list-ol.svg'); }
+.scelte-ordine-glossario label:hover span { background: var(--highlight); }
+.scelte-ordine-glossario input:checked + span { background: var(--accent); color: var(--su-accento); }
+.scelte-ordine-glossario input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 .barra-ricerca {
   position: fixed;
   inset-inline: 0;
