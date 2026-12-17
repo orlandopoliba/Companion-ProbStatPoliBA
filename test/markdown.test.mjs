@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { impaginaInline } from '../src/markdown.mjs';
+import { impaginaBlocco, impaginaInline } from '../src/markdown.mjs';
 import { leggiScheda } from '../src/contenuti.mjs';
 
 test('la scheda alterna paragrafi e formule senza richiedere righe vuote', () => {
@@ -32,6 +32,11 @@ $$
 test('un blocco non chiuso non nasconde il resto della descrizione', () => {
   const scheda = leggiScheda('# Titolo\n$$\nx\n\nAltro testo.');
   assert.deepEqual(scheda.paragrafi, ['$$\nx', 'Altro testo.']);
+});
+
+test('impagina gli elenchi subito dopo il testo introduttivo', () => {
+  const html = impaginaBlocco('Una variabile può essere:\n- **qualitativa**\n- **quantitativa**');
+  assert.match(html, /<p>Una variabile può essere:<\/p>\s*<ul>\s*<li><strong>qualitativa<\/strong><\/li>\s*<li><strong>quantitativa<\/strong><\/li>\s*<\/ul>/);
 });
 
 test('impagina grassetto, corsivo, codice e link Markdown', () => {

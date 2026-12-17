@@ -1,8 +1,13 @@
 import MarkdownIt from '../vendor/markdown-it/markdown-it.esm.min.mjs';
 import katex from '../vendor/katex/katex.mjs';
 
-// Le schede ammettono formattazione inline, ma non HTML grezzo o immagini caricate da remoto.
+// Le schede ammettono paragrafi ed elenchi, senza HTML grezzo o immagini remote.
 const markdown = new MarkdownIt({ html: false }).disable('image');
+markdown.block.ruler.enableOnly(['paragraph', 'list']);
+
+export function impaginaBlocco(testo) {
+  return markdown.render(testo);
+}
 
 markdown.inline.ruler.after('escape', 'formula_inline', (state, silent) => {
   const { src, pos, posMax } = state;

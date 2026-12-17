@@ -292,15 +292,15 @@ async function paginaScheda(id, argomenti, contesto, [nome, destinazione]) {
   const indietro = link(nome, destinazione, 'back');
   indietro.setAttribute('aria-label', `Indietro: ${nome}`);
   const scheda = await caricaScheda(id);
-  const { impaginaInline } = await import('./markdown.mjs');
+  const { impaginaBlocco } = await import('./markdown.mjs');
   const contenuto = [indietro, elemento('h1', scheda.titolo)];
   for (const blocco of scheda.blocchi) {
     if ('formula' in blocco) {
       contenuto.push(await formulaLaTeX(blocco.formula));
     } else {
-      const paragrafo = elemento('p', undefined, 'scheda-testo');
-      paragrafo.innerHTML = impaginaInline(blocco.testo);
-      contenuto.push(paragrafo);
+      const testo = elemento('div', undefined, 'scheda-testo');
+      testo.innerHTML = impaginaBlocco(blocco.testo);
+      contenuto.push(testo);
     }
   }
   if (scheda.formula) {
