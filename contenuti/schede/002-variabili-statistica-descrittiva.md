@@ -1,6 +1,14 @@
 # Variabili (statistica descrittiva)
 
-Una **variabile** è un carattere degli elementi della popolazione. È qualitativa se esprime una modalità non numerica, quantitativa se esprime un numero: discreta se l’insieme dei valori è finito o numerabile, continua per valori in un intervallo.
+Di una popolazione si vuole esaminare una **variabile**.
+
+Una variabile può essere:
+- **qualitativa**: se non si descrive numericamente;
+- **quantitativa**: se si descrive numericamente.
+
+Una variabile quantitativa può essere: 
+- **discreta**: se l’insieme dei valori assunti è finito o numerabile;
+- **continua**: se i valori assunti appartengono a un intervallo.
 
 ## Prerequisiti
 
