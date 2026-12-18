@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { impaginaBlocco, impaginaInline } from '../src/markdown.mjs';
+
+test('le tabelle Markdown delle schede impaginano le formule nelle celle', () => {
+  const html = impaginaBlocco('| Valori | Frequenze |\n| :---: | :---: |\n| $v_1$ | $f_1$ |');
+  assert.match(html, /<table>/);
+  assert.equal(html.match(/<td[^>]*><span class="katex">/g)?.length, 2);
+});
 import { leggiScheda } from '../src/contenuti.mjs';
 
 test('la scheda alterna paragrafi e formule senza richiedere righe vuote', () => {

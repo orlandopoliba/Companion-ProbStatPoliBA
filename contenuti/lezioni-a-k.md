@@ -11,4 +11,4 @@
 - [Dati di un campione](schede/004-dati-di-un-campione.md)
 - Bias nella scelta di un campione <!-- id: bias-campione -->
 - [Frequenza assoluta](schede/005-frequenza-assoluta.md)
-- [Tabella delle frequenze](schede/006-tabella-delle-frequenze.md)
+- [Tabella delle frequenze](schede/007-tabella-delle-frequenze.md)

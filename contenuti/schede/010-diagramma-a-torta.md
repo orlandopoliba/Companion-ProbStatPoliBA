@@ -4,4 +4,4 @@ A ogni modalità corrisponde un settore del cerchio. L’angolo al centro è $36
 
 ## Prerequisiti
 
-- [Frequenza relativa](007-frequenza-relativa.md)
+- [Frequenza relativa](006-frequenza-relativa.md)

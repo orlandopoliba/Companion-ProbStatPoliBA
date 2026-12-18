@@ -6,4 +6,4 @@ La frequenza relativa di un evento in prove indipendenti con probabilità costan
 
 - [Legge dei grandi numeri](182-legge-dei-grandi-numeri.md)
 - [Valore atteso per legge di Bernoulli](104-valore-atteso-per-legge-di-bernoulli.md)
-- [Frequenza relativa](007-frequenza-relativa.md)
+- [Frequenza relativa](006-frequenza-relativa.md)

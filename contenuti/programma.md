@@ -13,8 +13,8 @@
 
 ## Statistica descrittiva — Frequenze
 - [Frequenza assoluta](schede/005-frequenza-assoluta.md)
-- [Tabella delle frequenze](schede/006-tabella-delle-frequenze.md)
-- [Frequenza relativa](schede/007-frequenza-relativa.md)
+- [Frequenza relativa](schede/006-frequenza-relativa.md)
+- [Tabella delle frequenze](schede/007-tabella-delle-frequenze.md)
 - [Diagramma a barre delle frequenze assolute](schede/008-diagramma-a-barre-delle-frequenze-assolute.md)
 - [Diagramma a barre delle frequenze relative](schede/009-diagramma-a-barre-delle-frequenze-relative.md)
 - [Diagramma a torta](schede/010-diagramma-a-torta.md)

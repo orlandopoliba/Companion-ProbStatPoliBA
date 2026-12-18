@@ -11,4 +11,4 @@ $$
 ## Prerequisiti
 
 - [Media pesata](020-media-pesata.md)
-- [Frequenza relativa](007-frequenza-relativa.md)
+- [Frequenza relativa](006-frequenza-relativa.md)

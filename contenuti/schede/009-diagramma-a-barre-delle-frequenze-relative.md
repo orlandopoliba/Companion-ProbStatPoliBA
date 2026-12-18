@@ -4,4 +4,4 @@ Ogni barra ha altezza $p_j$. Rispetto al diagramma delle frequenze assolute tutt
 
 ## Prerequisiti
 
-- [Frequenza relativa](007-frequenza-relativa.md)
+- [Frequenza relativa](006-frequenza-relativa.md)

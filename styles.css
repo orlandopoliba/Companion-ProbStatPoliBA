@@ -450,6 +450,8 @@ a { color: var(--accent); text-underline-offset: 0.2em; }
   background: color-mix(in srgb, var(--accent) 90%, var(--su-accento));
 }
 .scheda-testo { overflow-wrap: anywhere; }
+.scheda-testo table { margin: 1rem auto; border-collapse: collapse; }
+.scheda-testo :is(th, td) { padding: 0.4rem 0.8rem; border: 1px solid var(--border); }
 .formula {
   margin: 0;
   padding: 0.8rem 1rem;

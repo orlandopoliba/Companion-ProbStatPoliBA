@@ -1,9 +1,9 @@
 import MarkdownIt from '../vendor/markdown-it/markdown-it.esm.min.mjs';
 import katex from '../vendor/katex/katex.mjs';
 
-// Le schede ammettono paragrafi ed elenchi, senza HTML grezzo o immagini remote.
+// Le schede ammettono paragrafi, elenchi e tabelle, senza HTML grezzo o immagini remote.
 const markdown = new MarkdownIt({ html: false }).disable('image');
-markdown.block.ruler.enableOnly(['paragraph', 'list']);
+markdown.block.ruler.enableOnly(['paragraph', 'list', 'table']);
 
 export function impaginaBlocco(testo) {
   return markdown.render(testo);
